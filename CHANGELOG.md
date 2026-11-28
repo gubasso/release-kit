@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.3](https://github.com/gubasso/release-kit/compare/v0.12.2...v0.12.3) - 2026-11-28
+
+### Fixed
+
+- *(guidance)* apply the 0.12.0 setup before its commit
+
 ## [0.12.2](https://github.com/gubasso/release-kit/compare/v0.12.1...v0.12.2) - 2026-11-28
 
 ### Fixed
