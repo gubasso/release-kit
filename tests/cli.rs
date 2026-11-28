@@ -4488,6 +4488,7 @@ fn every_setup_script_passes_the_static_battery() {
         "RK_REPO",
         "RK_BOT_NAME",
         "RK_BOT_PROTECT",
+        "RK_BOT_SECRETS_JUDGED",
         "RK_BOT_SECRETS_PENDING",
         "RK_BOT_SECRETS_SCOPE",
         "RK_BOT_SECRETS_ENVIRONMENT",
@@ -7060,6 +7061,119 @@ fn apply_and_checkpoint_refuse_an_unreachable_key_and_every_mode_refuses_a_wrong
         .stderr(predicate::str::contains("readable by group or other"));
 }
 
+/// SATISFIES release-ref-rules:only-the-release-actors-update-the-trunk
+/// A GitHub step that names the release App as a bypass actor needs the
+/// App installed first, because the forge refuses a ruleset whose bypass
+/// names an App the repository has not installed. With the App gone, each
+/// such step refuses before it writes, names install-bot as the step to
+/// run, and its preview says so.
+#[test]
+fn a_github_ruleset_naming_the_app_waits_for_install_bot() {
+    let (fixture, key) = a_proven_setup();
+    std::fs::remove_file(fixture.state("installed")).expect("the App is uninstalled");
+    for step in ["protect-trunk", "protect-tags", "protect-release-branches"] {
+        let before = fixture.log();
+        let out = with_app(&fixture, &key, &["setup", "step", step, "--apply"])
+            .args(["--required-check", "test-check"])
+            .assert()
+            .code(73)
+            .get_output()
+            .clone();
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        assert!(
+            stderr.contains(&format!("{step} requires install-bot first")),
+            "{step}: {stderr}"
+        );
+        let after = fixture.log();
+        let delta = &after[before.len()..];
+        assert!(
+            !delta.contains("-X POST") && !delta.contains("-X PUT"),
+            "{step} wrote before its prerequisite: {delta}"
+        );
+        let out = with_app(&fixture, &key, &["setup", "step", step])
+            .args(["--required-check", "test-check"])
+            .assert()
+            .success()
+            .get_output()
+            .clone();
+        let stdout = String::from_utf8_lossy(&out.stdout);
+        assert!(
+            stdout.contains("requires: install-bot first"),
+            "{step}: {stdout}"
+        );
+    }
+}
+
+/// SATISFIES forge-setup:the-required-check-is-shaped-to-report
+/// A required check that no pull request would report is refused before
+/// any write, in the preview and the apply alike: the rulesets never reach
+/// the forge with a check that would hold every merge.
+#[test]
+fn a_required_check_that_never_reports_is_refused_before_any_write() {
+    let fixture = ForgeFixture::new();
+    let dir = fixture.target.path().join(".github/workflows");
+    std::fs::create_dir_all(&dir).expect("the workflows dir");
+    std::fs::write(
+        dir.join("ci.yml"),
+        "on: [pull_request]\njobs:\n  lint:\n    runs-on: ubuntu-latest\n",
+    )
+    .expect("the workflow writes");
+    let key = fixture.key_file();
+    for args in [
+        &["setup", "--apply"][..],
+        &["setup", "step", "protect-trunk", "--apply"][..],
+    ] {
+        with_app(&fixture, &key, args)
+            .args(["--required-check", "gate"])
+            .assert()
+            .code(73)
+            .stderr(predicate::str::contains(
+                "protect-trunk refuses the required check, and nothing was written",
+            ))
+            .stderr(predicate::str::contains(
+                "the contexts that do report are [lint]",
+            ));
+    }
+    assert!(
+        !fixture.log().contains("-X POST") && !fixture.log().contains("-X PUT"),
+        "the refusal must write nothing: {}",
+        fixture.log()
+    );
+    with_app(&fixture, &key, &["setup", "step", "protect-trunk"])
+        .args(["--required-check", "gate"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains(
+            "refuses: no job in .github/workflows reports the context gate",
+        ));
+}
+
+/// SATISFIES forge-setup:the-required-check-is-shaped-to-report
+/// The pr-title workflow that a GitHub landing writes is a sound required
+/// check: its job needs no other job, so no condition is needed, and the
+/// trunk protection takes it as its required check.
+#[test]
+fn the_landed_pr_title_job_is_a_sound_required_check() {
+    let fixture = ForgeFixture::new();
+    land_merge_form(&fixture, "github", "forge", "squash");
+    assert!(
+        fixture
+            .target
+            .path()
+            .join(".github/workflows/pr-title.yml")
+            .exists()
+    );
+    let key = fixture.key_file();
+    let out = with_app(&fixture, &key, &["setup", "step", "protect-trunk"])
+        .args(["--required-check", "pr-title"])
+        .assert()
+        .success()
+        .get_output()
+        .clone();
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(!stdout.contains("refuses:"), "{stdout}");
+}
+
 /// A compatible proof never hides a step found wrong now: the current
 /// observation wins, and the verdict says it supersedes the record.
 ///
@@ -8285,6 +8399,7 @@ fn the_ordered_run_places_forge_version_before_protect_trunk() {
 #[test]
 fn a_protection_step_refuses_before_the_trunk_is_the_default() {
     let fixture = ForgeFixture::new();
+    fixture.seed_gate();
     fixture
         .rk(&["setup", "step", "protect-trunk"])
         .args(["--repo", "acme/widget", "--forge", "github", "--apply"])
@@ -9291,6 +9406,7 @@ fn detection_selects_the_tree_and_refuses_an_unknown_host() {
 fn a_read_only_state_root_refuses_apply_and_warns_preview() {
     use std::os::unix::fs::PermissionsExt as _;
     let fixture = ForgeFixture::new();
+    fixture.seed_gate();
     let sealed = fixture.home.path().join("sealed");
     std::fs::create_dir(&sealed).expect("the sealed dir creates");
     std::fs::set_permissions(&sealed, std::fs::Permissions::from_mode(0o555))
@@ -9326,6 +9442,7 @@ fn a_read_only_state_root_refuses_apply_and_warns_preview() {
 #[test]
 fn an_absent_sh_refuses_before_any_step() {
     let fixture = ForgeFixture::new();
+    fixture.seed_gate();
     // git stays reachable through its override, so the shell is the one
     // tool the empty PATH takes away.
     let git = Path::new(&git_out(fixture.target.path(), &["--exec-path"])).join("git");

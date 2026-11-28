@@ -123,7 +123,8 @@ if [ -n "$id" ]; then
     # gate — the title check under squash, the commit gate under rebase —
     # are installed together, and an extra stale context does not fail a
     # merge, it hangs one.
-    owned="$(printf '%s\n%s\n' "$RK_REQUIRED_CHECK" "$RK_TITLE_CHECK" | sort | tr '\n' ',' | sed 's/,$//')"
+    # A required check that is the title check itself is owned once.
+    owned="$(printf '%s\n%s\n' "$RK_REQUIRED_CHECK" "$RK_TITLE_CHECK" | sort -u | tr '\n' ',' | sed 's/,$//')"
     check "$id" "$trunk_name requires the checks the setup owns" "$owned" "$rerun" \
       '[.rules[] | select(.type=="required_status_checks") | .parameters.required_status_checks[].context] | sort | join(",")'
   fi
@@ -204,10 +205,11 @@ fi
 # nothing else. A private repository on a plan without environment secrets
 # keeps them at the repository level, which this check names as the open
 # gap and does not fail. A project that stores them nowhere yet is the gap
-# of bot-secrets alone. rk sets RK_BOT_SECRETS_PENDING to the trunk where
+# of bot-secrets alone, and a target that excludes bot-secrets is not judged
+# here: rk sets RK_BOT_SECRETS_JUDGED to false. rk sets RK_BOT_SECRETS_PENDING to the trunk where
 # the repository copies wait only for the trunk to run the upgraded release
 # workflow that the clone holds, and this check names that as a limitation.
-if [ "${RK_AUTOMATIC_RELEASE:-false}" = true ] && [ "${RK_RELEASE_ENVIRONMENTS:-[]}" != "[]" ]; then
+if [ "${RK_BOT_SECRETS_JUDGED:-false}" = true ]; then
   set -f
   visibility="$(gh api "repos/$RK_REPO" -q .visibility)"
   supported=true

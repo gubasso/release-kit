@@ -1012,7 +1012,7 @@ fn github(ctx: &Ctx, step: &str, run: &mut Runner) -> Result<StepState, RkError>
             // The bot secrets, where an automatic release stores them: in
             // the release environments alone. A project that stores them
             // nowhere yet is the gap of bot-secrets, not of a protection.
-            if ctx.automatic_release() && !ctx.release_environments().is_empty() {
+            if ctx.judges_bot_secrets() {
                 match github_environment_support(ctx, run)? {
                     EnvironmentSupport::Unsupported(limitation) => {
                         limitations.push(format!("bot-secrets: {limitation}"));
@@ -1778,8 +1778,8 @@ fn github_trunk_ruleset(ctx: &Ctx, run: &mut Runner) -> Result<StepState, RkErro
         } else if let Some(expected) = &ctx.required_check {
             let mut held = contexts.clone();
             held.sort_unstable();
-            let title_check = ctx.title_check();
-            let mut owned_contexts = [expected.as_str(), title_check];
+            let mut owned_contexts =
+                crate::setup::context::owned_contexts(expected.as_str(), ctx.title_check());
             owned_contexts.sort_unstable();
             if held != owned_contexts {
                 faults.push(format!(
@@ -1964,15 +1964,18 @@ fn github_safety_ruleset(ctx: &Ctx, run: &mut Runner) -> Result<SafetyRuleset, R
 }
 
 /// The ways the named gate is shaped so that it cannot report a blocking
-/// answer. A required check that never reports is a broken trunk
-/// protection, not a weaker guarantee, so each of these is a fault rather
-/// than a limitation. Read only where the check is named: without the flag
-/// the observation knows no gate.
+/// answer.
+///
+/// A required check that never reports is a broken trunk protection, not
+/// a weaker guarantee, so each of these is a fault rather than a
+/// limitation. Read only where the check is named: without the flag the
+/// observation knows no gate.
 ///
 /// It judges the gate alone. Which other jobs a project means to block a
 /// merge is intent, no file states it, and `forges/github.md` carries that
 /// as a convention instead.
-fn gate_faults(ctx: &Ctx) -> Option<String> {
+#[must_use]
+pub fn gate_faults(ctx: &Ctx) -> Option<String> {
     if !ctx.forge_gate() {
         return None;
     }

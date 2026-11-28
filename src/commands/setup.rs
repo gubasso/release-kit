@@ -287,7 +287,57 @@ fn require_check_for(ctx: &Ctx, steps: &[&StepSpec]) -> Result<(), RkError> {
             .step("protect-trunk"),
         ));
     }
+    if let Some(fault) = trunk_gate_fault(ctx, steps) {
+        return Err(RkError::refusal(
+            Diagnostic::new(
+                Reason::PrerequisiteUnmet,
+                format!("protect-trunk refuses the required check, and nothing was written: {fault}"),
+            )
+            .expected("a job in .github/workflows that reports the required check on a pull request")
+            .action(format!(
+                "name a context that a pull request reports, through setup.required_check in {} or --required-check <name>",
+                crate::config::CONFIG_PATH
+            ))
+            .step("protect-trunk"),
+        ));
+    }
     Ok(())
+}
+
+/// Why the named required check would never report on GitHub, where the
+/// run reaches `protect-trunk`. The judgment reads the clone alone, so it
+/// runs before any write, in the preview and the apply alike, and the
+/// observation after the write judges the same facts.
+fn trunk_gate_fault(ctx: &Ctx, steps: &[&StepSpec]) -> Option<String> {
+    if ctx.forge != Some(Forge::Github)
+        || !steps
+            .iter()
+            .any(|step| step.name == "protect-trunk" && stance(ctx, step).acts())
+    {
+        return None;
+    }
+    observe::gate_faults(ctx)
+}
+
+/// The steps that name the release App as a bypass actor on GitHub, and
+/// so need it installed first: GitHub refuses a ruleset whose bypass names
+/// an App that the repository has not installed.
+const APP_BYPASS_STEPS: [&str; 3] = ["protect-trunk", "protect-tags", "protect-release-branches"];
+
+/// The prerequisites a step has at this target beyond its declared ones:
+/// `install-bot`, for a GitHub step that names the release App as a bypass
+/// actor, wherever an App is named and the target runs `install-bot`.
+fn target_prerequisites(ctx: &Ctx, step: &StepSpec) -> Vec<&'static str> {
+    let names_the_app = ctx.forge == Some(Forge::Github)
+        && APP_BYPASS_STEPS.contains(&step.name)
+        && ctx.release_app_id().is_some();
+    let runs_install_bot = spec("install-bot")
+        .is_some_and(|held| prereq_gate(stance(ctx, held)) == PrereqGate::Observe);
+    if names_the_app && runs_install_bot {
+        vec!["install-bot"]
+    } else {
+        Vec::new()
+    }
 }
 
 /// `rk setup --list`: the ordered steps, what each proves, and which needs
@@ -627,6 +677,12 @@ fn preview(out: Output, ctx: &Ctx, steps: &[&StepSpec]) -> Result<(), RkError> {
                 .any(|rule| rule == "required_status_checks")
         {
             out.result_line("  needs: --required-check <name> before apply");
+        }
+        if let Some(fault) = trunk_gate_fault(&engine.ctx, &[step]) {
+            out.result_line(format!("  refuses: {fault}"));
+        }
+        for prereq in target_prerequisites(&engine.ctx, step) {
+            out.result_line(format!("  requires: {prereq} first, because the ruleset names the release App as a bypass actor"));
         }
         if skipped_by_a_full_run(&engine.ctx, step, steps.len()) {
             out.result_line(format!(
@@ -982,7 +1038,8 @@ fn apply_step(engine: &mut Engine, step: &StepSpec) -> Result<Done, RkError> {
     // authority on whether an earlier step's state holds. A prerequisite
     // the target excluded or does not run is not observed: the committed
     // declaration is the answer, and the run reports it beside the step.
-    for prereq in step.prereqs {
+    let target_prereqs = target_prerequisites(&engine.ctx, step);
+    for prereq in step.prereqs.iter().chain(target_prereqs.iter()) {
         let gate = spec(prereq).map_or(PrereqGate::Observe, |held| {
             prereq_gate(stance(&engine.ctx, held))
         });

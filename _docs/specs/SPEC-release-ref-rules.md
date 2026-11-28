@@ -27,7 +27,7 @@ Rules governing who changes the refs that start a release or change the trunk: w
 
 ### `release-ref-rules:only-the-release-actors-update-the-trunk` — Only the release actors update the trunk
 
-On GitHub, `protect-trunk` MUST install the updates ruleset that `protection.updates_ruleset` names, `<trunk>-updates` by default, after the safety ruleset and before the trunk ruleset. The ruleset MUST target the trunk branch alone, carry the `update` rule alone, and name exactly the release actors as its bypass. The trunk ruleset and the safety ruleset MUST keep their own rules and their own bypass. The release App then merges an ordered release request with an explicit bypass of the `update` rule alone, and the request rule and the required checks, which it does not bypass, still bind it. The merge job MUST choose that bypass in the merge call itself, because GitHub merges past a rule only where its bypass actor chooses to. Another identity meets the request rule on a push and the `update` rule on a merge.
+On GitHub, `protect-trunk` MUST install the updates ruleset that `protection.updates_ruleset` names, `<trunk>-updates` by default, after the safety ruleset and before the trunk ruleset. The ruleset MUST target the trunk branch alone, carry the `update` rule alone, and name exactly the release actors as its bypass. The trunk ruleset and the safety ruleset MUST keep their own rules and their own bypass. The release App then merges an ordered release request with an explicit bypass of the `update` rule alone, and the request rule and the required checks, which it does not bypass, still bind it. The merge job MUST choose that bypass in the merge call itself, because GitHub merges past a rule only where its bypass actor chooses to. Another identity meets the request rule on a push and the `update` rule on a merge. GitHub refuses a ruleset whose bypass names an App that the repository has not installed, so wherever a release App is named, `protect-trunk`, `protect-tags`, and `protect-release-branches` MUST take `install-bot` as a prerequisite, and MUST refuse before any write while it is unsatisfied.
 
 #### Scenario: A trunk under forge integration
 
@@ -35,7 +35,7 @@ On GitHub, `protect-trunk` MUST install the updates ruleset that `protection.upd
 - WHEN `rk setup step protect-trunk --apply` runs
 - THEN the forge receives the safety ruleset, then the updates ruleset with the administrator role as its bypass, then the trunk ruleset with no bypass
 
-Verify: `cargo nextest run -E 'test(protect_trunk_installs_the_updates_ruleset_after_the_safety_ruleset)'`
+Verify: `cargo nextest run -E 'test(protect_trunk_installs_the_updates_ruleset_after_the_safety_ruleset) or test(a_github_ruleset_naming_the_app_waits_for_install_bot)'`
 
 ### `release-ref-rules:only-the-release-actors-create-a-release-tag` — Only the release actors create a release tag
 
@@ -89,7 +89,7 @@ Verify: `cargo nextest run -E 'test(every_github_app_token_job_names_the_release
 
 ### `release-ref-rules:protections-check-judges-the-release-rulesets` — protections-check judges the release rulesets
 
-On GitHub, `protections-check` MUST own the updates ruleset always, and the tag creation ruleset and the release branch ruleset wherever the release tags are protected. On an automatic release it MUST also judge where the bot secrets live, by `release-ref-rules:the-github-bot-secrets-live-in-the-release-environment`. A missing one MUST fail with its step as the remedy. Each MUST fail where it carries another rule, misses or adds a pattern, excludes a ref, or names a bypass actor beyond the release actors, and a missing pattern MUST be named. The Rust observation that `rk setup check` reads and the executable script MUST judge the same facts.
+On GitHub, `protections-check` MUST own the updates ruleset always, and the tag creation ruleset and the release branch ruleset wherever the release tags are protected. On an automatic release it MUST also judge where the bot secrets live, by `release-ref-rules:the-github-bot-secrets-live-in-the-release-environment`, unless the target excludes `bot-secrets`, whose exclusion answers for them. A missing one MUST fail with its step as the remedy. Each MUST fail where it carries another rule, misses or adds a pattern, excludes a ref, or names a bypass actor beyond the release actors, and a missing pattern MUST be named. The Rust observation that `rk setup check` reads and the executable script MUST judge the same facts.
 
 #### Scenario: A release branch ruleset without a request prefix
 

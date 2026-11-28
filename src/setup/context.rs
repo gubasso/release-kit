@@ -102,6 +102,18 @@ pub(super) fn release_bypass_actors(app_id: Option<&str>) -> serde_json::Value {
 /// trunk's rules live in two rulesets because a bypass actor is recorded
 /// on a ruleset: the rules a bypass may excuse are kept apart from the
 /// rules that must hold against everyone.
+/// The status-check contexts the setup owns on the trunk, without a
+/// duplicate: the required check, then the forge gate's title or commit
+/// check, which can be the same name.
+#[must_use]
+pub fn owned_contexts<'a>(required_check: &'a str, title_check: &'a str) -> Vec<&'a str> {
+    if required_check == title_check {
+        vec![required_check]
+    } else {
+        vec![required_check, title_check]
+    }
+}
+
 fn compose_rules(
     protection: &crate::config::Protection,
     wanted: &[&str],
@@ -131,10 +143,12 @@ fn compose_rules(
                     "do_not_enforce_on_create": true,
                     "strict_required_status_checks_policy":
                         protection.strict_required_status_checks,
-                    "required_status_checks": [
-                        { "context": required_check },
-                        { "context": title_check },
-                    ],
+                    // One context once: a required check that is the
+                    // title check itself is listed a single time.
+                    "required_status_checks": owned_contexts(required_check, title_check)
+                        .into_iter()
+                        .map(|context| serde_json::json!({ "context": context }))
+                        .collect::<Vec<_>>(),
                 }
             }),
             other => serde_json::json!({ "type": other }),
@@ -780,6 +794,16 @@ impl Ctx {
         self.excluded_steps.get(step).map(String::as_str)
     }
 
+    /// Whether `protections-check` judges where the bot secrets live: on an
+    /// automatic release with release environments, unless the target
+    /// excludes `bot-secrets`, whose own exclusion answers for them.
+    #[must_use]
+    pub fn judges_bot_secrets(&self) -> bool {
+        self.automatic_release()
+            && !self.release_environments().is_empty()
+            && self.excluded("bot-secrets").is_none()
+    }
+
     /// How many steps this target declared it does not run.
     #[must_use]
     pub fn excluded_count(&self) -> usize {
@@ -1240,6 +1264,12 @@ impl Ctx {
                 "RK_AUTOMATIC_RELEASE".into(),
                 bool_word(self.automatic_release()).into(),
             ),
+            // Whether protections-check judges the bot secrets: never for
+            // a target that excludes bot-secrets.
+            (
+                "RK_BOT_SECRETS_JUDGED".into(),
+                bool_word(self.judges_bot_secrets()).into(),
+            ),
             // The floored policy, already judged against the floor table
             // at load. A step receives values, never a judgment: one
             // owner decides what passes, and it is not a shell script.
@@ -1511,6 +1541,24 @@ fn runnable(path: &Path) -> bool {
 
 #[cfg(test)]
 mod tests {
+    /// protections-check judges the bot secrets on an automatic release
+    /// with release environments, and never for a target that excludes
+    /// bot-secrets: that exclusion answers for where they live.
+    #[test]
+    fn an_excluded_bot_secrets_step_is_not_judged_by_protections_check() {
+        let mut ctx = super::Ctx::for_tests(
+            ".".into(),
+            "acme/widget".into(),
+            crate::detect::Forge::Github,
+            "fake-forge".into(),
+            Some("rust"),
+        );
+        assert!(ctx.judges_bot_secrets());
+        ctx.excluded_steps
+            .insert("bot-secrets".into(), "the secrets live elsewhere".into());
+        assert!(!ctx.judges_bot_secrets());
+    }
+
     /// Both rulesets' rules come from the one owned-rules key, so what a
     /// run installs, what the floor table judges, and what the check
     /// expects cannot disagree. The split is what a bypass costs: a
@@ -1545,6 +1593,29 @@ mod tests {
         assert_eq!(
             checks["parameters"]["required_status_checks"],
             serde_json::json!([{ "context": "gate" }, { "context": "pr-title" }])
+        );
+
+        // A required check that is the title check itself is listed once:
+        // the forge would otherwise hold the same context twice.
+        let same = super::compose_rules(
+            &policy,
+            &crate::config::REQUEST_RULES,
+            "pr-title",
+            "pr-title",
+        );
+        let parsed: Vec<serde_json::Value> = serde_json::from_str(&same).expect("the rules parse");
+        let checks = parsed
+            .iter()
+            .find(|rule| rule["type"] == "required_status_checks")
+            .expect("the check rule");
+        assert_eq!(
+            checks["parameters"]["required_status_checks"],
+            serde_json::json!([{ "context": "pr-title" }])
+        );
+        assert_eq!(super::owned_contexts("pr-title", "pr-title"), ["pr-title"]);
+        assert_eq!(
+            super::owned_contexts("gate", "pr-title"),
+            ["gate", "pr-title"]
         );
 
         // The recorded bypass changes who is excused, never which rules

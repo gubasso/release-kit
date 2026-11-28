@@ -324,7 +324,13 @@ fn judge(report: &mut GateReport, workflows: &[Workflow], required_check: &str) 
         );
         return;
     };
-    report.gate_condition = Some(gate.condition.clone());
+    // A missing condition matters only where a needed job can fail and
+    // skip the gate. A gate that needs no job is never skipped that way.
+    report.gate_condition = if gate.needs == Needs::None && gate.condition == Condition::Absent {
+        None
+    } else {
+        Some(gate.condition.clone())
+    };
     report.gate_trigger = workflow.trigger.clone();
     // A `needs` value the reader does not follow is refused rather than
     // interpreted: an anchor, an alias, or an expression names a voting
@@ -1055,6 +1061,22 @@ jobs:
         );
         assert_eq!(subset.reading, GateReading::Gated);
         assert_eq!(faults(&subset, "test", "master"), None);
+
+        // A gate that needs no job runs under no condition soundly: no
+        // needed job can fail and skip it. The landed pr-title job is one.
+        let standalone = report(
+            "on:\n  pull_request_target:\njobs:\n  pr-title:\n    name: pr-title\n    runs-on: ubuntu-latest\n",
+            "pr-title",
+        );
+        assert_eq!(standalone.reading, GateReading::Gated);
+        assert_eq!(standalone.gate_condition, None);
+        assert_eq!(faults(&standalone, "pr-title", "master"), None);
+        let skippable = report(
+            "on: [pull_request]\njobs:\n  lint:\n  test:\n    needs: [lint]\n",
+            "test",
+        );
+        assert_eq!(skippable.gate_condition, Some(Condition::Absent));
+        assert!(faults(&skippable, "test", "master").is_some());
 
         let missing = report("on: [pull_request]\njobs:\n  lint:\n  unit:\n", "test");
         assert_eq!(
