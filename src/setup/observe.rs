@@ -1023,11 +1023,19 @@ fn github(ctx: &Ctx, step: &str, run: &mut Runner) -> Result<StepState, RkError>
                     EnvironmentSupport::Supported => match github_bot_secret_faults(ctx, run)? {
                         Err(state) => unknowns.push(format!("bot-secrets: {}", state.detail())),
                         Ok(faults) => {
+                            let pending = faults.pending_on_trunk(ctx);
                             if let Some((remaining, stale)) = &faults.repository {
-                                failures.push(format!(
-                                    "bot-secrets: {}",
-                                    repository_secret_fault(remaining, stale)
-                                ));
+                                if pending {
+                                    limitations.push(format!(
+                                        "bot-secrets: {}",
+                                        pending_trunk_limitation(remaining, ctx.trunk())
+                                    ));
+                                } else {
+                                    failures.push(format!(
+                                        "bot-secrets: {}",
+                                        repository_secret_fault(remaining, stale)
+                                    ));
+                                }
                             }
                             if !(faults.absent && faults.repository.is_none()) {
                                 failures.extend(
@@ -1184,6 +1192,60 @@ pub struct BotSecretFaults {
     pub repository: Option<(Vec<String>, Vec<String>)>,
     /// Whether no release environment exists yet.
     pub absent: bool,
+}
+
+impl BotSecretFaults {
+    /// Whether the one gap left is the push of the upgraded release
+    /// workflow to the trunk: every environment holds both secrets behind
+    /// its policy, the repository copies remain, the trunk is the only ref
+    /// whose workflow at the forge names no environment, and the release
+    /// workflow in the clone's working tree names one on every job that
+    /// mints the App token. A release line runs its own workflow, so the
+    /// trunk's working tree never stands in for one.
+    #[must_use]
+    pub fn pending_on_trunk(&self, ctx: &Ctx) -> bool {
+        self.environments.is_empty()
+            && self
+                .repository
+                .as_ref()
+                .is_some_and(|(_, stale)| stale.len() == 1 && stale[0] == ctx.trunk())
+            && clone_workflow_names_the_environment(ctx)
+    }
+}
+
+/// Whether the release workflow in the clone's working tree names a release
+/// environment on every job that mints the App token. A clone with no such
+/// file proves nothing.
+fn clone_workflow_names_the_environment(ctx: &Ctx) -> bool {
+    let Some(destination) = crate::projection::release_workflow_destination(ctx.driver()) else {
+        return false;
+    };
+    let Ok(text) = std::fs::read_to_string(ctx.target.join(destination)) else {
+        return false;
+    };
+    workflow_names_the_environment(ctx, &text)
+}
+
+/// Whether every job of `workflow` that mints the App token names one of
+/// the release environments.
+fn workflow_names_the_environment(ctx: &Ctx, workflow: &str) -> bool {
+    crate::projection::app_token_jobs(workflow)
+        .iter()
+        .all(|(_, environment)| {
+            environment
+                .as_ref()
+                .is_some_and(|name| ctx.release_environments().contains(name))
+        })
+}
+
+/// The limitation of bot secrets whose repository copies wait for the
+/// trunk to run the upgraded release workflow.
+#[must_use]
+pub fn pending_trunk_limitation(remaining: &[String], trunk: &str) -> String {
+    format!(
+        "{} remain repository secrets until {trunk} runs the upgraded release workflow; push it, then rk setup --apply removes them",
+        remaining.join(" and ")
+    )
 }
 
 /// The faults of the GitHub bot secrets where environments are supported,
@@ -1389,14 +1451,7 @@ pub fn github_stale_workflow_refs(
             return Ok(Err(format!("{path}: {}", last_line(&outcome.stderr))));
         }
         let text = String::from_utf8_lossy(&outcome.stdout);
-        let named = crate::projection::app_token_jobs(&text)
-            .iter()
-            .all(|(_, environment)| {
-                environment
-                    .as_ref()
-                    .is_some_and(|name| ctx.release_environments().contains(name))
-            });
-        if !named {
+        if !workflow_names_the_environment(ctx, &text) {
             stale.push(branch);
         }
     }
@@ -1447,6 +1502,17 @@ fn github_bot_secrets(ctx: &Ctx, run: &mut Runner) -> Result<StepState, RkError>
         EnvironmentSupport::Supported => Ok(match github_bot_secret_faults(ctx, run)? {
             Err(state) => state,
             Ok(faults) => {
+                if faults.pending_on_trunk(ctx)
+                    && let Some((remaining, _)) = &faults.repository
+                {
+                    return Ok(StepState::Satisfied {
+                        detail: format!(
+                            "both bot secrets are stored in {}, whose policy admits the release refs alone",
+                            ctx.release_environments().join(" and ")
+                        ),
+                        limitation: Some(pending_trunk_limitation(remaining, ctx.trunk())),
+                    });
+                }
                 let mut all = faults.environments;
                 if let Some((remaining, stale)) = &faults.repository {
                     all.push(repository_secret_fault(remaining, stale));

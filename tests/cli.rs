@@ -4488,6 +4488,7 @@ fn every_setup_script_passes_the_static_battery() {
         "RK_REPO",
         "RK_BOT_NAME",
         "RK_BOT_PROTECT",
+        "RK_BOT_SECRETS_PENDING",
         "RK_BOT_SECRETS_SCOPE",
         "RK_BOT_SECRETS_ENVIRONMENT",
         "RK_ENVIRONMENT_BRANCH_PATTERNS",
@@ -59714,6 +59715,15 @@ fn github_repository_secrets_wait_for_every_release_ref() {
             OLD_RELEASE_WORKFLOW,
         );
         serve_landed_workflow(&fixture, new);
+        // A clone that holds the upgraded workflow lets a trunk wait as a
+        // limitation, so the trunk case keeps the old one in the clone too.
+        if old == "master" {
+            std::fs::write(
+                target.join(".github/workflows/release-plz.yml"),
+                OLD_RELEASE_WORKFLOW,
+            )
+            .expect("the old workflow writes");
+        }
         let out = with_app(&fixture, &key, &["setup", "step", "bot-secrets", "--apply"])
             .assert()
             .success()
@@ -59749,6 +59759,136 @@ fn github_repository_secrets_wait_for_every_release_ref() {
             "{old}: {line}"
         );
     }
+}
+
+/// One setup check line of a GitHub fixture, by step, with the required
+/// check that the full apply asserted.
+fn github_full_check_line(fixture: &ForgeFixture, key: &Path, step: &str) -> String {
+    let out = with_app(fixture, key, &["setup", "check"])
+        .args(["--required-check", "test-check"])
+        .assert()
+        .get_output()
+        .stdout
+        .clone();
+    let text = String::from_utf8_lossy(&out);
+    text.lines()
+        .find(|line| line.split_whitespace().nth(1) == Some(step))
+        .unwrap_or_else(|| panic!("no {step} line: {text}"))
+        .to_owned()
+}
+
+/// SATISFIES release-ref-rules:the-github-bot-secrets-live-in-the-release-environment
+/// SATISFIES setup-proof:a-checkpoint-records-only-a-complete-observation
+/// The upgrade from the old secret shape runs in one pass. Before the first
+/// apply, the missing environment fails the check. Once the environment
+/// holds both secrets, a trunk whose workflow at the forge is still the old
+/// one fails while the clone's workflow lacks the environment on one
+/// App-token job. With the upgraded workflow in the clone, the repository
+/// copies are a limitation: the check passes, a proof is written, and the
+/// status reads it as compatible. After the push, an apply removes the
+/// copies, the check passes plainly, and the proof stays compatible.
+#[test]
+fn the_github_upgrade_checkpoints_before_the_trunk_runs_the_new_workflow() {
+    let (fixture, key) = github_old_secret_shape();
+    fixture.seed_gate();
+    fixture.seed("contents_master", OLD_RELEASE_WORKFLOW);
+    let workflow = fixture
+        .target
+        .path()
+        .join(".github/workflows/release-plz.yml");
+    let landed = std::fs::read_to_string(&workflow).expect("the workflow landed");
+
+    let line = github_full_check_line(&fixture, &key, "bot-secrets");
+    assert!(
+        line.starts_with("unsatisfied bot-secrets")
+            && line.contains("the environment release does not exist"),
+        "{line}"
+    );
+
+    let apply = |fixture: &ForgeFixture| {
+        let out = with_app(fixture, &key, &["setup", "--apply"])
+            .args(["--required-check", "test-check"])
+            .assert()
+            .get_output()
+            .clone();
+        let said = format!(
+            "{}{}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        );
+        assert!(out.status.success(), "{said}");
+        said
+    };
+    apply(&fixture);
+    let index = |name: &str| std::fs::read_to_string(fixture.state(name)).unwrap_or_default();
+    assert!(index("envsecrets_release.index").contains("RELEASE_BOT_APP_ID"));
+    assert!(
+        index("secrets.index").contains("RELEASE_BOT_APP_ID"),
+        "the repository copies wait for the trunk"
+    );
+
+    // One App-token job of the clone's workflow names no environment.
+    let partial = format!(
+        "{landed}  extra-release:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/create-github-app-token@v3\n"
+    );
+    std::fs::write(&workflow, partial).expect("the workflow writes");
+    for step in ["bot-secrets", "protections-check"] {
+        let line = github_full_check_line(&fixture, &key, step);
+        assert!(
+            line.starts_with(&format!("unsatisfied {step}")) && line.contains("master"),
+            "{line}"
+        );
+    }
+    with_app(&fixture, &key, &["setup", "checkpoint"])
+        .args(["--required-check", "test-check"])
+        .assert()
+        .code(1);
+    assert!(!proof_path(&fixture).exists());
+
+    std::fs::write(&workflow, &landed).expect("the workflow writes");
+    for step in ["bot-secrets", "protections-check"] {
+        let line = github_full_check_line(&fixture, &key, step);
+        assert!(
+            line.starts_with(&format!("ok {step}"))
+                && line.contains("until master runs the upgraded release workflow"),
+            "{line}"
+        );
+    }
+    let said = apply(&fixture);
+    assert!(
+        said.contains("until master runs the upgraded release workflow"),
+        "{said}"
+    );
+    assert!(index("secrets.index").contains("RELEASE_BOT_APP_ID"));
+    with_app(&fixture, &key, &["setup", "checkpoint"])
+        .args(["--required-check", "test-check"])
+        .assert()
+        .success();
+    let status = |fixture: &ForgeFixture| -> serde_json::Value {
+        let out = fixture
+            .rk(&["setup", "status", "--json"])
+            .args(["--repo", "acme/widget", "--forge", "github"])
+            .args(["--required-check", "test-check"])
+            .assert()
+            .success()
+            .get_output()
+            .clone();
+        serde_json::from_slice(&out.stdout).expect("one document")
+    };
+    assert_eq!(status(&fixture)["state"], "compatible");
+
+    // The push: the forge now serves the upgraded workflow on the trunk.
+    serve_landed_workflow(&fixture, "master");
+    apply(&fixture);
+    assert!(!index("secrets.index").contains("RELEASE_BOT_"));
+    for step in ["bot-secrets", "protections-check"] {
+        let line = github_full_check_line(&fixture, &key, step);
+        assert!(
+            line.starts_with(&format!("ok {step}")) && !line.contains("remain repository"),
+            "{line}"
+        );
+    }
+    assert_eq!(status(&fixture)["state"], "compatible");
 }
 
 /// SATISFIES release-ref-rules:the-github-bot-secrets-live-in-the-release-environment

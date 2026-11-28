@@ -204,7 +204,9 @@ fi
 # nothing else. A private repository on a plan without environment secrets
 # keeps them at the repository level, which this check names as the open
 # gap and does not fail. A project that stores them nowhere yet is the gap
-# of bot-secrets alone.
+# of bot-secrets alone. rk sets RK_BOT_SECRETS_PENDING to the trunk where
+# the repository copies wait only for the trunk to run the upgraded release
+# workflow that the clone holds, and this check names that as a limitation.
 if [ "${RK_AUTOMATIC_RELEASE:-false}" = true ] && [ "${RK_RELEASE_ENVIRONMENTS:-[]}" != "[]" ]; then
   set -f
   visibility="$(gh api "repos/$RK_REPO" -q .visibility)"
@@ -257,7 +259,9 @@ the policy of $environment is not exactly the release refs"
 the environment $environment lacks $name"
       done
     done
-    if [ -n "$stored" ]; then
+    if [ -n "$stored" ] && [ -z "$faults" ] && [ -n "${RK_BOT_SECRETS_PENDING:-}" ]; then
+      echo "ok bot-secrets: $(printf '%s' "$stored" | tr '\n' ' ')remain repository secrets until $RK_BOT_SECRETS_PENDING runs the upgraded release workflow (limitation)"
+    elif [ -n "$stored" ]; then
       echo "FAIL bot-secrets: $(printf '%s' "$stored" | tr '\n' ' ')remain repository secrets, which a workflow on any branch reads" >&2
       echo 'remediation: rk setup --apply, once every release ref runs the upgraded workflow' >&2
       status=1

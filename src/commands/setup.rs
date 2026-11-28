@@ -1269,7 +1269,15 @@ fn apply_step(engine: &mut Engine, step: &StepSpec) -> Result<Done, RkError> {
             run_forge_step_with(engine, step, stdin, extra)
         }
         "protections-check" => {
-            let (outcome, _) = run_script(engine, step)?;
+            let extra = if bot_secrets_pending_on_trunk(engine)? {
+                vec![(
+                    OsString::from("RK_BOT_SECRETS_PENDING"),
+                    OsString::from(engine.ctx.trunk()),
+                )]
+            } else {
+                Vec::new()
+            };
+            let (outcome, _) = run_script_with(engine, step, None, extra)?;
             if !outcome.success() {
                 return Err(classify_failure(engine, step, &outcome));
             }
@@ -1534,6 +1542,29 @@ fn secret_scope(scope: &str, environment: Option<&str>) -> Vec<(OsString, OsStri
     env
 }
 
+/// Whether the GitHub bot secrets wait only for the trunk to run the
+/// upgraded release workflow, which the clone already holds. The
+/// protections-check script then reports the repository copies as a
+/// limitation, as the observation does.
+fn bot_secrets_pending_on_trunk(engine: &mut Engine) -> Result<bool, RkError> {
+    let ctx = clone_ctx(&engine.ctx);
+    if ctx.forge != Some(Forge::Github)
+        || !ctx.automatic_release()
+        || ctx.release_environments().is_empty()
+    {
+        return Ok(false);
+    }
+    let mut runner = |exec: &Exec| engine.exec(exec, false);
+    if !matches!(
+        observe::github_environment_support(&ctx, &mut runner)?,
+        observe::EnvironmentSupport::Supported
+    ) {
+        return Ok(false);
+    }
+    Ok(observe::github_bot_secret_faults(&ctx, &mut runner)?
+        .is_ok_and(|faults| faults.pending_on_trunk(&ctx)))
+}
+
 /// Store the GitHub bot secrets where this repository can hold them.
 ///
 /// A repository that holds environment secrets takes them in each release
@@ -1542,7 +1573,10 @@ fn secret_scope(scope: &str, environment: Option<&str>) -> Vec<(OsString, OsStri
 /// The repository copies go last, and only once every release ref runs a
 /// workflow that names the environment: before that, a release job on an
 /// older workflow would lose its secrets. Until then the apply reports the
-/// copies as its limitation, and the check stays unsatisfied. A private
+/// copies as its limitation. The check passes on that limitation where the
+/// trunk is the only such ref and the clone holds the upgraded workflow,
+/// so the upgrade can be checkpointed and committed, and fails otherwise.
+/// A private
 /// repository on a plan without environment secrets keeps the repository
 /// copies, and the step reports that limitation by name.
 fn github_bot_secrets(
@@ -1904,12 +1938,6 @@ fn app_jwt_for(engine: &mut Engine) -> Result<Result<String, String>, RkError> {
 
 fn state_detail(state: &StepState) -> String {
     state.detail().to_owned()
-}
-
-/// Materialize the step's script into the run's private directory, prove
-/// the written bytes by digest, and spawn it through the interpreter.
-fn run_script(engine: &mut Engine, step: &StepSpec) -> Result<(Outcome, PathBuf), RkError> {
-    run_script_with(engine, step, None, Vec::new())
 }
 
 /// The same, with bytes written to the script's standard input.

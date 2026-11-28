@@ -255,7 +255,7 @@ On github, the step stores both secrets in the release environment, `release` un
 - the release request branches
 - the release tags
 
-The step removes the repository copies once the trunk and every live release line run a workflow that names the environment. Until then it keeps them, and `rk setup check` names each ref that still runs the old workflow. A private repository on the Free plan holds no environment secrets, so there the repository copies stay, and the check names that limitation.
+The step removes the repository copies once the trunk and every live release line run a workflow that names the environment. Until then it keeps them, and `rk setup check` names each ref that still runs the old workflow. If the trunk is the only such ref and the clone already holds the upgraded workflow, the check passes and names the copies as a limitation. The upgrade is then ready to checkpoint and commit, by the upgrade order in 7e. A private repository on the Free plan holds no environment secrets, so there the repository copies stay, and the check names that limitation.
 
 On gitlab, the step stores `RELEASE_BOT_TOKEN` masked and protected, so only a pipeline on a protected branch or tag reads it. A token stored before the flag is protected in place, with its stored value, and nothing is minted.
 
@@ -448,6 +448,7 @@ rk setup check --target .
 # protect-trunk unsatisfied: return to 3c; a loose or absent strict policy faults even when checks are required
 # protections-check unsatisfied naming a ruleset, a pattern, or a bypass actor: rerun the substep that the remedy names
 # bot-secrets unsatisfied naming refs: those refs still run a workflow that names no environment; bring the upgraded workflow there, then rerun 2d
+# bot-secrets ok with the limitation that the copies wait for the trunk: push the upgraded workflow by the upgrade order in 7e
 # install-bot and bot-secrets unreadable: this process cannot read the key file; the detail names the path and the remedy, so run the check where the key file is readable, or read rk setup status
 # install-bot unknown: this runtime cannot read the App's installation, which proves nothing wrong. Read rk setup status; rk forge <forge> owns why only the bot reads its own installation
 ```
@@ -780,11 +781,15 @@ rk setup checkpoint --target .
 
 Commit a refreshed `.release-kit/setup-proof.json` through the protected path of the trunk, as in 7a. The proof closes the setup. On a target with an automatic release, `rk status --check` counts an absent, stale, or invalid proof as a violation. A step that this forge cannot run goes in `setup.excluded_steps` with its reason, which keeps the proof complete. A runtime without the key reads `rk setup status` and does not repeat the check. After any change to the setup configuration, `rk setup status` names the changed field. Then run this substep again.
 
-An upgrade or a new answer that moves the setup contract takes the same order. Land first. Then run `rk setup check --target .`. Then run `rk setup checkpoint --target .`. Then commit these together:
+An upgrade or a new answer that moves the setup contract takes one pass, in this order. The proof needs the forge state of the new contract, so the apply comes before the checkpoint:
 
-- the landed files
-- the configuration
-- the proof
+1. Run `rk upgrade --target . --apply`, or apply the new answer (check: `rk status` reports the landing at the installed binary).
+2. Run `rk setup --target . --apply` (check: every step reports ok. On github, bot-secrets can keep the repository copies until the trunk runs the upgraded workflow).
+3. Run `rk setup check --target .` (check: no step is unsatisfied. On github, the copies that wait for the trunk read as a limitation).
+4. Run `rk setup checkpoint --target .` (check: it wrote `.release-kit/setup-proof.json`).
+5. Commit the landed files, the configuration, and the proof together, and bring the commit to the trunk through its protected path (check: `rk status --check --target .` passes).
+6. Run `rk setup --target . --apply` again (check: on github, bot-secrets removed the repository copies).
+7. Run `rk setup check --target .` (check: every step reports ok with no limitation for bot-secrets, and `rk setup status` still reads compatible).
 
 ## 8. Require trusted publishing
 
