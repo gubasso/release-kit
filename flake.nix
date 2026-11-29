@@ -39,7 +39,7 @@
     # release. The empty string points it at this flake, so a pin move does
     # not nest the older release in flake.lock, one node per release.
     release-kit = {
-      url = "github:gubasso/release-kit/v0.11.0";
+      url = "github:gubasso/release-kit/v0.12.3";
       inputs.release-kit.follows = "";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.rust-overlay.follows = "rust-overlay";

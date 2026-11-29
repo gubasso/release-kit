@@ -1,6 +1,6 @@
 {
   "schema_version": 12,
-  "rk_version": "0.11.0",
+  "rk_version": "0.12.3",
   "origin": "adopt",
   "landed_at": "2026-08-30T00:14:29Z",
   "profile": {
@@ -89,7 +89,7 @@
     {
       "destination": ".agents/skills/rk-setup/SKILL.md",
       "kind": "rendered",
-      "sha256": "e34f802c48632456844e6bfd8d98975d2a807253957d48d1fa321fc94c3a9b1e"
+      "sha256": "061f7cb32b725654c82438403e765e0b4ffe2ba4086629d5191efe11feae6f82"
     },
     {
       "destination": ".agents/skills/rk-setup/references/adopt.md",
@@ -104,7 +104,7 @@
     {
       "destination": ".agents/skills/rk-setup/references/forge-settings.md",
       "kind": "rendered",
-      "sha256": "faf9476b3179f241cbd8d3b24df726be711484b6356bf63e5f1fb7c9963c8ace"
+      "sha256": "376b4454cb9dc266b05bf440dbe339544776b62393efe3b3fc17685218669d12"
     },
     {
       "destination": ".agents/skills/rk-setup/references/land.md",
@@ -184,7 +184,7 @@
     {
       "destination": ".claude/skills/rk-setup/SKILL.md",
       "kind": "rendered",
-      "sha256": "e34f802c48632456844e6bfd8d98975d2a807253957d48d1fa321fc94c3a9b1e"
+      "sha256": "061f7cb32b725654c82438403e765e0b4ffe2ba4086629d5191efe11feae6f82"
     },
     {
       "destination": ".claude/skills/rk-setup/references/adopt.md",
@@ -199,7 +199,7 @@
     {
       "destination": ".claude/skills/rk-setup/references/forge-settings.md",
       "kind": "rendered",
-      "sha256": "faf9476b3179f241cbd8d3b24df726be711484b6356bf63e5f1fb7c9963c8ace"
+      "sha256": "376b4454cb9dc266b05bf440dbe339544776b62393efe3b3fc17685218669d12"
     },
     {
       "destination": ".claude/skills/rk-setup/references/land.md",
@@ -259,7 +259,7 @@
     {
       "destination": ".github/workflows/release-plz.yml",
       "kind": "rendered",
-      "sha256": "c330d17117d9f5bb9dc9595fd8a66627cf08f18606b4dc32d4e38e1243dc89c0"
+      "sha256": "474aa2ea7dce1ee0b1bc8708834f2e95af6f3bb9604f231542574df4e1e8fca5"
     },
     {
       "destination": ".github/workflows/scorecard.yml",

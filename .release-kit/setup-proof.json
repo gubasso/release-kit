@@ -1,10 +1,10 @@
 {
   "schema": "rk.setup-proof/1",
-  "rk_version": "0.9.15",
-  "verified_at": "2026-11-13T14:56:34Z",
+  "rk_version": "0.12.3",
+  "verified_at": "2026-11-29T02:31:10Z",
   "subject": {
     "target": {
-      "bot_app_id": "",
+      "bot_app_id": "4383445",
       "capabilities": "{\"nix_packaging\":false,\"reporting_policy\":true,\"scorecard\":true,\"code_scanning\":\"codeql\",\"workflow_guards\":true}",
       "forge": "github",
       "host": "github.com",
@@ -12,16 +12,19 @@
       "line_prefix": "release/",
       "lines_ruleset": "release-lines",
       "profile": "{\"technologies\":[\"rust\"],\"forge\":\"github\",\"release\":{\"mode\":\"automatic\",\"driver\":\"rust\",\"style\":\"trunk\",\"line_prefix\":\"release/\"}}",
-      "protection": "{\"trunk_ruleset\":\"master-protection\",\"safety_ruleset\":null,\"tag_ruleset\":\"release-tags\",\"lines_ruleset\":\"release-lines\",\"title_check\":\"pr-title\",\"tag_pattern\":\"refs/tags/v*\",\"bypass_actors\":[\"repository-admin\"],\"allowed_merge_methods\":[\"squash\"],\"strict_required_status_checks\":true,\"owned_trunk_rules\":[\"deletion\",\"non_fast_forward\",\"pull_request\",\"required_status_checks\"],\"required_approving_review_count\":0,\"dismiss_stale_reviews_on_push\":false,\"require_code_owner_review\":false,\"require_last_push_approval\":false,\"github\":{\"squash_title_source\":\"PR_TITLE\",\"squash_body_source\":\"PR_BODY\"},\"gitlab\":{\"merge_method\":\"ff\",\"squash_option\":\"always\",\"squash_commit_template\":\"%{title}\",\"push_access_level\":40,\"merge_access_level\":40}}",
+      "protection": "{\"trunk_ruleset\":\"master-protection\",\"safety_ruleset\":null,\"tag_ruleset\":\"release-tags\",\"lines_ruleset\":\"release-lines\",\"updates_ruleset\":null,\"tag_creation_ruleset\":\"release-tag-creation\",\"release_branch_ruleset\":\"release-branches\",\"release_environment\":\"release\",\"title_check\":\"pr-title\",\"tag_pattern\":\"refs/tags/v*\",\"bypass_actors\":[\"repository-admin\"],\"allowed_merge_methods\":[\"squash\"],\"strict_required_status_checks\":true,\"owned_trunk_rules\":[\"deletion\",\"non_fast_forward\",\"pull_request\",\"required_status_checks\"],\"required_approving_review_count\":0,\"dismiss_stale_reviews_on_push\":false,\"require_code_owner_review\":false,\"require_last_push_approval\":false,\"github\":{\"squash_title_source\":\"PR_TITLE\",\"squash_body_source\":\"PR_BODY\"},\"gitlab\":{\"merge_method\":\"ff\",\"squash_option\":\"always\",\"squash_commit_template\":\"%{title}\",\"push_access_level\":40,\"merge_access_level\":40}}",
+      "release_branch_ruleset": "release-branches",
       "release_lines": "false",
       "repo": "gubasso/release-kit",
       "required_check": "gate",
       "retired_branches": "[\"main\",\"develop\"]",
       "safety_ruleset": "master-safety",
+      "tag_creation_ruleset": "release-tag-creation",
       "tag_ruleset": "release-tags",
       "title_check": "pr-title",
       "trunk": "master",
-      "trunk_ruleset": "master-protection"
+      "trunk_ruleset": "master-protection",
+      "updates_ruleset": "master-updates"
     },
     "steps": [
       {
@@ -104,6 +107,12 @@
         "stance": "applicable"
       },
       {
+        "name": "protect-release-branches",
+        "proves": "only the release actors create or update a release line or a release request branch",
+        "prerequisites": [],
+        "stance": "applicable"
+      },
+      {
         "name": "merge-on-order",
         "proves": "no release request stands armed to merge itself",
         "prerequisites": [],
@@ -123,7 +132,7 @@
       }
     ]
   },
-  "subject_digest": "dc28b0e8ebb93f388e19d14ab5df985f9b2ac45aebf5215e5c6f6448b56a8458",
+  "subject_digest": "6d79dab46969304ec39f024d8c1a4d54c61b7d8d73f62949991aedc080db5576",
   "steps": [
     {
       "name": "package-check",
@@ -155,7 +164,8 @@
     },
     {
       "name": "bot-secrets",
-      "state": "satisfied"
+      "state": "satisfied-with-limitation",
+      "limitation": "RELEASE_BOT_APP_ID and RELEASE_BOT_APP_PRIVATE_KEY remain repository secrets until master runs the upgraded release workflow; push it, then rk setup --apply removes them"
     },
     {
       "name": "forge-version",
@@ -174,12 +184,17 @@
       "state": "satisfied"
     },
     {
+      "name": "protect-release-branches",
+      "state": "satisfied"
+    },
+    {
       "name": "merge-on-order",
       "state": "satisfied"
     },
     {
       "name": "protections-check",
-      "state": "satisfied"
+      "state": "satisfied-with-limitation",
+      "limitation": "bot-secrets: RELEASE_BOT_APP_ID and RELEASE_BOT_APP_PRIVATE_KEY remain repository secrets until master runs the upgraded release workflow; push it, then rk setup --apply removes them"
     },
     {
       "name": "private-vulnerability-reporting",
