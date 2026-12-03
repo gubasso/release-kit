@@ -29,7 +29,7 @@ A finding is suppressed inline with `# zizmor: ignore[rulename]`, several audits
 
 Bearing: every accepted finding in `snippets/` is an inline comment in the snippet, so it renders into each target, carries its reasoning to the reader who meets it there, and drifts no rendered file.
 
-A snippet comment states its reason and names no case, which is the permanent-exception half of `spec-to-code:a-suppression-names-its-case`. `pull_request_target` is the trigger that makes the title gate unforgeable, and the bash release request's checkout persists the credential its own push uses; both are constructs this project chose and keeps, so no record could carry a retirement condition anyone can meet. The suppression over `.github/workflows/release.yml` is the other half, a mask over an external defect, and it names its record.
+A snippet comment states its reason and names no case, which is the permanent-exception half of `spec-to-code:a-suppression-names-its-case`. The title and commit gates run on `pull_request` and carry no `dangerous-triggers` suppression. The bash release request's checkout persists the credential its own push uses. It is a construct this project chose and keeps, so no record could carry a retirement condition anyone can meet. The suppression over `.github/workflows/release.yml` is the other half, a mask over an external defect, and it names its record.
 
 ## Comparable projects, on recording an accepted finding
 

@@ -44896,16 +44896,29 @@ fn commit_gate_carries_the_guard_file_set() {
     }
 }
 
-/// The GitHub commit gate runs on each push to the request, from the
-/// trunk's own copy, with read access alone, under the job name the trunk
-/// ruleset requires.
+/// The GitHub commit gate runs on each push to the request, on the
+/// `pull_request` trigger with the request's own copy, with read access
+/// alone, under the job name the trunk ruleset requires. The title gate
+/// runs on the same trigger, because the forge blocks
+/// `pull_request_target` on a public repository by default.
 #[test]
 fn commit_gate_runs_on_each_push_under_the_required_name() {
     let text = rendered_gate(
         "_shared/github/.github/workflows/pr-commits.yml",
         release_kit::landing::MergeForm::Rebase,
     );
-    assert!(text.contains("pull_request_target:"), "{text}");
+    assert!(text.contains("  pull_request:\n"), "{text}");
+    assert!(!text.contains("pull_request_target"), "{text}");
+    let title = rendered_gate(
+        "_shared/github/.github/workflows/pr-title.yml",
+        release_kit::landing::MergeForm::Squash,
+    );
+    assert!(title.contains("  pull_request:\n"), "{title}");
+    assert!(!title.contains("pull_request_target"), "{title}");
+    assert!(
+        title.contains("types: [opened, edited, reopened, synchronize]"),
+        "{title}"
+    );
     assert!(
         text.contains("types: [opened, edited, reopened, synchronize]"),
         "{text}"

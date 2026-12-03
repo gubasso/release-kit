@@ -36,7 +36,7 @@ bash github linked-worktree forge trunk false .claude/skills/rk-setup/references
 bash github linked-worktree forge trunk false .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 bash github linked-worktree forge trunk false .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 bash github linked-worktree forge trunk false .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-bash github linked-worktree forge trunk false .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+bash github linked-worktree forge trunk false .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 bash github linked-worktree forge trunk false .github/workflows/release.yml 78470a96c3f380d57f62ccc2c2056912fe4e5a315932272b9a945e438ae593a2
 bash github linked-worktree forge trunk false .pre-commit-config.yaml 14c76a028a4b4ae2f28f75e64013983b74c88e38664d2774263ace4c7f91c1de
 bash github linked-worktree forge trunk false AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -84,7 +84,7 @@ bash github linked-worktree forge trunk true .claude/skills/rk-setup/references/
 bash github linked-worktree forge trunk true .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 bash github linked-worktree forge trunk true .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 bash github linked-worktree forge trunk true .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-bash github linked-worktree forge trunk true .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+bash github linked-worktree forge trunk true .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 bash github linked-worktree forge trunk true .github/workflows/release.yml 78470a96c3f380d57f62ccc2c2056912fe4e5a315932272b9a945e438ae593a2
 bash github linked-worktree forge trunk true .pre-commit-config.yaml 14c76a028a4b4ae2f28f75e64013983b74c88e38664d2774263ace4c7f91c1de
 bash github linked-worktree forge trunk true AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -132,7 +132,7 @@ bash github linked-worktree forge trunk withheld-shape .claude/skills/rk-setup/r
 bash github linked-worktree forge trunk withheld-shape .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 bash github linked-worktree forge trunk withheld-shape .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 bash github linked-worktree forge trunk withheld-shape .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-bash github linked-worktree forge trunk withheld-shape .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+bash github linked-worktree forge trunk withheld-shape .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 bash github linked-worktree forge trunk withheld-shape .github/workflows/release.yml 78470a96c3f380d57f62ccc2c2056912fe4e5a315932272b9a945e438ae593a2
 bash github linked-worktree forge trunk withheld-shape .pre-commit-config.yaml 14c76a028a4b4ae2f28f75e64013983b74c88e38664d2774263ace4c7f91c1de
 bash github linked-worktree forge trunk withheld-shape AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -180,7 +180,7 @@ bash github linked-worktree forge trunk withheld-flake .claude/skills/rk-setup/r
 bash github linked-worktree forge trunk withheld-flake .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 bash github linked-worktree forge trunk withheld-flake .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 bash github linked-worktree forge trunk withheld-flake .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-bash github linked-worktree forge trunk withheld-flake .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+bash github linked-worktree forge trunk withheld-flake .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 bash github linked-worktree forge trunk withheld-flake .github/workflows/release.yml 78470a96c3f380d57f62ccc2c2056912fe4e5a315932272b9a945e438ae593a2
 bash github linked-worktree forge trunk withheld-flake .pre-commit-config.yaml 14c76a028a4b4ae2f28f75e64013983b74c88e38664d2774263ace4c7f91c1de
 bash github linked-worktree forge trunk withheld-flake AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -228,7 +228,7 @@ bash github linked-worktree forge lines false .claude/skills/rk-setup/references
 bash github linked-worktree forge lines false .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 bash github linked-worktree forge lines false .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 bash github linked-worktree forge lines false .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-bash github linked-worktree forge lines false .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+bash github linked-worktree forge lines false .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 bash github linked-worktree forge lines false .github/workflows/release.yml 8fbef283f28f362e1968681a6f2af8e63f859696a7bbc42c092e59b751aa78ec
 bash github linked-worktree forge lines false .pre-commit-config.yaml 14c76a028a4b4ae2f28f75e64013983b74c88e38664d2774263ace4c7f91c1de
 bash github linked-worktree forge lines false AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -276,7 +276,7 @@ bash github linked-worktree forge lines true .claude/skills/rk-setup/references/
 bash github linked-worktree forge lines true .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 bash github linked-worktree forge lines true .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 bash github linked-worktree forge lines true .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-bash github linked-worktree forge lines true .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+bash github linked-worktree forge lines true .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 bash github linked-worktree forge lines true .github/workflows/release.yml 8fbef283f28f362e1968681a6f2af8e63f859696a7bbc42c092e59b751aa78ec
 bash github linked-worktree forge lines true .pre-commit-config.yaml 14c76a028a4b4ae2f28f75e64013983b74c88e38664d2774263ace4c7f91c1de
 bash github linked-worktree forge lines true AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -324,7 +324,7 @@ bash github linked-worktree forge lines withheld-shape .claude/skills/rk-setup/r
 bash github linked-worktree forge lines withheld-shape .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 bash github linked-worktree forge lines withheld-shape .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 bash github linked-worktree forge lines withheld-shape .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-bash github linked-worktree forge lines withheld-shape .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+bash github linked-worktree forge lines withheld-shape .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 bash github linked-worktree forge lines withheld-shape .github/workflows/release.yml 8fbef283f28f362e1968681a6f2af8e63f859696a7bbc42c092e59b751aa78ec
 bash github linked-worktree forge lines withheld-shape .pre-commit-config.yaml 14c76a028a4b4ae2f28f75e64013983b74c88e38664d2774263ace4c7f91c1de
 bash github linked-worktree forge lines withheld-shape AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -372,7 +372,7 @@ bash github linked-worktree forge lines withheld-flake .claude/skills/rk-setup/r
 bash github linked-worktree forge lines withheld-flake .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 bash github linked-worktree forge lines withheld-flake .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 bash github linked-worktree forge lines withheld-flake .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-bash github linked-worktree forge lines withheld-flake .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+bash github linked-worktree forge lines withheld-flake .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 bash github linked-worktree forge lines withheld-flake .github/workflows/release.yml 8fbef283f28f362e1968681a6f2af8e63f859696a7bbc42c092e59b751aa78ec
 bash github linked-worktree forge lines withheld-flake .pre-commit-config.yaml 14c76a028a4b4ae2f28f75e64013983b74c88e38664d2774263ace4c7f91c1de
 bash github linked-worktree forge lines withheld-flake AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -420,7 +420,7 @@ bash github linked-worktree local trunk false .claude/skills/rk-setup/references
 bash github linked-worktree local trunk false .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 bash github linked-worktree local trunk false .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 bash github linked-worktree local trunk false .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-bash github linked-worktree local trunk false .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+bash github linked-worktree local trunk false .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 bash github linked-worktree local trunk false .github/workflows/release.yml 78470a96c3f380d57f62ccc2c2056912fe4e5a315932272b9a945e438ae593a2
 bash github linked-worktree local trunk false .pre-commit-config.yaml e63d4df521d8b12d339667e0ce72cecaf81216188ef83ba0755d7cd24a195193
 bash github linked-worktree local trunk false AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -468,7 +468,7 @@ bash github linked-worktree local trunk true .claude/skills/rk-setup/references/
 bash github linked-worktree local trunk true .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 bash github linked-worktree local trunk true .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 bash github linked-worktree local trunk true .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-bash github linked-worktree local trunk true .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+bash github linked-worktree local trunk true .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 bash github linked-worktree local trunk true .github/workflows/release.yml 78470a96c3f380d57f62ccc2c2056912fe4e5a315932272b9a945e438ae593a2
 bash github linked-worktree local trunk true .pre-commit-config.yaml e63d4df521d8b12d339667e0ce72cecaf81216188ef83ba0755d7cd24a195193
 bash github linked-worktree local trunk true AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -516,7 +516,7 @@ bash github linked-worktree local trunk withheld-shape .claude/skills/rk-setup/r
 bash github linked-worktree local trunk withheld-shape .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 bash github linked-worktree local trunk withheld-shape .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 bash github linked-worktree local trunk withheld-shape .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-bash github linked-worktree local trunk withheld-shape .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+bash github linked-worktree local trunk withheld-shape .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 bash github linked-worktree local trunk withheld-shape .github/workflows/release.yml 78470a96c3f380d57f62ccc2c2056912fe4e5a315932272b9a945e438ae593a2
 bash github linked-worktree local trunk withheld-shape .pre-commit-config.yaml e63d4df521d8b12d339667e0ce72cecaf81216188ef83ba0755d7cd24a195193
 bash github linked-worktree local trunk withheld-shape AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -564,7 +564,7 @@ bash github linked-worktree local trunk withheld-flake .claude/skills/rk-setup/r
 bash github linked-worktree local trunk withheld-flake .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 bash github linked-worktree local trunk withheld-flake .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 bash github linked-worktree local trunk withheld-flake .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-bash github linked-worktree local trunk withheld-flake .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+bash github linked-worktree local trunk withheld-flake .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 bash github linked-worktree local trunk withheld-flake .github/workflows/release.yml 78470a96c3f380d57f62ccc2c2056912fe4e5a315932272b9a945e438ae593a2
 bash github linked-worktree local trunk withheld-flake .pre-commit-config.yaml e63d4df521d8b12d339667e0ce72cecaf81216188ef83ba0755d7cd24a195193
 bash github linked-worktree local trunk withheld-flake AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -612,7 +612,7 @@ bash github linked-worktree local lines false .claude/skills/rk-setup/references
 bash github linked-worktree local lines false .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 bash github linked-worktree local lines false .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 bash github linked-worktree local lines false .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-bash github linked-worktree local lines false .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+bash github linked-worktree local lines false .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 bash github linked-worktree local lines false .github/workflows/release.yml 8fbef283f28f362e1968681a6f2af8e63f859696a7bbc42c092e59b751aa78ec
 bash github linked-worktree local lines false .pre-commit-config.yaml e63d4df521d8b12d339667e0ce72cecaf81216188ef83ba0755d7cd24a195193
 bash github linked-worktree local lines false AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -660,7 +660,7 @@ bash github linked-worktree local lines true .claude/skills/rk-setup/references/
 bash github linked-worktree local lines true .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 bash github linked-worktree local lines true .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 bash github linked-worktree local lines true .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-bash github linked-worktree local lines true .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+bash github linked-worktree local lines true .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 bash github linked-worktree local lines true .github/workflows/release.yml 8fbef283f28f362e1968681a6f2af8e63f859696a7bbc42c092e59b751aa78ec
 bash github linked-worktree local lines true .pre-commit-config.yaml e63d4df521d8b12d339667e0ce72cecaf81216188ef83ba0755d7cd24a195193
 bash github linked-worktree local lines true AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -708,7 +708,7 @@ bash github linked-worktree local lines withheld-shape .claude/skills/rk-setup/r
 bash github linked-worktree local lines withheld-shape .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 bash github linked-worktree local lines withheld-shape .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 bash github linked-worktree local lines withheld-shape .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-bash github linked-worktree local lines withheld-shape .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+bash github linked-worktree local lines withheld-shape .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 bash github linked-worktree local lines withheld-shape .github/workflows/release.yml 8fbef283f28f362e1968681a6f2af8e63f859696a7bbc42c092e59b751aa78ec
 bash github linked-worktree local lines withheld-shape .pre-commit-config.yaml e63d4df521d8b12d339667e0ce72cecaf81216188ef83ba0755d7cd24a195193
 bash github linked-worktree local lines withheld-shape AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -756,7 +756,7 @@ bash github linked-worktree local lines withheld-flake .claude/skills/rk-setup/r
 bash github linked-worktree local lines withheld-flake .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 bash github linked-worktree local lines withheld-flake .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 bash github linked-worktree local lines withheld-flake .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-bash github linked-worktree local lines withheld-flake .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+bash github linked-worktree local lines withheld-flake .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 bash github linked-worktree local lines withheld-flake .github/workflows/release.yml 8fbef283f28f362e1968681a6f2af8e63f859696a7bbc42c092e59b751aa78ec
 bash github linked-worktree local lines withheld-flake .pre-commit-config.yaml e63d4df521d8b12d339667e0ce72cecaf81216188ef83ba0755d7cd24a195193
 bash github linked-worktree local lines withheld-flake AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -804,7 +804,7 @@ bash github main-worktree forge trunk false .claude/skills/rk-setup/references/p
 bash github main-worktree forge trunk false .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 bash github main-worktree forge trunk false .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 bash github main-worktree forge trunk false .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-bash github main-worktree forge trunk false .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+bash github main-worktree forge trunk false .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 bash github main-worktree forge trunk false .github/workflows/release.yml 78470a96c3f380d57f62ccc2c2056912fe4e5a315932272b9a945e438ae593a2
 bash github main-worktree forge trunk false .pre-commit-config.yaml ae7549c1cc86e050248d292905e559d58db92ce6d515f27b8e04df80a9812403
 bash github main-worktree forge trunk false AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -852,7 +852,7 @@ bash github main-worktree forge trunk true .claude/skills/rk-setup/references/pr
 bash github main-worktree forge trunk true .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 bash github main-worktree forge trunk true .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 bash github main-worktree forge trunk true .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-bash github main-worktree forge trunk true .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+bash github main-worktree forge trunk true .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 bash github main-worktree forge trunk true .github/workflows/release.yml 78470a96c3f380d57f62ccc2c2056912fe4e5a315932272b9a945e438ae593a2
 bash github main-worktree forge trunk true .pre-commit-config.yaml ae7549c1cc86e050248d292905e559d58db92ce6d515f27b8e04df80a9812403
 bash github main-worktree forge trunk true AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -900,7 +900,7 @@ bash github main-worktree forge trunk withheld-shape .claude/skills/rk-setup/ref
 bash github main-worktree forge trunk withheld-shape .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 bash github main-worktree forge trunk withheld-shape .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 bash github main-worktree forge trunk withheld-shape .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-bash github main-worktree forge trunk withheld-shape .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+bash github main-worktree forge trunk withheld-shape .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 bash github main-worktree forge trunk withheld-shape .github/workflows/release.yml 78470a96c3f380d57f62ccc2c2056912fe4e5a315932272b9a945e438ae593a2
 bash github main-worktree forge trunk withheld-shape .pre-commit-config.yaml ae7549c1cc86e050248d292905e559d58db92ce6d515f27b8e04df80a9812403
 bash github main-worktree forge trunk withheld-shape AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -948,7 +948,7 @@ bash github main-worktree forge trunk withheld-flake .claude/skills/rk-setup/ref
 bash github main-worktree forge trunk withheld-flake .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 bash github main-worktree forge trunk withheld-flake .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 bash github main-worktree forge trunk withheld-flake .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-bash github main-worktree forge trunk withheld-flake .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+bash github main-worktree forge trunk withheld-flake .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 bash github main-worktree forge trunk withheld-flake .github/workflows/release.yml 78470a96c3f380d57f62ccc2c2056912fe4e5a315932272b9a945e438ae593a2
 bash github main-worktree forge trunk withheld-flake .pre-commit-config.yaml ae7549c1cc86e050248d292905e559d58db92ce6d515f27b8e04df80a9812403
 bash github main-worktree forge trunk withheld-flake AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -996,7 +996,7 @@ bash github main-worktree forge lines false .claude/skills/rk-setup/references/p
 bash github main-worktree forge lines false .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 bash github main-worktree forge lines false .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 bash github main-worktree forge lines false .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-bash github main-worktree forge lines false .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+bash github main-worktree forge lines false .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 bash github main-worktree forge lines false .github/workflows/release.yml 8fbef283f28f362e1968681a6f2af8e63f859696a7bbc42c092e59b751aa78ec
 bash github main-worktree forge lines false .pre-commit-config.yaml ae7549c1cc86e050248d292905e559d58db92ce6d515f27b8e04df80a9812403
 bash github main-worktree forge lines false AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -1044,7 +1044,7 @@ bash github main-worktree forge lines true .claude/skills/rk-setup/references/pr
 bash github main-worktree forge lines true .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 bash github main-worktree forge lines true .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 bash github main-worktree forge lines true .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-bash github main-worktree forge lines true .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+bash github main-worktree forge lines true .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 bash github main-worktree forge lines true .github/workflows/release.yml 8fbef283f28f362e1968681a6f2af8e63f859696a7bbc42c092e59b751aa78ec
 bash github main-worktree forge lines true .pre-commit-config.yaml ae7549c1cc86e050248d292905e559d58db92ce6d515f27b8e04df80a9812403
 bash github main-worktree forge lines true AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -1092,7 +1092,7 @@ bash github main-worktree forge lines withheld-shape .claude/skills/rk-setup/ref
 bash github main-worktree forge lines withheld-shape .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 bash github main-worktree forge lines withheld-shape .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 bash github main-worktree forge lines withheld-shape .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-bash github main-worktree forge lines withheld-shape .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+bash github main-worktree forge lines withheld-shape .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 bash github main-worktree forge lines withheld-shape .github/workflows/release.yml 8fbef283f28f362e1968681a6f2af8e63f859696a7bbc42c092e59b751aa78ec
 bash github main-worktree forge lines withheld-shape .pre-commit-config.yaml ae7549c1cc86e050248d292905e559d58db92ce6d515f27b8e04df80a9812403
 bash github main-worktree forge lines withheld-shape AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -1140,7 +1140,7 @@ bash github main-worktree forge lines withheld-flake .claude/skills/rk-setup/ref
 bash github main-worktree forge lines withheld-flake .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 bash github main-worktree forge lines withheld-flake .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 bash github main-worktree forge lines withheld-flake .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-bash github main-worktree forge lines withheld-flake .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+bash github main-worktree forge lines withheld-flake .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 bash github main-worktree forge lines withheld-flake .github/workflows/release.yml 8fbef283f28f362e1968681a6f2af8e63f859696a7bbc42c092e59b751aa78ec
 bash github main-worktree forge lines withheld-flake .pre-commit-config.yaml ae7549c1cc86e050248d292905e559d58db92ce6d515f27b8e04df80a9812403
 bash github main-worktree forge lines withheld-flake AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -1188,7 +1188,7 @@ bash github main-worktree local trunk false .claude/skills/rk-setup/references/p
 bash github main-worktree local trunk false .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 bash github main-worktree local trunk false .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 bash github main-worktree local trunk false .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-bash github main-worktree local trunk false .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+bash github main-worktree local trunk false .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 bash github main-worktree local trunk false .github/workflows/release.yml 78470a96c3f380d57f62ccc2c2056912fe4e5a315932272b9a945e438ae593a2
 bash github main-worktree local trunk false .pre-commit-config.yaml de0d05ee665e1dfc1f508edbda96d54b6fbbdcfc262899b19e0eb0237168e212
 bash github main-worktree local trunk false AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -1236,7 +1236,7 @@ bash github main-worktree local trunk true .claude/skills/rk-setup/references/pr
 bash github main-worktree local trunk true .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 bash github main-worktree local trunk true .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 bash github main-worktree local trunk true .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-bash github main-worktree local trunk true .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+bash github main-worktree local trunk true .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 bash github main-worktree local trunk true .github/workflows/release.yml 78470a96c3f380d57f62ccc2c2056912fe4e5a315932272b9a945e438ae593a2
 bash github main-worktree local trunk true .pre-commit-config.yaml de0d05ee665e1dfc1f508edbda96d54b6fbbdcfc262899b19e0eb0237168e212
 bash github main-worktree local trunk true AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -1284,7 +1284,7 @@ bash github main-worktree local trunk withheld-shape .claude/skills/rk-setup/ref
 bash github main-worktree local trunk withheld-shape .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 bash github main-worktree local trunk withheld-shape .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 bash github main-worktree local trunk withheld-shape .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-bash github main-worktree local trunk withheld-shape .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+bash github main-worktree local trunk withheld-shape .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 bash github main-worktree local trunk withheld-shape .github/workflows/release.yml 78470a96c3f380d57f62ccc2c2056912fe4e5a315932272b9a945e438ae593a2
 bash github main-worktree local trunk withheld-shape .pre-commit-config.yaml de0d05ee665e1dfc1f508edbda96d54b6fbbdcfc262899b19e0eb0237168e212
 bash github main-worktree local trunk withheld-shape AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -1332,7 +1332,7 @@ bash github main-worktree local trunk withheld-flake .claude/skills/rk-setup/ref
 bash github main-worktree local trunk withheld-flake .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 bash github main-worktree local trunk withheld-flake .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 bash github main-worktree local trunk withheld-flake .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-bash github main-worktree local trunk withheld-flake .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+bash github main-worktree local trunk withheld-flake .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 bash github main-worktree local trunk withheld-flake .github/workflows/release.yml 78470a96c3f380d57f62ccc2c2056912fe4e5a315932272b9a945e438ae593a2
 bash github main-worktree local trunk withheld-flake .pre-commit-config.yaml de0d05ee665e1dfc1f508edbda96d54b6fbbdcfc262899b19e0eb0237168e212
 bash github main-worktree local trunk withheld-flake AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -1380,7 +1380,7 @@ bash github main-worktree local lines false .claude/skills/rk-setup/references/p
 bash github main-worktree local lines false .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 bash github main-worktree local lines false .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 bash github main-worktree local lines false .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-bash github main-worktree local lines false .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+bash github main-worktree local lines false .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 bash github main-worktree local lines false .github/workflows/release.yml 8fbef283f28f362e1968681a6f2af8e63f859696a7bbc42c092e59b751aa78ec
 bash github main-worktree local lines false .pre-commit-config.yaml de0d05ee665e1dfc1f508edbda96d54b6fbbdcfc262899b19e0eb0237168e212
 bash github main-worktree local lines false AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -1428,7 +1428,7 @@ bash github main-worktree local lines true .claude/skills/rk-setup/references/pr
 bash github main-worktree local lines true .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 bash github main-worktree local lines true .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 bash github main-worktree local lines true .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-bash github main-worktree local lines true .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+bash github main-worktree local lines true .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 bash github main-worktree local lines true .github/workflows/release.yml 8fbef283f28f362e1968681a6f2af8e63f859696a7bbc42c092e59b751aa78ec
 bash github main-worktree local lines true .pre-commit-config.yaml de0d05ee665e1dfc1f508edbda96d54b6fbbdcfc262899b19e0eb0237168e212
 bash github main-worktree local lines true AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -1476,7 +1476,7 @@ bash github main-worktree local lines withheld-shape .claude/skills/rk-setup/ref
 bash github main-worktree local lines withheld-shape .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 bash github main-worktree local lines withheld-shape .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 bash github main-worktree local lines withheld-shape .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-bash github main-worktree local lines withheld-shape .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+bash github main-worktree local lines withheld-shape .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 bash github main-worktree local lines withheld-shape .github/workflows/release.yml 8fbef283f28f362e1968681a6f2af8e63f859696a7bbc42c092e59b751aa78ec
 bash github main-worktree local lines withheld-shape .pre-commit-config.yaml de0d05ee665e1dfc1f508edbda96d54b6fbbdcfc262899b19e0eb0237168e212
 bash github main-worktree local lines withheld-shape AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -1524,7 +1524,7 @@ bash github main-worktree local lines withheld-flake .claude/skills/rk-setup/ref
 bash github main-worktree local lines withheld-flake .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 bash github main-worktree local lines withheld-flake .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 bash github main-worktree local lines withheld-flake .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-bash github main-worktree local lines withheld-flake .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+bash github main-worktree local lines withheld-flake .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 bash github main-worktree local lines withheld-flake .github/workflows/release.yml 8fbef283f28f362e1968681a6f2af8e63f859696a7bbc42c092e59b751aa78ec
 bash github main-worktree local lines withheld-flake .pre-commit-config.yaml de0d05ee665e1dfc1f508edbda96d54b6fbbdcfc262899b19e0eb0237168e212
 bash github main-worktree local lines withheld-flake AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -3108,7 +3108,7 @@ python github linked-worktree forge trunk false .claude/skills/rk-setup/referenc
 python github linked-worktree forge trunk false .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 python github linked-worktree forge trunk false .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 python github linked-worktree forge trunk false .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-python github linked-worktree forge trunk false .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+python github linked-worktree forge trunk false .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 python github linked-worktree forge trunk false .github/workflows/release.yml 66f9e5723449242eaaf3c538f4075d08ed9e12c3f86af9e66289e01f8fa0d70a
 python github linked-worktree forge trunk false .pre-commit-config.yaml 14c76a028a4b4ae2f28f75e64013983b74c88e38664d2774263ace4c7f91c1de
 python github linked-worktree forge trunk false AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -3155,7 +3155,7 @@ python github linked-worktree forge trunk true .claude/skills/rk-setup/reference
 python github linked-worktree forge trunk true .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 python github linked-worktree forge trunk true .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 python github linked-worktree forge trunk true .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-python github linked-worktree forge trunk true .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+python github linked-worktree forge trunk true .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 python github linked-worktree forge trunk true .github/workflows/release.yml 66f9e5723449242eaaf3c538f4075d08ed9e12c3f86af9e66289e01f8fa0d70a
 python github linked-worktree forge trunk true .pre-commit-config.yaml 14c76a028a4b4ae2f28f75e64013983b74c88e38664d2774263ace4c7f91c1de
 python github linked-worktree forge trunk true AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -3202,7 +3202,7 @@ python github linked-worktree forge trunk withheld-shape .claude/skills/rk-setup
 python github linked-worktree forge trunk withheld-shape .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 python github linked-worktree forge trunk withheld-shape .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 python github linked-worktree forge trunk withheld-shape .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-python github linked-worktree forge trunk withheld-shape .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+python github linked-worktree forge trunk withheld-shape .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 python github linked-worktree forge trunk withheld-shape .github/workflows/release.yml 66f9e5723449242eaaf3c538f4075d08ed9e12c3f86af9e66289e01f8fa0d70a
 python github linked-worktree forge trunk withheld-shape .pre-commit-config.yaml 14c76a028a4b4ae2f28f75e64013983b74c88e38664d2774263ace4c7f91c1de
 python github linked-worktree forge trunk withheld-shape AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -3249,7 +3249,7 @@ python github linked-worktree forge trunk withheld-flake .claude/skills/rk-setup
 python github linked-worktree forge trunk withheld-flake .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 python github linked-worktree forge trunk withheld-flake .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 python github linked-worktree forge trunk withheld-flake .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-python github linked-worktree forge trunk withheld-flake .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+python github linked-worktree forge trunk withheld-flake .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 python github linked-worktree forge trunk withheld-flake .github/workflows/release.yml 66f9e5723449242eaaf3c538f4075d08ed9e12c3f86af9e66289e01f8fa0d70a
 python github linked-worktree forge trunk withheld-flake .pre-commit-config.yaml 14c76a028a4b4ae2f28f75e64013983b74c88e38664d2774263ace4c7f91c1de
 python github linked-worktree forge trunk withheld-flake AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -3296,7 +3296,7 @@ python github linked-worktree forge lines false .claude/skills/rk-setup/referenc
 python github linked-worktree forge lines false .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 python github linked-worktree forge lines false .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 python github linked-worktree forge lines false .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-python github linked-worktree forge lines false .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+python github linked-worktree forge lines false .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 python github linked-worktree forge lines false .github/workflows/release.yml b4d32ae96abc7a4f88abfa405c5dd7e7a7c316be4bba183ae9be1f8079b928d7
 python github linked-worktree forge lines false .pre-commit-config.yaml 14c76a028a4b4ae2f28f75e64013983b74c88e38664d2774263ace4c7f91c1de
 python github linked-worktree forge lines false AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -3343,7 +3343,7 @@ python github linked-worktree forge lines true .claude/skills/rk-setup/reference
 python github linked-worktree forge lines true .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 python github linked-worktree forge lines true .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 python github linked-worktree forge lines true .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-python github linked-worktree forge lines true .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+python github linked-worktree forge lines true .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 python github linked-worktree forge lines true .github/workflows/release.yml b4d32ae96abc7a4f88abfa405c5dd7e7a7c316be4bba183ae9be1f8079b928d7
 python github linked-worktree forge lines true .pre-commit-config.yaml 14c76a028a4b4ae2f28f75e64013983b74c88e38664d2774263ace4c7f91c1de
 python github linked-worktree forge lines true AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -3390,7 +3390,7 @@ python github linked-worktree forge lines withheld-shape .claude/skills/rk-setup
 python github linked-worktree forge lines withheld-shape .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 python github linked-worktree forge lines withheld-shape .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 python github linked-worktree forge lines withheld-shape .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-python github linked-worktree forge lines withheld-shape .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+python github linked-worktree forge lines withheld-shape .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 python github linked-worktree forge lines withheld-shape .github/workflows/release.yml b4d32ae96abc7a4f88abfa405c5dd7e7a7c316be4bba183ae9be1f8079b928d7
 python github linked-worktree forge lines withheld-shape .pre-commit-config.yaml 14c76a028a4b4ae2f28f75e64013983b74c88e38664d2774263ace4c7f91c1de
 python github linked-worktree forge lines withheld-shape AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -3437,7 +3437,7 @@ python github linked-worktree forge lines withheld-flake .claude/skills/rk-setup
 python github linked-worktree forge lines withheld-flake .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 python github linked-worktree forge lines withheld-flake .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 python github linked-worktree forge lines withheld-flake .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-python github linked-worktree forge lines withheld-flake .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+python github linked-worktree forge lines withheld-flake .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 python github linked-worktree forge lines withheld-flake .github/workflows/release.yml b4d32ae96abc7a4f88abfa405c5dd7e7a7c316be4bba183ae9be1f8079b928d7
 python github linked-worktree forge lines withheld-flake .pre-commit-config.yaml 14c76a028a4b4ae2f28f75e64013983b74c88e38664d2774263ace4c7f91c1de
 python github linked-worktree forge lines withheld-flake AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -3484,7 +3484,7 @@ python github linked-worktree local trunk false .claude/skills/rk-setup/referenc
 python github linked-worktree local trunk false .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 python github linked-worktree local trunk false .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 python github linked-worktree local trunk false .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-python github linked-worktree local trunk false .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+python github linked-worktree local trunk false .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 python github linked-worktree local trunk false .github/workflows/release.yml 66f9e5723449242eaaf3c538f4075d08ed9e12c3f86af9e66289e01f8fa0d70a
 python github linked-worktree local trunk false .pre-commit-config.yaml e63d4df521d8b12d339667e0ce72cecaf81216188ef83ba0755d7cd24a195193
 python github linked-worktree local trunk false AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -3531,7 +3531,7 @@ python github linked-worktree local trunk true .claude/skills/rk-setup/reference
 python github linked-worktree local trunk true .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 python github linked-worktree local trunk true .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 python github linked-worktree local trunk true .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-python github linked-worktree local trunk true .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+python github linked-worktree local trunk true .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 python github linked-worktree local trunk true .github/workflows/release.yml 66f9e5723449242eaaf3c538f4075d08ed9e12c3f86af9e66289e01f8fa0d70a
 python github linked-worktree local trunk true .pre-commit-config.yaml e63d4df521d8b12d339667e0ce72cecaf81216188ef83ba0755d7cd24a195193
 python github linked-worktree local trunk true AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -3578,7 +3578,7 @@ python github linked-worktree local trunk withheld-shape .claude/skills/rk-setup
 python github linked-worktree local trunk withheld-shape .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 python github linked-worktree local trunk withheld-shape .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 python github linked-worktree local trunk withheld-shape .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-python github linked-worktree local trunk withheld-shape .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+python github linked-worktree local trunk withheld-shape .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 python github linked-worktree local trunk withheld-shape .github/workflows/release.yml 66f9e5723449242eaaf3c538f4075d08ed9e12c3f86af9e66289e01f8fa0d70a
 python github linked-worktree local trunk withheld-shape .pre-commit-config.yaml e63d4df521d8b12d339667e0ce72cecaf81216188ef83ba0755d7cd24a195193
 python github linked-worktree local trunk withheld-shape AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -3625,7 +3625,7 @@ python github linked-worktree local trunk withheld-flake .claude/skills/rk-setup
 python github linked-worktree local trunk withheld-flake .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 python github linked-worktree local trunk withheld-flake .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 python github linked-worktree local trunk withheld-flake .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-python github linked-worktree local trunk withheld-flake .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+python github linked-worktree local trunk withheld-flake .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 python github linked-worktree local trunk withheld-flake .github/workflows/release.yml 66f9e5723449242eaaf3c538f4075d08ed9e12c3f86af9e66289e01f8fa0d70a
 python github linked-worktree local trunk withheld-flake .pre-commit-config.yaml e63d4df521d8b12d339667e0ce72cecaf81216188ef83ba0755d7cd24a195193
 python github linked-worktree local trunk withheld-flake AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -3672,7 +3672,7 @@ python github linked-worktree local lines false .claude/skills/rk-setup/referenc
 python github linked-worktree local lines false .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 python github linked-worktree local lines false .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 python github linked-worktree local lines false .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-python github linked-worktree local lines false .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+python github linked-worktree local lines false .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 python github linked-worktree local lines false .github/workflows/release.yml b4d32ae96abc7a4f88abfa405c5dd7e7a7c316be4bba183ae9be1f8079b928d7
 python github linked-worktree local lines false .pre-commit-config.yaml e63d4df521d8b12d339667e0ce72cecaf81216188ef83ba0755d7cd24a195193
 python github linked-worktree local lines false AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -3719,7 +3719,7 @@ python github linked-worktree local lines true .claude/skills/rk-setup/reference
 python github linked-worktree local lines true .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 python github linked-worktree local lines true .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 python github linked-worktree local lines true .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-python github linked-worktree local lines true .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+python github linked-worktree local lines true .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 python github linked-worktree local lines true .github/workflows/release.yml b4d32ae96abc7a4f88abfa405c5dd7e7a7c316be4bba183ae9be1f8079b928d7
 python github linked-worktree local lines true .pre-commit-config.yaml e63d4df521d8b12d339667e0ce72cecaf81216188ef83ba0755d7cd24a195193
 python github linked-worktree local lines true AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -3766,7 +3766,7 @@ python github linked-worktree local lines withheld-shape .claude/skills/rk-setup
 python github linked-worktree local lines withheld-shape .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 python github linked-worktree local lines withheld-shape .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 python github linked-worktree local lines withheld-shape .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-python github linked-worktree local lines withheld-shape .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+python github linked-worktree local lines withheld-shape .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 python github linked-worktree local lines withheld-shape .github/workflows/release.yml b4d32ae96abc7a4f88abfa405c5dd7e7a7c316be4bba183ae9be1f8079b928d7
 python github linked-worktree local lines withheld-shape .pre-commit-config.yaml e63d4df521d8b12d339667e0ce72cecaf81216188ef83ba0755d7cd24a195193
 python github linked-worktree local lines withheld-shape AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -3813,7 +3813,7 @@ python github linked-worktree local lines withheld-flake .claude/skills/rk-setup
 python github linked-worktree local lines withheld-flake .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 python github linked-worktree local lines withheld-flake .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 python github linked-worktree local lines withheld-flake .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-python github linked-worktree local lines withheld-flake .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+python github linked-worktree local lines withheld-flake .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 python github linked-worktree local lines withheld-flake .github/workflows/release.yml b4d32ae96abc7a4f88abfa405c5dd7e7a7c316be4bba183ae9be1f8079b928d7
 python github linked-worktree local lines withheld-flake .pre-commit-config.yaml e63d4df521d8b12d339667e0ce72cecaf81216188ef83ba0755d7cd24a195193
 python github linked-worktree local lines withheld-flake AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -3860,7 +3860,7 @@ python github main-worktree forge trunk false .claude/skills/rk-setup/references
 python github main-worktree forge trunk false .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 python github main-worktree forge trunk false .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 python github main-worktree forge trunk false .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-python github main-worktree forge trunk false .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+python github main-worktree forge trunk false .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 python github main-worktree forge trunk false .github/workflows/release.yml 66f9e5723449242eaaf3c538f4075d08ed9e12c3f86af9e66289e01f8fa0d70a
 python github main-worktree forge trunk false .pre-commit-config.yaml ae7549c1cc86e050248d292905e559d58db92ce6d515f27b8e04df80a9812403
 python github main-worktree forge trunk false AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -3907,7 +3907,7 @@ python github main-worktree forge trunk true .claude/skills/rk-setup/references/
 python github main-worktree forge trunk true .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 python github main-worktree forge trunk true .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 python github main-worktree forge trunk true .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-python github main-worktree forge trunk true .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+python github main-worktree forge trunk true .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 python github main-worktree forge trunk true .github/workflows/release.yml 66f9e5723449242eaaf3c538f4075d08ed9e12c3f86af9e66289e01f8fa0d70a
 python github main-worktree forge trunk true .pre-commit-config.yaml ae7549c1cc86e050248d292905e559d58db92ce6d515f27b8e04df80a9812403
 python github main-worktree forge trunk true AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -3954,7 +3954,7 @@ python github main-worktree forge trunk withheld-shape .claude/skills/rk-setup/r
 python github main-worktree forge trunk withheld-shape .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 python github main-worktree forge trunk withheld-shape .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 python github main-worktree forge trunk withheld-shape .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-python github main-worktree forge trunk withheld-shape .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+python github main-worktree forge trunk withheld-shape .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 python github main-worktree forge trunk withheld-shape .github/workflows/release.yml 66f9e5723449242eaaf3c538f4075d08ed9e12c3f86af9e66289e01f8fa0d70a
 python github main-worktree forge trunk withheld-shape .pre-commit-config.yaml ae7549c1cc86e050248d292905e559d58db92ce6d515f27b8e04df80a9812403
 python github main-worktree forge trunk withheld-shape AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -4001,7 +4001,7 @@ python github main-worktree forge trunk withheld-flake .claude/skills/rk-setup/r
 python github main-worktree forge trunk withheld-flake .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 python github main-worktree forge trunk withheld-flake .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 python github main-worktree forge trunk withheld-flake .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-python github main-worktree forge trunk withheld-flake .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+python github main-worktree forge trunk withheld-flake .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 python github main-worktree forge trunk withheld-flake .github/workflows/release.yml 66f9e5723449242eaaf3c538f4075d08ed9e12c3f86af9e66289e01f8fa0d70a
 python github main-worktree forge trunk withheld-flake .pre-commit-config.yaml ae7549c1cc86e050248d292905e559d58db92ce6d515f27b8e04df80a9812403
 python github main-worktree forge trunk withheld-flake AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -4048,7 +4048,7 @@ python github main-worktree forge lines false .claude/skills/rk-setup/references
 python github main-worktree forge lines false .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 python github main-worktree forge lines false .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 python github main-worktree forge lines false .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-python github main-worktree forge lines false .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+python github main-worktree forge lines false .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 python github main-worktree forge lines false .github/workflows/release.yml b4d32ae96abc7a4f88abfa405c5dd7e7a7c316be4bba183ae9be1f8079b928d7
 python github main-worktree forge lines false .pre-commit-config.yaml ae7549c1cc86e050248d292905e559d58db92ce6d515f27b8e04df80a9812403
 python github main-worktree forge lines false AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -4095,7 +4095,7 @@ python github main-worktree forge lines true .claude/skills/rk-setup/references/
 python github main-worktree forge lines true .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 python github main-worktree forge lines true .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 python github main-worktree forge lines true .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-python github main-worktree forge lines true .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+python github main-worktree forge lines true .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 python github main-worktree forge lines true .github/workflows/release.yml b4d32ae96abc7a4f88abfa405c5dd7e7a7c316be4bba183ae9be1f8079b928d7
 python github main-worktree forge lines true .pre-commit-config.yaml ae7549c1cc86e050248d292905e559d58db92ce6d515f27b8e04df80a9812403
 python github main-worktree forge lines true AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -4142,7 +4142,7 @@ python github main-worktree forge lines withheld-shape .claude/skills/rk-setup/r
 python github main-worktree forge lines withheld-shape .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 python github main-worktree forge lines withheld-shape .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 python github main-worktree forge lines withheld-shape .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-python github main-worktree forge lines withheld-shape .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+python github main-worktree forge lines withheld-shape .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 python github main-worktree forge lines withheld-shape .github/workflows/release.yml b4d32ae96abc7a4f88abfa405c5dd7e7a7c316be4bba183ae9be1f8079b928d7
 python github main-worktree forge lines withheld-shape .pre-commit-config.yaml ae7549c1cc86e050248d292905e559d58db92ce6d515f27b8e04df80a9812403
 python github main-worktree forge lines withheld-shape AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -4189,7 +4189,7 @@ python github main-worktree forge lines withheld-flake .claude/skills/rk-setup/r
 python github main-worktree forge lines withheld-flake .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 python github main-worktree forge lines withheld-flake .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 python github main-worktree forge lines withheld-flake .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-python github main-worktree forge lines withheld-flake .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+python github main-worktree forge lines withheld-flake .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 python github main-worktree forge lines withheld-flake .github/workflows/release.yml b4d32ae96abc7a4f88abfa405c5dd7e7a7c316be4bba183ae9be1f8079b928d7
 python github main-worktree forge lines withheld-flake .pre-commit-config.yaml ae7549c1cc86e050248d292905e559d58db92ce6d515f27b8e04df80a9812403
 python github main-worktree forge lines withheld-flake AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -4236,7 +4236,7 @@ python github main-worktree local trunk false .claude/skills/rk-setup/references
 python github main-worktree local trunk false .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 python github main-worktree local trunk false .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 python github main-worktree local trunk false .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-python github main-worktree local trunk false .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+python github main-worktree local trunk false .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 python github main-worktree local trunk false .github/workflows/release.yml 66f9e5723449242eaaf3c538f4075d08ed9e12c3f86af9e66289e01f8fa0d70a
 python github main-worktree local trunk false .pre-commit-config.yaml de0d05ee665e1dfc1f508edbda96d54b6fbbdcfc262899b19e0eb0237168e212
 python github main-worktree local trunk false AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -4283,7 +4283,7 @@ python github main-worktree local trunk true .claude/skills/rk-setup/references/
 python github main-worktree local trunk true .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 python github main-worktree local trunk true .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 python github main-worktree local trunk true .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-python github main-worktree local trunk true .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+python github main-worktree local trunk true .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 python github main-worktree local trunk true .github/workflows/release.yml 66f9e5723449242eaaf3c538f4075d08ed9e12c3f86af9e66289e01f8fa0d70a
 python github main-worktree local trunk true .pre-commit-config.yaml de0d05ee665e1dfc1f508edbda96d54b6fbbdcfc262899b19e0eb0237168e212
 python github main-worktree local trunk true AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -4330,7 +4330,7 @@ python github main-worktree local trunk withheld-shape .claude/skills/rk-setup/r
 python github main-worktree local trunk withheld-shape .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 python github main-worktree local trunk withheld-shape .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 python github main-worktree local trunk withheld-shape .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-python github main-worktree local trunk withheld-shape .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+python github main-worktree local trunk withheld-shape .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 python github main-worktree local trunk withheld-shape .github/workflows/release.yml 66f9e5723449242eaaf3c538f4075d08ed9e12c3f86af9e66289e01f8fa0d70a
 python github main-worktree local trunk withheld-shape .pre-commit-config.yaml de0d05ee665e1dfc1f508edbda96d54b6fbbdcfc262899b19e0eb0237168e212
 python github main-worktree local trunk withheld-shape AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -4377,7 +4377,7 @@ python github main-worktree local trunk withheld-flake .claude/skills/rk-setup/r
 python github main-worktree local trunk withheld-flake .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 python github main-worktree local trunk withheld-flake .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 python github main-worktree local trunk withheld-flake .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-python github main-worktree local trunk withheld-flake .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+python github main-worktree local trunk withheld-flake .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 python github main-worktree local trunk withheld-flake .github/workflows/release.yml 66f9e5723449242eaaf3c538f4075d08ed9e12c3f86af9e66289e01f8fa0d70a
 python github main-worktree local trunk withheld-flake .pre-commit-config.yaml de0d05ee665e1dfc1f508edbda96d54b6fbbdcfc262899b19e0eb0237168e212
 python github main-worktree local trunk withheld-flake AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -4424,7 +4424,7 @@ python github main-worktree local lines false .claude/skills/rk-setup/references
 python github main-worktree local lines false .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 python github main-worktree local lines false .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 python github main-worktree local lines false .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-python github main-worktree local lines false .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+python github main-worktree local lines false .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 python github main-worktree local lines false .github/workflows/release.yml b4d32ae96abc7a4f88abfa405c5dd7e7a7c316be4bba183ae9be1f8079b928d7
 python github main-worktree local lines false .pre-commit-config.yaml de0d05ee665e1dfc1f508edbda96d54b6fbbdcfc262899b19e0eb0237168e212
 python github main-worktree local lines false AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -4471,7 +4471,7 @@ python github main-worktree local lines true .claude/skills/rk-setup/references/
 python github main-worktree local lines true .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 python github main-worktree local lines true .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 python github main-worktree local lines true .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-python github main-worktree local lines true .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+python github main-worktree local lines true .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 python github main-worktree local lines true .github/workflows/release.yml b4d32ae96abc7a4f88abfa405c5dd7e7a7c316be4bba183ae9be1f8079b928d7
 python github main-worktree local lines true .pre-commit-config.yaml de0d05ee665e1dfc1f508edbda96d54b6fbbdcfc262899b19e0eb0237168e212
 python github main-worktree local lines true AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -4518,7 +4518,7 @@ python github main-worktree local lines withheld-shape .claude/skills/rk-setup/r
 python github main-worktree local lines withheld-shape .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 python github main-worktree local lines withheld-shape .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 python github main-worktree local lines withheld-shape .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-python github main-worktree local lines withheld-shape .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+python github main-worktree local lines withheld-shape .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 python github main-worktree local lines withheld-shape .github/workflows/release.yml b4d32ae96abc7a4f88abfa405c5dd7e7a7c316be4bba183ae9be1f8079b928d7
 python github main-worktree local lines withheld-shape .pre-commit-config.yaml de0d05ee665e1dfc1f508edbda96d54b6fbbdcfc262899b19e0eb0237168e212
 python github main-worktree local lines withheld-shape AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -4565,7 +4565,7 @@ python github main-worktree local lines withheld-flake .claude/skills/rk-setup/r
 python github main-worktree local lines withheld-flake .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 python github main-worktree local lines withheld-flake .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 python github main-worktree local lines withheld-flake .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-python github main-worktree local lines withheld-flake .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+python github main-worktree local lines withheld-flake .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 python github main-worktree local lines withheld-flake .github/workflows/release.yml b4d32ae96abc7a4f88abfa405c5dd7e7a7c316be4bba183ae9be1f8079b928d7
 python github main-worktree local lines withheld-flake .pre-commit-config.yaml de0d05ee665e1dfc1f508edbda96d54b6fbbdcfc262899b19e0eb0237168e212
 python github main-worktree local lines withheld-flake AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -6116,7 +6116,7 @@ rust github linked-worktree forge trunk false .claude/skills/rk-setup/references
 rust github linked-worktree forge trunk false .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github linked-worktree forge trunk false .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github linked-worktree forge trunk false .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github linked-worktree forge trunk false .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+rust github linked-worktree forge trunk false .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 rust github linked-worktree forge trunk false .github/workflows/release-plz.yml 656f95e3849f0723768d00daaab3511eee43913c24a1f47528233219e44863f2
 rust github linked-worktree forge trunk false .pre-commit-config.yaml 14c76a028a4b4ae2f28f75e64013983b74c88e38664d2774263ace4c7f91c1de
 rust github linked-worktree forge trunk false AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -6164,7 +6164,7 @@ rust github linked-worktree forge trunk true .claude/skills/rk-setup/references/
 rust github linked-worktree forge trunk true .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github linked-worktree forge trunk true .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github linked-worktree forge trunk true .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github linked-worktree forge trunk true .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+rust github linked-worktree forge trunk true .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 rust github linked-worktree forge trunk true .github/workflows/release-plz.yml 656f95e3849f0723768d00daaab3511eee43913c24a1f47528233219e44863f2
 rust github linked-worktree forge trunk true .pre-commit-config.yaml 14c76a028a4b4ae2f28f75e64013983b74c88e38664d2774263ace4c7f91c1de
 rust github linked-worktree forge trunk true AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -6215,7 +6215,7 @@ rust github linked-worktree forge trunk withheld-shape .claude/skills/rk-setup/r
 rust github linked-worktree forge trunk withheld-shape .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github linked-worktree forge trunk withheld-shape .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github linked-worktree forge trunk withheld-shape .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github linked-worktree forge trunk withheld-shape .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+rust github linked-worktree forge trunk withheld-shape .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 rust github linked-worktree forge trunk withheld-shape .github/workflows/release-plz.yml 656f95e3849f0723768d00daaab3511eee43913c24a1f47528233219e44863f2
 rust github linked-worktree forge trunk withheld-shape .pre-commit-config.yaml 14c76a028a4b4ae2f28f75e64013983b74c88e38664d2774263ace4c7f91c1de
 rust github linked-worktree forge trunk withheld-shape AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -6263,7 +6263,7 @@ rust github linked-worktree forge trunk withheld-flake .claude/skills/rk-setup/r
 rust github linked-worktree forge trunk withheld-flake .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github linked-worktree forge trunk withheld-flake .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github linked-worktree forge trunk withheld-flake .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github linked-worktree forge trunk withheld-flake .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+rust github linked-worktree forge trunk withheld-flake .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 rust github linked-worktree forge trunk withheld-flake .github/workflows/release-plz.yml 656f95e3849f0723768d00daaab3511eee43913c24a1f47528233219e44863f2
 rust github linked-worktree forge trunk withheld-flake .pre-commit-config.yaml 14c76a028a4b4ae2f28f75e64013983b74c88e38664d2774263ace4c7f91c1de
 rust github linked-worktree forge trunk withheld-flake AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -6312,7 +6312,7 @@ rust github linked-worktree forge lines false .claude/skills/rk-setup/references
 rust github linked-worktree forge lines false .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github linked-worktree forge lines false .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github linked-worktree forge lines false .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github linked-worktree forge lines false .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+rust github linked-worktree forge lines false .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 rust github linked-worktree forge lines false .github/workflows/release-plz.yml 7cbfff76ad3e896f3f200567b8bf12177617abf8842ce8ceaaff4dab7f122a76
 rust github linked-worktree forge lines false .pre-commit-config.yaml 14c76a028a4b4ae2f28f75e64013983b74c88e38664d2774263ace4c7f91c1de
 rust github linked-worktree forge lines false AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -6360,7 +6360,7 @@ rust github linked-worktree forge lines true .claude/skills/rk-setup/references/
 rust github linked-worktree forge lines true .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github linked-worktree forge lines true .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github linked-worktree forge lines true .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github linked-worktree forge lines true .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+rust github linked-worktree forge lines true .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 rust github linked-worktree forge lines true .github/workflows/release-plz.yml 7cbfff76ad3e896f3f200567b8bf12177617abf8842ce8ceaaff4dab7f122a76
 rust github linked-worktree forge lines true .pre-commit-config.yaml 14c76a028a4b4ae2f28f75e64013983b74c88e38664d2774263ace4c7f91c1de
 rust github linked-worktree forge lines true AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -6411,7 +6411,7 @@ rust github linked-worktree forge lines withheld-shape .claude/skills/rk-setup/r
 rust github linked-worktree forge lines withheld-shape .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github linked-worktree forge lines withheld-shape .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github linked-worktree forge lines withheld-shape .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github linked-worktree forge lines withheld-shape .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+rust github linked-worktree forge lines withheld-shape .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 rust github linked-worktree forge lines withheld-shape .github/workflows/release-plz.yml 7cbfff76ad3e896f3f200567b8bf12177617abf8842ce8ceaaff4dab7f122a76
 rust github linked-worktree forge lines withheld-shape .pre-commit-config.yaml 14c76a028a4b4ae2f28f75e64013983b74c88e38664d2774263ace4c7f91c1de
 rust github linked-worktree forge lines withheld-shape AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -6459,7 +6459,7 @@ rust github linked-worktree forge lines withheld-flake .claude/skills/rk-setup/r
 rust github linked-worktree forge lines withheld-flake .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github linked-worktree forge lines withheld-flake .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github linked-worktree forge lines withheld-flake .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github linked-worktree forge lines withheld-flake .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+rust github linked-worktree forge lines withheld-flake .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 rust github linked-worktree forge lines withheld-flake .github/workflows/release-plz.yml 7cbfff76ad3e896f3f200567b8bf12177617abf8842ce8ceaaff4dab7f122a76
 rust github linked-worktree forge lines withheld-flake .pre-commit-config.yaml 14c76a028a4b4ae2f28f75e64013983b74c88e38664d2774263ace4c7f91c1de
 rust github linked-worktree forge lines withheld-flake AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -6508,7 +6508,7 @@ rust github linked-worktree local trunk false .claude/skills/rk-setup/references
 rust github linked-worktree local trunk false .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github linked-worktree local trunk false .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github linked-worktree local trunk false .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github linked-worktree local trunk false .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+rust github linked-worktree local trunk false .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 rust github linked-worktree local trunk false .github/workflows/release-plz.yml 656f95e3849f0723768d00daaab3511eee43913c24a1f47528233219e44863f2
 rust github linked-worktree local trunk false .pre-commit-config.yaml e63d4df521d8b12d339667e0ce72cecaf81216188ef83ba0755d7cd24a195193
 rust github linked-worktree local trunk false AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -6556,7 +6556,7 @@ rust github linked-worktree local trunk true .claude/skills/rk-setup/references/
 rust github linked-worktree local trunk true .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github linked-worktree local trunk true .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github linked-worktree local trunk true .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github linked-worktree local trunk true .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+rust github linked-worktree local trunk true .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 rust github linked-worktree local trunk true .github/workflows/release-plz.yml 656f95e3849f0723768d00daaab3511eee43913c24a1f47528233219e44863f2
 rust github linked-worktree local trunk true .pre-commit-config.yaml e63d4df521d8b12d339667e0ce72cecaf81216188ef83ba0755d7cd24a195193
 rust github linked-worktree local trunk true AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -6607,7 +6607,7 @@ rust github linked-worktree local trunk withheld-shape .claude/skills/rk-setup/r
 rust github linked-worktree local trunk withheld-shape .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github linked-worktree local trunk withheld-shape .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github linked-worktree local trunk withheld-shape .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github linked-worktree local trunk withheld-shape .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+rust github linked-worktree local trunk withheld-shape .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 rust github linked-worktree local trunk withheld-shape .github/workflows/release-plz.yml 656f95e3849f0723768d00daaab3511eee43913c24a1f47528233219e44863f2
 rust github linked-worktree local trunk withheld-shape .pre-commit-config.yaml e63d4df521d8b12d339667e0ce72cecaf81216188ef83ba0755d7cd24a195193
 rust github linked-worktree local trunk withheld-shape AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -6655,7 +6655,7 @@ rust github linked-worktree local trunk withheld-flake .claude/skills/rk-setup/r
 rust github linked-worktree local trunk withheld-flake .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github linked-worktree local trunk withheld-flake .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github linked-worktree local trunk withheld-flake .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github linked-worktree local trunk withheld-flake .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+rust github linked-worktree local trunk withheld-flake .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 rust github linked-worktree local trunk withheld-flake .github/workflows/release-plz.yml 656f95e3849f0723768d00daaab3511eee43913c24a1f47528233219e44863f2
 rust github linked-worktree local trunk withheld-flake .pre-commit-config.yaml e63d4df521d8b12d339667e0ce72cecaf81216188ef83ba0755d7cd24a195193
 rust github linked-worktree local trunk withheld-flake AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -6704,7 +6704,7 @@ rust github linked-worktree local lines false .claude/skills/rk-setup/references
 rust github linked-worktree local lines false .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github linked-worktree local lines false .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github linked-worktree local lines false .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github linked-worktree local lines false .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+rust github linked-worktree local lines false .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 rust github linked-worktree local lines false .github/workflows/release-plz.yml 7cbfff76ad3e896f3f200567b8bf12177617abf8842ce8ceaaff4dab7f122a76
 rust github linked-worktree local lines false .pre-commit-config.yaml e63d4df521d8b12d339667e0ce72cecaf81216188ef83ba0755d7cd24a195193
 rust github linked-worktree local lines false AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -6752,7 +6752,7 @@ rust github linked-worktree local lines true .claude/skills/rk-setup/references/
 rust github linked-worktree local lines true .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github linked-worktree local lines true .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github linked-worktree local lines true .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github linked-worktree local lines true .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+rust github linked-worktree local lines true .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 rust github linked-worktree local lines true .github/workflows/release-plz.yml 7cbfff76ad3e896f3f200567b8bf12177617abf8842ce8ceaaff4dab7f122a76
 rust github linked-worktree local lines true .pre-commit-config.yaml e63d4df521d8b12d339667e0ce72cecaf81216188ef83ba0755d7cd24a195193
 rust github linked-worktree local lines true AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -6803,7 +6803,7 @@ rust github linked-worktree local lines withheld-shape .claude/skills/rk-setup/r
 rust github linked-worktree local lines withheld-shape .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github linked-worktree local lines withheld-shape .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github linked-worktree local lines withheld-shape .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github linked-worktree local lines withheld-shape .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+rust github linked-worktree local lines withheld-shape .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 rust github linked-worktree local lines withheld-shape .github/workflows/release-plz.yml 7cbfff76ad3e896f3f200567b8bf12177617abf8842ce8ceaaff4dab7f122a76
 rust github linked-worktree local lines withheld-shape .pre-commit-config.yaml e63d4df521d8b12d339667e0ce72cecaf81216188ef83ba0755d7cd24a195193
 rust github linked-worktree local lines withheld-shape AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -6851,7 +6851,7 @@ rust github linked-worktree local lines withheld-flake .claude/skills/rk-setup/r
 rust github linked-worktree local lines withheld-flake .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github linked-worktree local lines withheld-flake .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github linked-worktree local lines withheld-flake .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github linked-worktree local lines withheld-flake .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+rust github linked-worktree local lines withheld-flake .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 rust github linked-worktree local lines withheld-flake .github/workflows/release-plz.yml 7cbfff76ad3e896f3f200567b8bf12177617abf8842ce8ceaaff4dab7f122a76
 rust github linked-worktree local lines withheld-flake .pre-commit-config.yaml e63d4df521d8b12d339667e0ce72cecaf81216188ef83ba0755d7cd24a195193
 rust github linked-worktree local lines withheld-flake AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -6900,7 +6900,7 @@ rust github main-worktree forge trunk false .claude/skills/rk-setup/references/p
 rust github main-worktree forge trunk false .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github main-worktree forge trunk false .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github main-worktree forge trunk false .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github main-worktree forge trunk false .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+rust github main-worktree forge trunk false .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 rust github main-worktree forge trunk false .github/workflows/release-plz.yml 656f95e3849f0723768d00daaab3511eee43913c24a1f47528233219e44863f2
 rust github main-worktree forge trunk false .pre-commit-config.yaml ae7549c1cc86e050248d292905e559d58db92ce6d515f27b8e04df80a9812403
 rust github main-worktree forge trunk false AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -6948,7 +6948,7 @@ rust github main-worktree forge trunk true .claude/skills/rk-setup/references/pr
 rust github main-worktree forge trunk true .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github main-worktree forge trunk true .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github main-worktree forge trunk true .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github main-worktree forge trunk true .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+rust github main-worktree forge trunk true .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 rust github main-worktree forge trunk true .github/workflows/release-plz.yml 656f95e3849f0723768d00daaab3511eee43913c24a1f47528233219e44863f2
 rust github main-worktree forge trunk true .pre-commit-config.yaml ae7549c1cc86e050248d292905e559d58db92ce6d515f27b8e04df80a9812403
 rust github main-worktree forge trunk true AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -6999,7 +6999,7 @@ rust github main-worktree forge trunk withheld-shape .claude/skills/rk-setup/ref
 rust github main-worktree forge trunk withheld-shape .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github main-worktree forge trunk withheld-shape .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github main-worktree forge trunk withheld-shape .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github main-worktree forge trunk withheld-shape .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+rust github main-worktree forge trunk withheld-shape .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 rust github main-worktree forge trunk withheld-shape .github/workflows/release-plz.yml 656f95e3849f0723768d00daaab3511eee43913c24a1f47528233219e44863f2
 rust github main-worktree forge trunk withheld-shape .pre-commit-config.yaml ae7549c1cc86e050248d292905e559d58db92ce6d515f27b8e04df80a9812403
 rust github main-worktree forge trunk withheld-shape AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -7047,7 +7047,7 @@ rust github main-worktree forge trunk withheld-flake .claude/skills/rk-setup/ref
 rust github main-worktree forge trunk withheld-flake .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github main-worktree forge trunk withheld-flake .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github main-worktree forge trunk withheld-flake .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github main-worktree forge trunk withheld-flake .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+rust github main-worktree forge trunk withheld-flake .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 rust github main-worktree forge trunk withheld-flake .github/workflows/release-plz.yml 656f95e3849f0723768d00daaab3511eee43913c24a1f47528233219e44863f2
 rust github main-worktree forge trunk withheld-flake .pre-commit-config.yaml ae7549c1cc86e050248d292905e559d58db92ce6d515f27b8e04df80a9812403
 rust github main-worktree forge trunk withheld-flake AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -7096,7 +7096,7 @@ rust github main-worktree forge lines false .claude/skills/rk-setup/references/p
 rust github main-worktree forge lines false .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github main-worktree forge lines false .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github main-worktree forge lines false .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github main-worktree forge lines false .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+rust github main-worktree forge lines false .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 rust github main-worktree forge lines false .github/workflows/release-plz.yml 7cbfff76ad3e896f3f200567b8bf12177617abf8842ce8ceaaff4dab7f122a76
 rust github main-worktree forge lines false .pre-commit-config.yaml ae7549c1cc86e050248d292905e559d58db92ce6d515f27b8e04df80a9812403
 rust github main-worktree forge lines false AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -7144,7 +7144,7 @@ rust github main-worktree forge lines true .claude/skills/rk-setup/references/pr
 rust github main-worktree forge lines true .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github main-worktree forge lines true .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github main-worktree forge lines true .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github main-worktree forge lines true .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+rust github main-worktree forge lines true .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 rust github main-worktree forge lines true .github/workflows/release-plz.yml 7cbfff76ad3e896f3f200567b8bf12177617abf8842ce8ceaaff4dab7f122a76
 rust github main-worktree forge lines true .pre-commit-config.yaml ae7549c1cc86e050248d292905e559d58db92ce6d515f27b8e04df80a9812403
 rust github main-worktree forge lines true AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -7195,7 +7195,7 @@ rust github main-worktree forge lines withheld-shape .claude/skills/rk-setup/ref
 rust github main-worktree forge lines withheld-shape .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github main-worktree forge lines withheld-shape .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github main-worktree forge lines withheld-shape .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github main-worktree forge lines withheld-shape .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+rust github main-worktree forge lines withheld-shape .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 rust github main-worktree forge lines withheld-shape .github/workflows/release-plz.yml 7cbfff76ad3e896f3f200567b8bf12177617abf8842ce8ceaaff4dab7f122a76
 rust github main-worktree forge lines withheld-shape .pre-commit-config.yaml ae7549c1cc86e050248d292905e559d58db92ce6d515f27b8e04df80a9812403
 rust github main-worktree forge lines withheld-shape AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -7243,7 +7243,7 @@ rust github main-worktree forge lines withheld-flake .claude/skills/rk-setup/ref
 rust github main-worktree forge lines withheld-flake .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github main-worktree forge lines withheld-flake .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github main-worktree forge lines withheld-flake .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github main-worktree forge lines withheld-flake .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+rust github main-worktree forge lines withheld-flake .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 rust github main-worktree forge lines withheld-flake .github/workflows/release-plz.yml 7cbfff76ad3e896f3f200567b8bf12177617abf8842ce8ceaaff4dab7f122a76
 rust github main-worktree forge lines withheld-flake .pre-commit-config.yaml ae7549c1cc86e050248d292905e559d58db92ce6d515f27b8e04df80a9812403
 rust github main-worktree forge lines withheld-flake AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -7292,7 +7292,7 @@ rust github main-worktree local trunk false .claude/skills/rk-setup/references/p
 rust github main-worktree local trunk false .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github main-worktree local trunk false .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github main-worktree local trunk false .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github main-worktree local trunk false .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+rust github main-worktree local trunk false .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 rust github main-worktree local trunk false .github/workflows/release-plz.yml 656f95e3849f0723768d00daaab3511eee43913c24a1f47528233219e44863f2
 rust github main-worktree local trunk false .pre-commit-config.yaml de0d05ee665e1dfc1f508edbda96d54b6fbbdcfc262899b19e0eb0237168e212
 rust github main-worktree local trunk false AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -7340,7 +7340,7 @@ rust github main-worktree local trunk true .claude/skills/rk-setup/references/pr
 rust github main-worktree local trunk true .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github main-worktree local trunk true .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github main-worktree local trunk true .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github main-worktree local trunk true .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+rust github main-worktree local trunk true .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 rust github main-worktree local trunk true .github/workflows/release-plz.yml 656f95e3849f0723768d00daaab3511eee43913c24a1f47528233219e44863f2
 rust github main-worktree local trunk true .pre-commit-config.yaml de0d05ee665e1dfc1f508edbda96d54b6fbbdcfc262899b19e0eb0237168e212
 rust github main-worktree local trunk true AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -7391,7 +7391,7 @@ rust github main-worktree local trunk withheld-shape .claude/skills/rk-setup/ref
 rust github main-worktree local trunk withheld-shape .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github main-worktree local trunk withheld-shape .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github main-worktree local trunk withheld-shape .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github main-worktree local trunk withheld-shape .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+rust github main-worktree local trunk withheld-shape .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 rust github main-worktree local trunk withheld-shape .github/workflows/release-plz.yml 656f95e3849f0723768d00daaab3511eee43913c24a1f47528233219e44863f2
 rust github main-worktree local trunk withheld-shape .pre-commit-config.yaml de0d05ee665e1dfc1f508edbda96d54b6fbbdcfc262899b19e0eb0237168e212
 rust github main-worktree local trunk withheld-shape AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -7439,7 +7439,7 @@ rust github main-worktree local trunk withheld-flake .claude/skills/rk-setup/ref
 rust github main-worktree local trunk withheld-flake .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github main-worktree local trunk withheld-flake .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github main-worktree local trunk withheld-flake .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github main-worktree local trunk withheld-flake .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+rust github main-worktree local trunk withheld-flake .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 rust github main-worktree local trunk withheld-flake .github/workflows/release-plz.yml 656f95e3849f0723768d00daaab3511eee43913c24a1f47528233219e44863f2
 rust github main-worktree local trunk withheld-flake .pre-commit-config.yaml de0d05ee665e1dfc1f508edbda96d54b6fbbdcfc262899b19e0eb0237168e212
 rust github main-worktree local trunk withheld-flake AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -7488,7 +7488,7 @@ rust github main-worktree local lines false .claude/skills/rk-setup/references/p
 rust github main-worktree local lines false .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github main-worktree local lines false .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github main-worktree local lines false .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github main-worktree local lines false .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+rust github main-worktree local lines false .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 rust github main-worktree local lines false .github/workflows/release-plz.yml 7cbfff76ad3e896f3f200567b8bf12177617abf8842ce8ceaaff4dab7f122a76
 rust github main-worktree local lines false .pre-commit-config.yaml de0d05ee665e1dfc1f508edbda96d54b6fbbdcfc262899b19e0eb0237168e212
 rust github main-worktree local lines false AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -7536,7 +7536,7 @@ rust github main-worktree local lines true .claude/skills/rk-setup/references/pr
 rust github main-worktree local lines true .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github main-worktree local lines true .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github main-worktree local lines true .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github main-worktree local lines true .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+rust github main-worktree local lines true .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 rust github main-worktree local lines true .github/workflows/release-plz.yml 7cbfff76ad3e896f3f200567b8bf12177617abf8842ce8ceaaff4dab7f122a76
 rust github main-worktree local lines true .pre-commit-config.yaml de0d05ee665e1dfc1f508edbda96d54b6fbbdcfc262899b19e0eb0237168e212
 rust github main-worktree local lines true AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -7587,7 +7587,7 @@ rust github main-worktree local lines withheld-shape .claude/skills/rk-setup/ref
 rust github main-worktree local lines withheld-shape .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github main-worktree local lines withheld-shape .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github main-worktree local lines withheld-shape .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github main-worktree local lines withheld-shape .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+rust github main-worktree local lines withheld-shape .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 rust github main-worktree local lines withheld-shape .github/workflows/release-plz.yml 7cbfff76ad3e896f3f200567b8bf12177617abf8842ce8ceaaff4dab7f122a76
 rust github main-worktree local lines withheld-shape .pre-commit-config.yaml de0d05ee665e1dfc1f508edbda96d54b6fbbdcfc262899b19e0eb0237168e212
 rust github main-worktree local lines withheld-shape AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -7635,7 +7635,7 @@ rust github main-worktree local lines withheld-flake .claude/skills/rk-setup/ref
 rust github main-worktree local lines withheld-flake .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github main-worktree local lines withheld-flake .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github main-worktree local lines withheld-flake .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github main-worktree local lines withheld-flake .github/workflows/pr-title.yml 0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e
+rust github main-worktree local lines withheld-flake .github/workflows/pr-title.yml 5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef
 rust github main-worktree local lines withheld-flake .github/workflows/release-plz.yml 7cbfff76ad3e896f3f200567b8bf12177617abf8842ce8ceaaff4dab7f122a76
 rust github main-worktree local lines withheld-flake .pre-commit-config.yaml de0d05ee665e1dfc1f508edbda96d54b6fbbdcfc262899b19e0eb0237168e212
 rust github main-worktree local lines withheld-flake AGENTS.md 2113740cf478b10180c241bd14856cda4b2b83d292ff3702e83a50fb102a56e6
@@ -9244,7 +9244,7 @@ rust github linked-worktree forge trunk rebase .claude/skills/rk-setup/reference
 rust github linked-worktree forge trunk rebase .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github linked-worktree forge trunk rebase .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github linked-worktree forge trunk rebase .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github linked-worktree forge trunk rebase .github/workflows/pr-commits.yml 84b06f68ce8f26eaf5e7c6dbed3ea68f6d2644c146efce8b78b5cf7187e4f48e
+rust github linked-worktree forge trunk rebase .github/workflows/pr-commits.yml bc67330e81d1e592c283aedfcc8a43201874ead28c03b8eecc665c1544bec67c
 rust github linked-worktree forge trunk rebase .github/workflows/release-plz.yml 2c434de69b9fa9c6ef1d03557ffa972718180e53698fb665951fda2ac10a4e16
 rust github linked-worktree forge trunk rebase .pre-commit-config.yaml 14c76a028a4b4ae2f28f75e64013983b74c88e38664d2774263ace4c7f91c1de
 rust github linked-worktree forge trunk rebase AGENTS.md 1876c6c29c68626fd81c8ad89a1dea8d36a502a847e456b3e8ff0cb72ccee7c7
@@ -9292,7 +9292,7 @@ rust github linked-worktree local trunk rebase .claude/skills/rk-setup/reference
 rust github linked-worktree local trunk rebase .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github linked-worktree local trunk rebase .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github linked-worktree local trunk rebase .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github linked-worktree local trunk rebase .github/workflows/pr-commits.yml 84b06f68ce8f26eaf5e7c6dbed3ea68f6d2644c146efce8b78b5cf7187e4f48e
+rust github linked-worktree local trunk rebase .github/workflows/pr-commits.yml bc67330e81d1e592c283aedfcc8a43201874ead28c03b8eecc665c1544bec67c
 rust github linked-worktree local trunk rebase .github/workflows/release-plz.yml 2c434de69b9fa9c6ef1d03557ffa972718180e53698fb665951fda2ac10a4e16
 rust github linked-worktree local trunk rebase .pre-commit-config.yaml e63d4df521d8b12d339667e0ce72cecaf81216188ef83ba0755d7cd24a195193
 rust github linked-worktree local trunk rebase AGENTS.md 1876c6c29c68626fd81c8ad89a1dea8d36a502a847e456b3e8ff0cb72ccee7c7
@@ -9340,7 +9340,7 @@ python github linked-worktree forge trunk rebase .claude/skills/rk-setup/referen
 python github linked-worktree forge trunk rebase .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 python github linked-worktree forge trunk rebase .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 python github linked-worktree forge trunk rebase .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-python github linked-worktree forge trunk rebase .github/workflows/pr-commits.yml 84b06f68ce8f26eaf5e7c6dbed3ea68f6d2644c146efce8b78b5cf7187e4f48e
+python github linked-worktree forge trunk rebase .github/workflows/pr-commits.yml bc67330e81d1e592c283aedfcc8a43201874ead28c03b8eecc665c1544bec67c
 python github linked-worktree forge trunk rebase .github/workflows/release.yml 3a925c93f0736ddde3e6f2e6cba7d7598a43e84948a0dbcfa76b6f222ddc34ef
 python github linked-worktree forge trunk rebase .pre-commit-config.yaml 14c76a028a4b4ae2f28f75e64013983b74c88e38664d2774263ace4c7f91c1de
 python github linked-worktree forge trunk rebase AGENTS.md 1876c6c29c68626fd81c8ad89a1dea8d36a502a847e456b3e8ff0cb72ccee7c7
@@ -9387,7 +9387,7 @@ bash github linked-worktree forge trunk rebase .claude/skills/rk-setup/reference
 bash github linked-worktree forge trunk rebase .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 bash github linked-worktree forge trunk rebase .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 bash github linked-worktree forge trunk rebase .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-bash github linked-worktree forge trunk rebase .github/workflows/pr-commits.yml 84b06f68ce8f26eaf5e7c6dbed3ea68f6d2644c146efce8b78b5cf7187e4f48e
+bash github linked-worktree forge trunk rebase .github/workflows/pr-commits.yml bc67330e81d1e592c283aedfcc8a43201874ead28c03b8eecc665c1544bec67c
 bash github linked-worktree forge trunk rebase .github/workflows/release.yml c006aaeefa8093592d8a9c689ef24d59872905e3a2f18a2994e65a4f3af7f690
 bash github linked-worktree forge trunk rebase .pre-commit-config.yaml 14c76a028a4b4ae2f28f75e64013983b74c88e38664d2774263ace4c7f91c1de
 bash github linked-worktree forge trunk rebase AGENTS.md 1876c6c29c68626fd81c8ad89a1dea8d36a502a847e456b3e8ff0cb72ccee7c7
@@ -9620,7 +9620,7 @@ rust github linked-worktree forge trunk release-none .claude/skills/rk-setup/ref
 rust github linked-worktree forge trunk release-none .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github linked-worktree forge trunk release-none .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github linked-worktree forge trunk release-none .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github linked-worktree forge trunk release-none .github/workflows/pr-title.yml 93c864a492fc8c680d25a2b63bb8b9023872a51f7368f5854de4e3793c3b08e4
+rust github linked-worktree forge trunk release-none .github/workflows/pr-title.yml c89903437f5074070f6f94711cf91af4ee498a83e5c5e12bf07d5ec0ce3826a5
 rust github linked-worktree forge trunk release-none .pre-commit-config.yaml 713b852bfe23be0ee9bd56efe4dcc74dd1aa9976a51126a88cf63029f7864b8e
 rust github linked-worktree forge trunk release-none AGENTS.md fbdde32fd53e0daade11f3c99c89e68801e973ddc3956946f3f0ef84e6d35cbb
 rust github linked-worktree forge trunk release-none GLOSSARY.md 4d52ac8ee14c57d12087acd713ad51ff17ec5d6e680d558e0f5566eeea414d07
@@ -9795,7 +9795,7 @@ python github linked-worktree forge trunk release-none .claude/skills/rk-setup/r
 python github linked-worktree forge trunk release-none .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 python github linked-worktree forge trunk release-none .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 python github linked-worktree forge trunk release-none .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-python github linked-worktree forge trunk release-none .github/workflows/pr-title.yml 93c864a492fc8c680d25a2b63bb8b9023872a51f7368f5854de4e3793c3b08e4
+python github linked-worktree forge trunk release-none .github/workflows/pr-title.yml c89903437f5074070f6f94711cf91af4ee498a83e5c5e12bf07d5ec0ce3826a5
 python github linked-worktree forge trunk release-none .pre-commit-config.yaml 713b852bfe23be0ee9bd56efe4dcc74dd1aa9976a51126a88cf63029f7864b8e
 python github linked-worktree forge trunk release-none AGENTS.md fbdde32fd53e0daade11f3c99c89e68801e973ddc3956946f3f0ef84e6d35cbb
 python github linked-worktree forge trunk release-none GLOSSARY.md 4d52ac8ee14c57d12087acd713ad51ff17ec5d6e680d558e0f5566eeea414d07
@@ -9970,7 +9970,7 @@ bash github linked-worktree forge trunk release-none .claude/skills/rk-setup/ref
 bash github linked-worktree forge trunk release-none .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 bash github linked-worktree forge trunk release-none .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 bash github linked-worktree forge trunk release-none .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-bash github linked-worktree forge trunk release-none .github/workflows/pr-title.yml 93c864a492fc8c680d25a2b63bb8b9023872a51f7368f5854de4e3793c3b08e4
+bash github linked-worktree forge trunk release-none .github/workflows/pr-title.yml c89903437f5074070f6f94711cf91af4ee498a83e5c5e12bf07d5ec0ce3826a5
 bash github linked-worktree forge trunk release-none .pre-commit-config.yaml 713b852bfe23be0ee9bd56efe4dcc74dd1aa9976a51126a88cf63029f7864b8e
 bash github linked-worktree forge trunk release-none AGENTS.md fbdde32fd53e0daade11f3c99c89e68801e973ddc3956946f3f0ef84e6d35cbb
 bash github linked-worktree forge trunk release-none GLOSSARY.md 4d52ac8ee14c57d12087acd713ad51ff17ec5d6e680d558e0f5566eeea414d07
@@ -10274,7 +10274,7 @@ rust github linked-worktree forge trunk release-none-rebase .claude/skills/rk-se
 rust github linked-worktree forge trunk release-none-rebase .claude/skills/rk-setup/references/publish.md 020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d
 rust github linked-worktree forge trunk release-none-rebase .claude/skills/rk-setup/references/repair.md ff39a0248223584c0837f45fe55d090d848761dfc30c83f26cc74daa118365bd
 rust github linked-worktree forge trunk release-none-rebase .claude/skills/rk-setup/references/upgrade.md 55e57e32dd581cfb0b3f13aab4976e9cd4eb329e5ca673fe6675602ee220afbe
-rust github linked-worktree forge trunk release-none-rebase .github/workflows/pr-commits.yml 177654510a5566f75b5672652bd67437cb7aadbc13220e8feea0c05cac6976fe
+rust github linked-worktree forge trunk release-none-rebase .github/workflows/pr-commits.yml 7563548712763cf81adf79ff7363be82f99d9a8290ce0a1513e1794c9bc255fb
 rust github linked-worktree forge trunk release-none-rebase .pre-commit-config.yaml 713b852bfe23be0ee9bd56efe4dcc74dd1aa9976a51126a88cf63029f7864b8e
 rust github linked-worktree forge trunk release-none-rebase AGENTS.md b5b0399a1a6833de5d24c0a3082801a0126b4575e51edae0e5c03f25cb94a179
 rust github linked-worktree forge trunk release-none-rebase GLOSSARY.md 4d52ac8ee14c57d12087acd713ad51ff17ec5d6e680d558e0f5566eeea414d07

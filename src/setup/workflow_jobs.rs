@@ -1065,7 +1065,7 @@ jobs:
         // A gate that needs no job runs under no condition soundly: no
         // needed job can fail and skip it. The landed pr-title job is one.
         let standalone = report(
-            "on:\n  pull_request_target:\njobs:\n  pr-title:\n    name: pr-title\n    runs-on: ubuntu-latest\n",
+            "on:\n  pull_request:\njobs:\n  pr-title:\n    name: pr-title\n    runs-on: ubuntu-latest\n",
             "pr-title",
         );
         assert_eq!(standalone.reading, GateReading::Gated);
