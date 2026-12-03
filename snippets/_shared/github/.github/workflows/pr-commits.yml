@@ -11,18 +11,17 @@
 # pushed after a first pass is judged too. The trunk ruleset requires it by
 # the job name pr-commits, beside the project's own check.
 #
-# pull_request_target runs the trunk's own copy of this file, so a request
-# cannot edit the check it must pass; nothing here checks out or executes
-# the request's code. The commits come from the forge's API, and the title
+# The gate runs on pull_request, so the forge runs the request's own copy
+# of this file. It holds the convention against accident, not against an
+# author who edits this workflow in the request. It needs no secret and
+# checks out nothing. The commits come from the forge's API, and the title
 # and every message reach the shell as data, never through template
 # interpolation.
 
 name: pr-commits
 
 on:
-  # zizmor: ignore[dangerous-triggers] the trigger is what makes this gate
-  # unforgeable, and the header above states why it is safe here.
-  pull_request_target:
+  pull_request:
     types: [opened, edited, reopened, synchronize]
 
 permissions: {}

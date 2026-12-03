@@ -26,7 +26,7 @@ A variable here is something a project is free to choose. Everything the convent
   - the generated `release.yml` runs on tags alone, because `dist-workspace.toml` sets `pr-run-mode = "skip"`: `needs` reaches no job in another file, so the release proofs run as the `dist-plan` and `dist-build` jobs under the gate instead, carrying `dist plan`, the `dist generate` no-diff check, and a `dist build` of every target
   - `pr-title` is the job id the landed title check reports, and `setup/github/protect-trunk` requires it beside the first
 - Title check: `.github/workflows/pr-title.yml`
-  - fixed by the snippet that lands it, and it runs on `pull_request_target` so the forge executes the trunk's copy
+  - fixed by the snippet that lands it, and it runs on `pull_request`, so the forge executes the request's own copy
 - Squash title source: `PR_TITLE`, with `PR_BODY` as the message
   - fixed by `setup/github/protect-trunk`, which sets both on the repository
 - Trunk rulesets: `master-protection`, `master-updates`, and `master-safety`
