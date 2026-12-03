@@ -45,9 +45,6 @@ release_lines = false # N: true runs protect-release-lines in a full apply
 [setup.bot]
 app_id = "4383445" # N: public App identifier; private credentials stay outside this file
 
-[landing]
-accepted_drift = { ".github/workflows/pr-title.yml" = { reason = "runs the title gate on pull_request, which the snippet of the next release renders; the entry goes away when the rk pin moves to the release that ships the trigger", sha256 = "5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef" } } # N: destination = { reason, sha256 }; a deliberate edit to a rendered file, reported and not judged while its bytes match
-
 [protection]
 trunk_ruleset = "master-protection" # N: trunk ruleset name
 tag_ruleset = "release-tags" # N: tag ruleset name

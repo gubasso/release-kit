@@ -30,16 +30,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1795901077,
-        "narHash": "sha256-oL9KRZBywTHhBFhrMTVNvyHl215EroBg51Ixy7N6tis=",
+        "lastModified": 1796321134,
+        "narHash": "sha256-HyWK7XbrOQPjvWylMVbFGO4mmeZA74m8F97hEdDRssQ=",
         "owner": "gubasso",
         "repo": "release-kit",
-        "rev": "c68ddd128fc1cad2c30c405749ba6de897cdc5d5",
+        "rev": "bea599e317f05cdb7d86f26b4676e5e4cbbf65c4",
         "type": "github"
       },
       "original": {
         "owner": "gubasso",
-        "ref": "v0.12.3",
+        "ref": "v0.12.4",
         "repo": "release-kit",
         "type": "github"
       }
