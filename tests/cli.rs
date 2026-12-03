@@ -48,7 +48,7 @@ fn rk() -> Rk {
     // executes under the hook runner from a linked worktree would otherwise
     // hand every child a GIT_DIR resolving to the real repository.
     let mut command = Command::cargo_bin("rk").expect("the rk binary builds");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     let state = ScratchState::new();
@@ -676,7 +676,15 @@ fn a_non_unicode_argument_error_exits_64_without_panic() {
 /// Returns the exit status and captured stderr.
 fn run_with_closed_stdout(args: &[&str]) -> (std::process::ExitStatus, String) {
     let rk_bin = assert_cmd::cargo::cargo_bin("rk");
-    let mut child = std::process::Command::new("sh")
+    // The run writes its application log under the state root, so it gets
+    // a scratch one: the developer's own state root can be read-only.
+    let state = ScratchState::new();
+    let mut command = std::process::Command::new("sh");
+    for var in foreign_env() {
+        command.env_remove(var);
+    }
+    let mut child = command
+        .envs(state.vars())
         .arg("-c")
         .arg(r#"cat >/dev/null; exec "$0" "$@""#)
         .arg(&rk_bin)
@@ -752,7 +760,11 @@ fn a_failing_stdout_is_one_typed_io_failure() {
         .write(true)
         .open("/dev/full")
         .expect("/dev/full opens");
-    let out = std::process::Command::new(assert_cmd::cargo::cargo_bin("rk"))
+    let mut doctor = std::process::Command::new(assert_cmd::cargo::cargo_bin("rk"));
+    for var in foreign_env() {
+        doctor.env_remove(var);
+    }
+    let out = doctor
         .args(["doctor", "--json"])
         .env("HOME", home.path())
         .env("XDG_STATE_HOME", home.path())
@@ -1930,7 +1942,7 @@ fn the_sh_probe_honors_its_override() {
 fn a_git_verb_resolves_through_the_override() {
     let home = Home::new();
     let mut init = std::process::Command::new(release_kit::probes::git_bin());
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         init.env_remove(var);
     }
     init.args(["init", "-q"])
@@ -5837,7 +5849,7 @@ impl ForgeFixture {
         // the real repository's shared config, and an unscrubbed init
         // acts there instead of in the tempdir.
         let mut init = std::process::Command::new("git");
-        for var in GIT_HOOK_VARS {
+        for var in foreign_env() {
             init.env_remove(var);
         }
         let init = init
@@ -9334,6 +9346,56 @@ fn half_an_app_identity_refuses() {
 /// Detection selects the tree from the remote host, an unknown host refuses
 /// naming the overrides, and a self-hosted GitLab warns about trusted
 /// publishing at the start rather than at the registry step.
+/// An `insteadOf` rewrite is a transport route, so detection reads the
+/// configured remote: a clone whose origin names github.com still detects
+/// GitHub and its slug while the environment routes github.com through a
+/// gateway host that names no forge.
+#[test]
+fn detection_reads_the_configured_remote_through_an_insteadof_rewrite() {
+    let fixture = ForgeFixture::new();
+    git_in(fixture.target.path(), &["init", "-q"]);
+    git_in(
+        fixture.target.path(),
+        &[
+            "remote",
+            "add",
+            "origin",
+            "https://github.com/acme/widget.git",
+        ],
+    );
+    let rewrite = [
+        ("GIT_CONFIG_COUNT", "1"),
+        (
+            "GIT_CONFIG_KEY_0",
+            "url.https://gateway.invalid/github/.insteadOf",
+        ),
+        ("GIT_CONFIG_VALUE_0", "https://github.com/"),
+    ];
+    // The rewrite is live: git itself transports through the gateway.
+    let mut routed = std::process::Command::new("git");
+    for var in foreign_env() {
+        routed.env_remove(var);
+    }
+    let routed = routed
+        .envs(rewrite)
+        .args(["remote", "get-url", "origin"])
+        .current_dir(fixture.target.path())
+        .output()
+        .expect("git runs");
+    assert!(
+        String::from_utf8_lossy(&routed.stdout).contains("gateway.invalid"),
+        "the rewrite does not apply: {routed:?}"
+    );
+    fixture
+        .rk(&["setup"])
+        .envs(rewrite)
+        .assert()
+        .success()
+        .stdout(
+            predicate::str::contains("setup/github").and(predicate::str::contains("acme/widget")),
+        );
+}
+
 #[test]
 fn detection_selects_the_tree_and_refuses_an_unknown_host() {
     let fixture = ForgeFixture::new();
@@ -12456,10 +12518,39 @@ const GIT_HOOK_VARS: [&str; 4] = [
     "GIT_COMMON_DIR",
 ];
 
+/// The variables a test strips from every child git and rk it spawns: the
+/// hook variables, the git configuration a parent passes through the
+/// environment, and the forge host overrides. A sandbox hands git
+/// `url.<base>.insteadOf` rewrites and a `core.excludesFile` through
+/// `GIT_CONFIG_COUNT`, and names a gateway in `GH_HOST` and `GITLAB_HOST`,
+/// so a scratch repository would otherwise see the caller's routing and not
+/// its own. A test that sets one of these on purpose sets it after the
+/// scrub, and the later setting wins.
+fn foreign_env() -> Vec<String> {
+    let mut vars: Vec<String> = GIT_HOOK_VARS.iter().map(|var| (*var).to_owned()).collect();
+    vars.extend(
+        [
+            "GIT_CONFIG_COUNT",
+            "GIT_CONFIG_PARAMETERS",
+            "GH_HOST",
+            "GITLAB_HOST",
+        ]
+        .map(str::to_owned),
+    );
+    vars.extend(
+        std::env::vars_os()
+            .filter_map(|(name, _)| name.into_string().ok())
+            .filter(|name| {
+                name.starts_with("GIT_CONFIG_KEY_") || name.starts_with("GIT_CONFIG_VALUE_")
+            }),
+    );
+    vars
+}
+
 /// Run git in a scratch repository, asserting success.
 fn git_in(dir: &Path, args: &[&str]) {
     let mut command = std::process::Command::new("git");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     let status = command
@@ -12554,7 +12645,7 @@ fn advanced_gone_branch(dir: &Path, name: &str) {
 /// The full object name at a ref.
 fn tip_of(dir: &Path, name: &str) -> String {
     let mut command = std::process::Command::new("git");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     let out = command
@@ -12599,7 +12690,7 @@ fn mock_gh(body: &str) -> (tempfile::TempDir, PathBuf) {
 /// The names `git branch` reports.
 fn branch_names(dir: &Path) -> String {
     let mut command = std::process::Command::new("git");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     let out = command
@@ -12614,7 +12705,7 @@ fn branch_names(dir: &Path) -> String {
 /// the same under the hook runner as it does standalone.
 fn rk_scrubbed() -> Rk {
     let mut command = rk();
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     command
@@ -12989,7 +13080,7 @@ fn branches_prune_apply_refuses_a_branch_that_moved_after_verification() {
     // A distinct object to move to: an empty-tree commit made on the spot.
     let new_commit = {
         let mut command = std::process::Command::new("git");
-        for var in GIT_HOOK_VARS {
+        for var in foreign_env() {
             command.env_remove(var);
         }
         let out = command
@@ -13110,12 +13201,10 @@ fn branches_prune_apply_removes_the_deleted_branch_configuration() {
         .assert()
         .success();
     assert!(!branch_names(repo.path()).contains("feat/merged"));
-    let leftover = std::process::Command::new("git")
-        .args(["config", "--get-regexp", "^branch\\.feat/merged\\."])
-        .current_dir(repo.path())
-        .env_remove("GIT_DIR")
-        .output()
-        .expect("git runs");
+    let leftover = scrubbed_git(
+        repo.path(),
+        &["config", "--get-regexp", "^branch\\.feat/merged\\."],
+    );
     assert!(
         !leftover.status.success() && leftover.stdout.is_empty(),
         "no branch configuration survives the prune: {}",
@@ -18429,7 +18518,7 @@ fn worktree_add_creates_a_tracking_branch_from_a_remote_tip() {
         "the worktree lands on the remote tip, not the trunk"
     );
     let mut command = std::process::Command::new("git");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     let upstream = command
@@ -18797,7 +18886,7 @@ fn worktree_prune_apply_reads_the_stale_sweep_per_row() {
         "a failure row names its recovery: {report}"
     );
     let mut command = std::process::Command::new("git");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     let registered = command
@@ -19032,7 +19121,7 @@ fn worktree_prune_apply_drops_the_branch_configuration() {
         .assert()
         .success();
     let mut command = std::process::Command::new("git");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     let leftover = command
@@ -19136,7 +19225,7 @@ fn guard_script() -> String {
 /// would.
 fn guard_verdict(dir: &Path) -> bool {
     let mut command = std::process::Command::new("sh");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     command
@@ -19181,7 +19270,7 @@ fn run_reminder(path_dir: &Path, repo: &Path) -> (String, String, bool) {
     // Absolute sh: the controlled PATH is the test's point, and it must
     // constrain what the hook finds, not what the test can spawn.
     let mut command = std::process::Command::new("/bin/sh");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     let out = command
@@ -20441,12 +20530,7 @@ fn init_renders_the_recorded_style_into_the_release_workflow() {
 /// repository.
 fn scrubbed_git(dir: &Path, args: &[&str]) -> std::process::Output {
     let mut command = std::process::Command::new("git");
-    for var in [
-        "GIT_COMMON_DIR",
-        "GIT_DIR",
-        "GIT_INDEX_FILE",
-        "GIT_WORK_TREE",
-    ] {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     command
@@ -23210,7 +23294,7 @@ fn the_landed_nix_capability_builds_end_to_end() {
     std::fs::write(target.path().join("src/main.rs"), "fn main() {}\n").expect("the main writes");
     let scrubbed = |program: &str| {
         let mut command = std::process::Command::new(program);
-        for var in GIT_HOOK_VARS {
+        for var in foreign_env() {
             command.env_remove(var);
         }
         command.current_dir(target.path());
@@ -24393,7 +24477,7 @@ fn with_remote_branch(repo: &Path, branch: &str) {
     let tip = tip_of(repo, "master");
     let url = {
         let mut command = std::process::Command::new("git");
-        for var in GIT_HOOK_VARS {
+        for var in foreign_env() {
             command.env_remove(var);
         }
         let out = command
@@ -25115,7 +25199,7 @@ fn branches_mode_switches_the_main_checkout_not_the_named_worktree() {
 /// The branch a linked worktree has checked out.
 fn head_branch(dir: &Path) -> String {
     let mut command = std::process::Command::new("git");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     let out = command
@@ -33039,7 +33123,7 @@ fn stage_clean_stays_confined_after_an_adversarial_swap() {
 
     let scratch = ScratchState::new();
     let mut child = std::process::Command::new(env!("CARGO_BIN_EXE_rk"));
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         child.env_remove(var);
     }
     let child = child
@@ -33197,7 +33281,7 @@ fn spawn_clean(
     before_open: Option<&str>,
 ) -> std::process::Child {
     let mut child = std::process::Command::new(env!("CARGO_BIN_EXE_rk"));
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         child.env_remove(var);
     }
     child
@@ -33252,7 +33336,7 @@ fn spawn_stage(
     vars: &[(&str, &Path)],
 ) -> std::process::Child {
     let mut child = std::process::Command::new(env!("CARGO_BIN_EXE_rk"));
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         child.env_remove(var);
     }
     child
@@ -33362,7 +33446,7 @@ fn paused_after_quarantine(
     name: &str,
 ) -> std::process::Child {
     let mut child = std::process::Command::new(env!("CARGO_BIN_EXE_rk"));
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         child.env_remove(var);
     }
     let child = child
@@ -34610,7 +34694,7 @@ impl PausedLanding {
         let pause = tempfile::tempdir().expect("a pause dir exists");
         let scratch = ScratchState::new();
         let mut child = std::process::Command::new(assert_cmd::cargo::cargo_bin("rk"));
-        for var in GIT_HOOK_VARS {
+        for var in foreign_env() {
             child.env_remove(var);
         }
         let child = child
@@ -37881,7 +37965,7 @@ fn integrate_fixture_shaped(
         // of them exist to be refused by `rk integrate` itself, so the
         // commit reads no global or system configuration.
         let mut command = std::process::Command::new("git");
-        for var in GIT_HOOK_VARS {
+        for var in foreign_env() {
             command.env_remove(var);
         }
         let status = command
@@ -38830,7 +38914,7 @@ fn rev_parse(repo: &Path, revision: &str) -> String {
 /// One git command's trimmed stdout.
 fn git_out(dir: &Path, args: &[&str]) -> String {
     let mut command = std::process::Command::new("git");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     let out = command
@@ -42296,17 +42380,7 @@ impl MigrateFixture {
     }
 
     fn head(&self) -> String {
-        let out = std::process::Command::new("git")
-            .envs(std::iter::empty::<(&str, &str)>())
-            .args(["-C"])
-            .arg(self.path())
-            .args(["rev-parse", "HEAD"])
-            .env_remove("GIT_DIR")
-            .env_remove("GIT_WORK_TREE")
-            .env_remove("GIT_INDEX_FILE")
-            .env_remove("GIT_COMMON_DIR")
-            .output()
-            .expect("git runs");
+        let out = scrubbed_git(self.path(), &["rev-parse", "HEAD"]);
         String::from_utf8_lossy(&out.stdout).trim().to_owned()
     }
 }
@@ -42800,7 +42874,7 @@ fn a_key_a_merged_branch_recorded_is_found_at_the_merge() {
     // The branch deleted the manifest the trunk just changed: the merge
     // stops on that conflict, and the migration's deletion resolves it.
     let mut merge = std::process::Command::new("git");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         merge.env_remove(var);
     }
     let _ = merge
@@ -44816,7 +44890,7 @@ fn run_gitlab_commit_gate_text(
 ) -> (bool, String) {
     let script = gate_script(text, "  script:\n    - |", 6);
     let mut command = std::process::Command::new("sh");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     let out = command
@@ -45016,7 +45090,7 @@ fn merge_form_a_github_rebase_merged_request_prunes_through_the_request_proof() 
     );
     git_in(root, &["cherry-pick", "master..feat/rebased"]);
     let mut reaches = std::process::Command::new("git");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         reaches.env_remove(var);
     }
     let reaches = reaches
@@ -45636,7 +45710,7 @@ fn workflow_only_trunk_commit_refuses_and_integrate_still_moves_the_trunk() {
     );
     let before = rev_parse(&repo, "master");
     let mut commit = std::process::Command::new("git");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         commit.env_remove(var);
     }
     let refused = commit
@@ -45706,7 +45780,7 @@ fn local_guard_script(id: &str) -> String {
 /// variables, and return whether it passed and what it said.
 fn push_verdict(repo: &Path, id: &str, vars: &[(&str, &str)]) -> (bool, String) {
     let mut command = std::process::Command::new("sh");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     for name in [
@@ -45857,7 +45931,7 @@ fn runner_style_pre_push_hook(hooks: &Path, guard: &str) {
 /// One push from a clone, through its own hooks alone, with what git said.
 fn hooked_push(repo: &Path, args: &[&str]) -> (bool, String) {
     let mut command = std::process::Command::new("git");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     let out = command
@@ -46430,7 +46504,7 @@ fn release_less_forge_gate_accepts_a_header_with_no_scope() {
 /// so the fixture's own repository configuration is the one that decides.
 fn git_bare_config(dir: &Path, args: &[&str]) {
     let mut command = std::process::Command::new("git");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     let status = command
@@ -47082,7 +47156,7 @@ fn run_gitlab_commit_gate_strict(
     );
     let script = gate_script(&text, "  script:\n    - |", 6);
     let mut command = std::process::Command::new("sh");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     let out = command
@@ -50194,7 +50268,7 @@ fn the_cliff_seed_degrades_on_a_null_version() {
         );
         let render = |args: &[&str]| -> String {
             let mut command = std::process::Command::new("git-cliff");
-            for var in GIT_HOOK_VARS {
+            for var in foreign_env() {
                 command.env_remove(var);
             }
             let out = command
@@ -50631,7 +50705,7 @@ fn the_status_hook_passes_on_a_repository_with_accepted_drift() {
     let bin = assert_cmd::cargo::cargo_bin("rk");
     let bin_dir = bin.parent().expect("a directory");
     let mut command = std::process::Command::new("prek");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     let out = command
@@ -53218,7 +53292,7 @@ fn request_bytes(engine: &Engine, path: &str) -> Vec<u8> {
         &["fetch", "-q", "origin", "rk-release/master"],
     );
     let mut command = std::process::Command::new("git");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     let out = command
@@ -53905,7 +53979,7 @@ impl Crate {
             "the proof runs at the pin the pipelines install"
         );
         let mut command = std::process::Command::new(&real);
-        for var in GIT_HOOK_VARS {
+        for var in foreign_env() {
             command.env_remove(var);
         }
         let out = command
@@ -53934,7 +54008,7 @@ impl Crate {
 /// One cargo call in `dir` that must succeed.
 fn cargo_in(dir: &Path, args: &[&str]) {
     let mut command = std::process::Command::new("cargo");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     let out = command
@@ -56212,7 +56286,7 @@ fn a_pending_cut_writes_and_pushes_nothing() {
             );
             let state = ScratchState::new();
             let mut shell = std::process::Command::new("sh");
-            for var in GIT_HOOK_VARS {
+            for var in foreign_env() {
                 shell.env_remove(var);
             }
             let path = std::env::join_paths([rk_dir.clone(), stubs.clone()].into_iter().chain(
