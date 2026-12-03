@@ -1,6 +1,6 @@
 {
   "schema_version": 12,
-  "rk_version": "0.12.3",
+  "rk_version": "0.12.4",
   "origin": "adopt",
   "landed_at": "2026-08-30T00:14:29Z",
   "profile": {
@@ -254,7 +254,7 @@
     {
       "destination": ".github/workflows/pr-title.yml",
       "kind": "rendered",
-      "sha256": "0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e"
+      "sha256": "5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef"
     },
     {
       "destination": ".github/workflows/release-plz.yml",
