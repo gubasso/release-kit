@@ -116,7 +116,7 @@ Verify: `cargo nextest run -E 'test(a_fresh_landing_lands_none_of_the_workflow_g
 
 ### `project-profile:every-field-resolves-by-one-precedence` — Every field resolves by one precedence
 
-Every profile, Git workflow, and capability field MUST resolve by one precedence: an invocation flag, then the committed configuration, then a compatible record, then observation, then a compiled default where the field has one. A repeatable flag MUST replace the declared list whole, a duplicate entry MUST refuse, and every wire list MUST sort.
+Every profile, Git workflow, and capability field MUST resolve by one precedence: an invocation flag, then the committed configuration, then a compatible record, then observation, then a compiled default where the field has one. The observation of the forge and the repository MUST read the configured URL of `origin`, never the URL that a `url.<base>.insteadOf` rewrite produces, because a rewrite is a transport route and the configured URL names the project. A repeatable flag MUST replace the declared list whole, a duplicate entry MUST refuse, and every wire list MUST sort.
 
 #### Scenario: A flag names two technologies over a configured one
 
@@ -124,7 +124,7 @@ Every profile, Git workflow, and capability field MUST resolve by one precedence
 - WHEN `rk init --technology python --technology rust` previews
 - THEN the resolved list is `python, rust`, sorted, and `--technology rust --technology rust` refuses naming the duplicate
 
-Verify: `cargo nextest run -E 'test(a_repeatable_technology_flag_replaces_the_list_whole)'`
+Verify: `cargo nextest run -E 'test(a_repeatable_technology_flag_replaces_the_list_whole) or test(detection_reads_the_configured_remote_through_an_insteadof_rewrite)'`
 
 ### `project-profile:a-record-is-source-free` — A record is source-free
 

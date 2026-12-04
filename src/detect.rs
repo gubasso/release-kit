@@ -1,7 +1,10 @@
 //! Forge, repository, and technology detection.
 //!
-//! One pass reads `git remote get-url origin`: the path is the project, the
-//! host chooses the forge. An unrecognized host is never defaulted — a wrong
+//! One pass reads the configured URL of `origin`, through `git config --get
+//! remote.origin.url`: the path is the project, the host chooses the forge.
+//! `git remote get-url` is not read, because it applies `url.<base>.insteadOf`,
+//! a transport rewrite that can route the remote through a gateway whose host
+//! names no forge. An unrecognized host is never defaulted — a wrong
 //! guess runs protection calls against the wrong API and fails partway
 //! through a setup — so callers refuse and name the override flags instead.
 //! The technology is read from the version file, exactly as the bindings
@@ -121,7 +124,7 @@ pub fn detect(dir: &Path) -> Detection {
     }
     let out = command
         .current_dir(dir)
-        .args(["remote", "get-url", "origin"])
+        .args(["config", "--get", "remote.origin.url"])
         .output();
     let url = match out {
         Ok(out) if out.status.success() => String::from_utf8_lossy(&out.stdout).trim().to_owned(),

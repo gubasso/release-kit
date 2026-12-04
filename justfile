@@ -9,9 +9,11 @@ fmt:
 # seeded file, upgrade, and assert the tune survived with the record moved
 # — the same again for the nix opt-in — then assert the published crate
 # carries every distribution root and the landed seed actually builds.
+# Each round trip keeps its state root inside its scratch target, so the
+# recipe never writes the developer's own state root.
 build:
     exobrain host-check git nix
-    set -eu; d=$(mktemp -d); trap 'rm -rf "$d"' EXIT; mkdir -p "$d/.git"; \
+    set -eu; d=$(mktemp -d); trap 'rm -rf "$d"' EXIT; mkdir -p "$d/.git"; export XDG_STATE_HOME="$d/state"; \
     cargo run -q -- init --technology rust --forge github --repo acme/widget --target "$d" --apply >/dev/null; \
     test -f "$d/release-plz.toml"; test -f "$d/.release-kit/manifest.json"; test -f "$d/.release-kit/config.toml"; \
     sed -i -e '/TODO(release-kit)/d' -e '/^semver_check = /d' "$d/release-plz.toml"; printf 'semver_check = true\n' >> "$d/release-plz.toml"; \
@@ -23,7 +25,7 @@ build:
     sed -i 's/^required_check = "[^"]*"/required_check = "gate"/' "$d/.release-kit/config.toml"; \
     status="$(cargo run -q -- status --check --json --target "$d" || true)"; \
     printf '%s' "$status" | jq -e '.violations == ["setup proof: setup-proof-absent"]' >/dev/null
-    set -eu; n=$(mktemp -d); trap 'rm -rf "$n"' EXIT; mkdir -p "$n/.git" "$n/src"; \
+    set -eu; n=$(mktemp -d); trap 'rm -rf "$n"' EXIT; mkdir -p "$n/.git" "$n/src"; export XDG_STATE_HOME="$n/state"; \
     printf '[package]\nname = "widget"\nversion = "0.1.0"\n' > "$n/Cargo.toml"; \
     printf 'fn main() {}\n' > "$n/src/main.rs"; printf 'version = 4\n' > "$n/Cargo.lock"; \
     cargo run -q -- init --technology rust --forge github --repo acme/widget --nix-packaging --target "$n" --apply >/dev/null; \

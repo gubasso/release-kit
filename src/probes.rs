@@ -518,11 +518,12 @@ fn skill_shadow() -> ProbeResult {
 }
 
 /// The working directory's `origin` remote parses to a host, which is
-/// what forge and slug detection read.
+/// what forge and slug detection read. It reads the configured URL, as
+/// detection does, never the `insteadOf` rewrite that git transports by.
 fn git_remote() -> ProbeResult {
     let id = "git-remote";
     let out = Command::new(git_bin())
-        .args(["remote", "get-url", "origin"])
+        .args(["config", "--get", "remote.origin.url"])
         .output();
     let url = match out {
         Ok(out) if out.status.success() => String::from_utf8_lossy(&out.stdout).trim().to_owned(),

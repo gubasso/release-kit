@@ -48,7 +48,7 @@ fn rk() -> Rk {
     // executes under the hook runner from a linked worktree would otherwise
     // hand every child a GIT_DIR resolving to the real repository.
     let mut command = Command::cargo_bin("rk").expect("the rk binary builds");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     let state = ScratchState::new();
@@ -676,7 +676,15 @@ fn a_non_unicode_argument_error_exits_64_without_panic() {
 /// Returns the exit status and captured stderr.
 fn run_with_closed_stdout(args: &[&str]) -> (std::process::ExitStatus, String) {
     let rk_bin = assert_cmd::cargo::cargo_bin("rk");
-    let mut child = std::process::Command::new("sh")
+    // The run writes its application log under the state root, so it gets
+    // a scratch one: the developer's own state root can be read-only.
+    let state = ScratchState::new();
+    let mut command = std::process::Command::new("sh");
+    for var in foreign_env() {
+        command.env_remove(var);
+    }
+    let mut child = command
+        .envs(state.vars())
         .arg("-c")
         .arg(r#"cat >/dev/null; exec "$0" "$@""#)
         .arg(&rk_bin)
@@ -752,7 +760,11 @@ fn a_failing_stdout_is_one_typed_io_failure() {
         .write(true)
         .open("/dev/full")
         .expect("/dev/full opens");
-    let out = std::process::Command::new(assert_cmd::cargo::cargo_bin("rk"))
+    let mut doctor = std::process::Command::new(assert_cmd::cargo::cargo_bin("rk"));
+    for var in foreign_env() {
+        doctor.env_remove(var);
+    }
+    let out = doctor
         .args(["doctor", "--json"])
         .env("HOME", home.path())
         .env("XDG_STATE_HOME", home.path())
@@ -1930,7 +1942,7 @@ fn the_sh_probe_honors_its_override() {
 fn a_git_verb_resolves_through_the_override() {
     let home = Home::new();
     let mut init = std::process::Command::new(release_kit::probes::git_bin());
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         init.env_remove(var);
     }
     init.args(["init", "-q"])
@@ -5529,6 +5541,15 @@ exit 0
 
 const MOCK_GLAB: &str = r#"#!/usr/bin/env bash
 STATE="__STATE__"
+# An absent resource answers as glab answers it: the error body on stdout,
+# the error on stderr, and exit 1. A read that takes stdout alone sees a
+# body, so only the exit tells an absent resource from a present one.
+not_found() { echo '{"message":"404 Not found"}'; echo "glab: 404 Not Found (HTTP 404)" >&2; exit 1; }
+# A refused or failed read answers the same way with its own status, such
+# as "401 Unauthorized" or "502 Bad Gateway": the body on stdout, glab's
+# error naming the status on stderr, and exit 1. The seed read_fault_<what>
+# holds the status for one kind of read: protected_tags or token.
+refused() { echo "{\"message\":\"$1\"}"; echo "glab: $1 (HTTP ${1%% *})" >&2; exit 1; }
 # The version call every verb's tool check makes, as in the gh mock.
 if [ "$1" = --version ]; then
   echo "glab $(cat "$STATE/glab_cli_version" 2>/dev/null || echo 1.114.0) (abc1234)"
@@ -5565,13 +5586,14 @@ api)
   done
   case "$method $path" in
   "GET "*"/variables/RELEASE_BOT_TOKEN")
-    if [[ -f "$STATE/var_RELEASE_BOT_TOKEN" ]]; then
+    if [[ -f "$STATE/read_fault_token" ]]; then refused "$(cat "$STATE/read_fault_token")"
+    elif [[ -f "$STATE/var_RELEASE_BOT_TOKEN" ]]; then
       protected=true
       [[ "$(cat "$STATE/var_RELEASE_BOT_TOKEN")" == unprotected ]] && protected=false
       value="$(cat "$STATE/varvalue_RELEASE_BOT_TOKEN" 2>/dev/null || echo glpat-stored)"
       echo "{\"key\":\"RELEASE_BOT_TOKEN\",\"masked\":true,\"protected\":$protected,\"value\":\"$value\"}"
     else
-      echo "glab: 404 Not Found (HTTP 404)" >&2; exit 1
+      not_found
     fi;;
   "GET "*"/access_tokens"*) cat "$STATE/access_tokens" 2>/dev/null || echo '[]';;
   "POST "*"/access_tokens")
@@ -5584,7 +5606,7 @@ api)
     echo "{\"id\":3,\"name\":\"$name\",\"token\":\"glpat-project-minted\"}";;
   # The namespace a gitlab.com run reads for its tier, seeded per test.
   "GET namespaces/"*)
-    if [[ -f "$STATE/namespace" ]]; then cat "$STATE/namespace"; else echo "glab: 404 Not Found (HTTP 404)" >&2; exit 1; fi;;
+    if [[ -f "$STATE/namespace" ]]; then cat "$STATE/namespace"; else not_found; fi;;
   # A group's service accounts: the listing answers what a create wrote,
   # and a token mint answers a value the step must store from stdin.
   # An account's tokens: what a mint on it recorded, with its marker.
@@ -5624,11 +5646,11 @@ api)
     echo "[${out%,}]";;
   "GET projects/"*"/members/all/"*)
     uid="${path##*/}"
-    if [[ -f "$STATE/member_$uid" ]]; then echo "{\"id\":$uid,\"access_level\":$(cat "$STATE/member_$uid")}"; else echo "glab: 404 Not Found (HTTP 404)" >&2; exit 1; fi;;
+    if [[ -f "$STATE/member_$uid" ]]; then echo "{\"id\":$uid,\"access_level\":$(cat "$STATE/member_$uid")}"; else not_found; fi;;
   "GET version")
     v="$(cat "$STATE/gitlab_version" 2>/dev/null || echo '18.2.1-ee')"
     case "$v" in
-      __missing__) echo "glab: 404 Not Found (HTTP 404)" >&2; exit 1;;
+      __missing__) not_found;;
       __failed__) echo "glab: dial tcp: connection refused" >&2; exit 1;;
       __fieldless__) echo '{"revision":"abc1234"}';;
       *) echo "{\"version\":\"$v\",\"revision\":\"abc1234\"}";;
@@ -5638,9 +5660,10 @@ api)
   # Maintainer, and tag_protect_fail refuses the next protect call once.
   "GET "*"/protected_tags/"*)
     enc="${path##*/protected_tags/}"
-    if [[ -f "$STATE/pt_$enc" ]]; then cat "$STATE/pt_$enc"
+    if [[ -f "$STATE/read_fault_protected_tags" ]]; then refused "$(cat "$STATE/read_fault_protected_tags")"
+    elif [[ -f "$STATE/pt_$enc" ]]; then cat "$STATE/pt_$enc"
     elif [[ "$enc" == v%2A && -f "$STATE/tag_protected" ]]; then echo '{"name":"v*","create_access_levels":[{"access_level":40}]}'
-    else echo "glab: 404 Not Found (HTTP 404)" >&2; exit 1; fi;;
+    else not_found; fi;;
   "GET "*"/protected_tags")
     out=""
     for f in "$STATE"/pt_*; do [[ -f "$f" ]] && out="$out$(cat "$f"),"; done
@@ -5664,21 +5687,21 @@ api)
   "GET "*"/repository/branches/master") echo '{"name":"master"}';;
   "GET "*"/repository/branches/"*)
     name="${path##*/repository/branches/}"
-    if [[ -f "$STATE/glbranch_$name" ]]; then echo "{\"name\":\"$name\"}"; else echo "glab: 404 Not Found (HTTP 404)" >&2; exit 1; fi;;
+    if [[ -f "$STATE/glbranch_$name" ]]; then echo "{\"name\":\"$name\"}"; else not_found; fi;;
   "GET "*"/protected_branches/master")
     if [[ -f "$STATE/protected_master" ]]; then
       push="$(cat "$STATE/push_level" 2>/dev/null || echo 0)"
       merge="$(cat "$STATE/merge_level" 2>/dev/null || echo 40)"
       echo "{\"name\":\"master\",\"push_access_levels\":[{\"access_level\":$push}],\"merge_access_levels\":[{\"access_level\":$merge}],\"allow_force_push\":false}"
     else
-      echo "glab: 404 Not Found (HTTP 404)" >&2; exit 1
+      not_found
     fi;;
   # Every other protected branch is kept by its encoded name, with the
   # levels its creation asked for, so a wildcard pattern reads back as
   # the setup left it and never touches the trunk's own state.
   "GET "*"/protected_branches/"*)
     enc="${path##*/protected_branches/}"
-    if [[ -f "$STATE/pb_$enc" ]]; then cat "$STATE/pb_$enc"; else echo "glab: 404 Not Found (HTTP 404)" >&2; exit 1; fi;;
+    if [[ -f "$STATE/pb_$enc" ]]; then cat "$STATE/pb_$enc"; else not_found; fi;;
   "DELETE "*"/protected_branches/master")
     rm -f "$STATE/protected_master" "$STATE/push_level" "$STATE/merge_level"; echo '{}';;
   "DELETE "*"/protected_branches/"*)
@@ -5714,7 +5737,7 @@ api)
   # disarms one of them.
   "GET projects/"*"/merge_requests"*)
     page=1; [[ "$path" =~ [?\&]page=([0-9]+) ]] && page="${BASH_REMATCH[1]}"
-    if [[ -f "$STATE/mrs_missing.page$page" ]]; then echo "glab: 404 Not Found (HTTP 404)" >&2; exit 1; fi
+    if [[ -f "$STATE/mrs_missing.page$page" ]]; then not_found; fi
     if ((page > 1)); then mrs="$STATE/mrs.page$page"; else mrs="$STATE/mrs"; fi
     cat "$mrs" 2>/dev/null || echo '[]';;
   "POST projects/"*"/cancel_merge_when_pipeline_succeeds")
@@ -5837,7 +5860,7 @@ impl ForgeFixture {
         // the real repository's shared config, and an unscrubbed init
         // acts there instead of in the tempdir.
         let mut init = std::process::Command::new("git");
-        for var in GIT_HOOK_VARS {
+        for var in foreign_env() {
             init.env_remove(var);
         }
         let init = init
@@ -9334,6 +9357,56 @@ fn half_an_app_identity_refuses() {
 /// Detection selects the tree from the remote host, an unknown host refuses
 /// naming the overrides, and a self-hosted GitLab warns about trusted
 /// publishing at the start rather than at the registry step.
+/// An `insteadOf` rewrite is a transport route, so detection reads the
+/// configured remote: a clone whose origin names github.com still detects
+/// GitHub and its slug while the environment routes github.com through a
+/// gateway host that names no forge.
+#[test]
+fn detection_reads_the_configured_remote_through_an_insteadof_rewrite() {
+    let fixture = ForgeFixture::new();
+    git_in(fixture.target.path(), &["init", "-q"]);
+    git_in(
+        fixture.target.path(),
+        &[
+            "remote",
+            "add",
+            "origin",
+            "https://github.com/acme/widget.git",
+        ],
+    );
+    let rewrite = [
+        ("GIT_CONFIG_COUNT", "1"),
+        (
+            "GIT_CONFIG_KEY_0",
+            "url.https://gateway.invalid/github/.insteadOf",
+        ),
+        ("GIT_CONFIG_VALUE_0", "https://github.com/"),
+    ];
+    // The rewrite is live: git itself transports through the gateway.
+    let mut routed = std::process::Command::new("git");
+    for var in foreign_env() {
+        routed.env_remove(var);
+    }
+    let routed = routed
+        .envs(rewrite)
+        .args(["remote", "get-url", "origin"])
+        .current_dir(fixture.target.path())
+        .output()
+        .expect("git runs");
+    assert!(
+        String::from_utf8_lossy(&routed.stdout).contains("gateway.invalid"),
+        "the rewrite does not apply: {routed:?}"
+    );
+    fixture
+        .rk(&["setup"])
+        .envs(rewrite)
+        .assert()
+        .success()
+        .stdout(
+            predicate::str::contains("setup/github").and(predicate::str::contains("acme/widget")),
+        );
+}
+
 #[test]
 fn detection_selects_the_tree_and_refuses_an_unknown_host() {
     let fixture = ForgeFixture::new();
@@ -12456,10 +12529,39 @@ const GIT_HOOK_VARS: [&str; 4] = [
     "GIT_COMMON_DIR",
 ];
 
+/// The variables a test strips from every child git and rk it spawns: the
+/// hook variables, the git configuration a parent passes through the
+/// environment, and the forge host overrides. A sandbox hands git
+/// `url.<base>.insteadOf` rewrites and a `core.excludesFile` through
+/// `GIT_CONFIG_COUNT`, and names a gateway in `GH_HOST` and `GITLAB_HOST`,
+/// so a scratch repository would otherwise see the caller's routing and not
+/// its own. A test that sets one of these on purpose sets it after the
+/// scrub, and the later setting wins.
+fn foreign_env() -> Vec<String> {
+    let mut vars: Vec<String> = GIT_HOOK_VARS.iter().map(|var| (*var).to_owned()).collect();
+    vars.extend(
+        [
+            "GIT_CONFIG_COUNT",
+            "GIT_CONFIG_PARAMETERS",
+            "GH_HOST",
+            "GITLAB_HOST",
+        ]
+        .map(str::to_owned),
+    );
+    vars.extend(
+        std::env::vars_os()
+            .filter_map(|(name, _)| name.into_string().ok())
+            .filter(|name| {
+                name.starts_with("GIT_CONFIG_KEY_") || name.starts_with("GIT_CONFIG_VALUE_")
+            }),
+    );
+    vars
+}
+
 /// Run git in a scratch repository, asserting success.
 fn git_in(dir: &Path, args: &[&str]) {
     let mut command = std::process::Command::new("git");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     let status = command
@@ -12554,7 +12656,7 @@ fn advanced_gone_branch(dir: &Path, name: &str) {
 /// The full object name at a ref.
 fn tip_of(dir: &Path, name: &str) -> String {
     let mut command = std::process::Command::new("git");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     let out = command
@@ -12599,7 +12701,7 @@ fn mock_gh(body: &str) -> (tempfile::TempDir, PathBuf) {
 /// The names `git branch` reports.
 fn branch_names(dir: &Path) -> String {
     let mut command = std::process::Command::new("git");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     let out = command
@@ -12614,7 +12716,7 @@ fn branch_names(dir: &Path) -> String {
 /// the same under the hook runner as it does standalone.
 fn rk_scrubbed() -> Rk {
     let mut command = rk();
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     command
@@ -12989,7 +13091,7 @@ fn branches_prune_apply_refuses_a_branch_that_moved_after_verification() {
     // A distinct object to move to: an empty-tree commit made on the spot.
     let new_commit = {
         let mut command = std::process::Command::new("git");
-        for var in GIT_HOOK_VARS {
+        for var in foreign_env() {
             command.env_remove(var);
         }
         let out = command
@@ -13110,12 +13212,10 @@ fn branches_prune_apply_removes_the_deleted_branch_configuration() {
         .assert()
         .success();
     assert!(!branch_names(repo.path()).contains("feat/merged"));
-    let leftover = std::process::Command::new("git")
-        .args(["config", "--get-regexp", "^branch\\.feat/merged\\."])
-        .current_dir(repo.path())
-        .env_remove("GIT_DIR")
-        .output()
-        .expect("git runs");
+    let leftover = scrubbed_git(
+        repo.path(),
+        &["config", "--get-regexp", "^branch\\.feat/merged\\."],
+    );
     assert!(
         !leftover.status.success() && leftover.stdout.is_empty(),
         "no branch configuration survives the prune: {}",
@@ -18429,7 +18529,7 @@ fn worktree_add_creates_a_tracking_branch_from_a_remote_tip() {
         "the worktree lands on the remote tip, not the trunk"
     );
     let mut command = std::process::Command::new("git");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     let upstream = command
@@ -18797,7 +18897,7 @@ fn worktree_prune_apply_reads_the_stale_sweep_per_row() {
         "a failure row names its recovery: {report}"
     );
     let mut command = std::process::Command::new("git");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     let registered = command
@@ -19032,7 +19132,7 @@ fn worktree_prune_apply_drops_the_branch_configuration() {
         .assert()
         .success();
     let mut command = std::process::Command::new("git");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     let leftover = command
@@ -19136,7 +19236,7 @@ fn guard_script() -> String {
 /// would.
 fn guard_verdict(dir: &Path) -> bool {
     let mut command = std::process::Command::new("sh");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     command
@@ -19181,7 +19281,7 @@ fn run_reminder(path_dir: &Path, repo: &Path) -> (String, String, bool) {
     // Absolute sh: the controlled PATH is the test's point, and it must
     // constrain what the hook finds, not what the test can spawn.
     let mut command = std::process::Command::new("/bin/sh");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     let out = command
@@ -20441,12 +20541,7 @@ fn init_renders_the_recorded_style_into_the_release_workflow() {
 /// repository.
 fn scrubbed_git(dir: &Path, args: &[&str]) -> std::process::Output {
     let mut command = std::process::Command::new("git");
-    for var in [
-        "GIT_COMMON_DIR",
-        "GIT_DIR",
-        "GIT_INDEX_FILE",
-        "GIT_WORK_TREE",
-    ] {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     command
@@ -23210,7 +23305,7 @@ fn the_landed_nix_capability_builds_end_to_end() {
     std::fs::write(target.path().join("src/main.rs"), "fn main() {}\n").expect("the main writes");
     let scrubbed = |program: &str| {
         let mut command = std::process::Command::new(program);
-        for var in GIT_HOOK_VARS {
+        for var in foreign_env() {
             command.env_remove(var);
         }
         command.current_dir(target.path());
@@ -24393,7 +24488,7 @@ fn with_remote_branch(repo: &Path, branch: &str) {
     let tip = tip_of(repo, "master");
     let url = {
         let mut command = std::process::Command::new("git");
-        for var in GIT_HOOK_VARS {
+        for var in foreign_env() {
             command.env_remove(var);
         }
         let out = command
@@ -25115,7 +25210,7 @@ fn branches_mode_switches_the_main_checkout_not_the_named_worktree() {
 /// The branch a linked worktree has checked out.
 fn head_branch(dir: &Path) -> String {
     let mut command = std::process::Command::new("git");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     let out = command
@@ -33039,7 +33134,7 @@ fn stage_clean_stays_confined_after_an_adversarial_swap() {
 
     let scratch = ScratchState::new();
     let mut child = std::process::Command::new(env!("CARGO_BIN_EXE_rk"));
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         child.env_remove(var);
     }
     let child = child
@@ -33197,7 +33292,7 @@ fn spawn_clean(
     before_open: Option<&str>,
 ) -> std::process::Child {
     let mut child = std::process::Command::new(env!("CARGO_BIN_EXE_rk"));
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         child.env_remove(var);
     }
     child
@@ -33252,7 +33347,7 @@ fn spawn_stage(
     vars: &[(&str, &Path)],
 ) -> std::process::Child {
     let mut child = std::process::Command::new(env!("CARGO_BIN_EXE_rk"));
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         child.env_remove(var);
     }
     child
@@ -33362,7 +33457,7 @@ fn paused_after_quarantine(
     name: &str,
 ) -> std::process::Child {
     let mut child = std::process::Command::new(env!("CARGO_BIN_EXE_rk"));
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         child.env_remove(var);
     }
     let child = child
@@ -34610,7 +34705,7 @@ impl PausedLanding {
         let pause = tempfile::tempdir().expect("a pause dir exists");
         let scratch = ScratchState::new();
         let mut child = std::process::Command::new(assert_cmd::cargo::cargo_bin("rk"));
-        for var in GIT_HOOK_VARS {
+        for var in foreign_env() {
             child.env_remove(var);
         }
         let child = child
@@ -37881,7 +37976,7 @@ fn integrate_fixture_shaped(
         // of them exist to be refused by `rk integrate` itself, so the
         // commit reads no global or system configuration.
         let mut command = std::process::Command::new("git");
-        for var in GIT_HOOK_VARS {
+        for var in foreign_env() {
             command.env_remove(var);
         }
         let status = command
@@ -38830,7 +38925,7 @@ fn rev_parse(repo: &Path, revision: &str) -> String {
 /// One git command's trimmed stdout.
 fn git_out(dir: &Path, args: &[&str]) -> String {
     let mut command = std::process::Command::new("git");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     let out = command
@@ -42296,17 +42391,7 @@ impl MigrateFixture {
     }
 
     fn head(&self) -> String {
-        let out = std::process::Command::new("git")
-            .envs(std::iter::empty::<(&str, &str)>())
-            .args(["-C"])
-            .arg(self.path())
-            .args(["rev-parse", "HEAD"])
-            .env_remove("GIT_DIR")
-            .env_remove("GIT_WORK_TREE")
-            .env_remove("GIT_INDEX_FILE")
-            .env_remove("GIT_COMMON_DIR")
-            .output()
-            .expect("git runs");
+        let out = scrubbed_git(self.path(), &["rev-parse", "HEAD"]);
         String::from_utf8_lossy(&out.stdout).trim().to_owned()
     }
 }
@@ -42800,7 +42885,7 @@ fn a_key_a_merged_branch_recorded_is_found_at_the_merge() {
     // The branch deleted the manifest the trunk just changed: the merge
     // stops on that conflict, and the migration's deletion resolves it.
     let mut merge = std::process::Command::new("git");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         merge.env_remove(var);
     }
     let _ = merge
@@ -44816,7 +44901,7 @@ fn run_gitlab_commit_gate_text(
 ) -> (bool, String) {
     let script = gate_script(text, "  script:\n    - |", 6);
     let mut command = std::process::Command::new("sh");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     let out = command
@@ -45016,7 +45101,7 @@ fn merge_form_a_github_rebase_merged_request_prunes_through_the_request_proof() 
     );
     git_in(root, &["cherry-pick", "master..feat/rebased"]);
     let mut reaches = std::process::Command::new("git");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         reaches.env_remove(var);
     }
     let reaches = reaches
@@ -45636,7 +45721,7 @@ fn workflow_only_trunk_commit_refuses_and_integrate_still_moves_the_trunk() {
     );
     let before = rev_parse(&repo, "master");
     let mut commit = std::process::Command::new("git");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         commit.env_remove(var);
     }
     let refused = commit
@@ -45706,7 +45791,7 @@ fn local_guard_script(id: &str) -> String {
 /// variables, and return whether it passed and what it said.
 fn push_verdict(repo: &Path, id: &str, vars: &[(&str, &str)]) -> (bool, String) {
     let mut command = std::process::Command::new("sh");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     for name in [
@@ -45857,7 +45942,7 @@ fn runner_style_pre_push_hook(hooks: &Path, guard: &str) {
 /// One push from a clone, through its own hooks alone, with what git said.
 fn hooked_push(repo: &Path, args: &[&str]) -> (bool, String) {
     let mut command = std::process::Command::new("git");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     let out = command
@@ -46430,7 +46515,7 @@ fn release_less_forge_gate_accepts_a_header_with_no_scope() {
 /// so the fixture's own repository configuration is the one that decides.
 fn git_bare_config(dir: &Path, args: &[&str]) {
     let mut command = std::process::Command::new("git");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     let status = command
@@ -47082,7 +47167,7 @@ fn run_gitlab_commit_gate_strict(
     );
     let script = gate_script(&text, "  script:\n    - |", 6);
     let mut command = std::process::Command::new("sh");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     let out = command
@@ -50194,7 +50279,7 @@ fn the_cliff_seed_degrades_on_a_null_version() {
         );
         let render = |args: &[&str]| -> String {
             let mut command = std::process::Command::new("git-cliff");
-            for var in GIT_HOOK_VARS {
+            for var in foreign_env() {
                 command.env_remove(var);
             }
             let out = command
@@ -50631,7 +50716,7 @@ fn the_status_hook_passes_on_a_repository_with_accepted_drift() {
     let bin = assert_cmd::cargo::cargo_bin("rk");
     let bin_dir = bin.parent().expect("a directory");
     let mut command = std::process::Command::new("prek");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     let out = command
@@ -53218,7 +53303,7 @@ fn request_bytes(engine: &Engine, path: &str) -> Vec<u8> {
         &["fetch", "-q", "origin", "rk-release/master"],
     );
     let mut command = std::process::Command::new("git");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     let out = command
@@ -53905,7 +53990,7 @@ impl Crate {
             "the proof runs at the pin the pipelines install"
         );
         let mut command = std::process::Command::new(&real);
-        for var in GIT_HOOK_VARS {
+        for var in foreign_env() {
             command.env_remove(var);
         }
         let out = command
@@ -53934,7 +54019,7 @@ impl Crate {
 /// One cargo call in `dir` that must succeed.
 fn cargo_in(dir: &Path, args: &[&str]) {
     let mut command = std::process::Command::new("cargo");
-    for var in GIT_HOOK_VARS {
+    for var in foreign_env() {
         command.env_remove(var);
     }
     let out = command
@@ -56212,7 +56297,7 @@ fn a_pending_cut_writes_and_pushes_nothing() {
             );
             let state = ScratchState::new();
             let mut shell = std::process::Command::new("sh");
-            for var in GIT_HOOK_VARS {
+            for var in foreign_env() {
                 shell.env_remove(var);
             }
             let path = std::env::join_paths([rk_dir.clone(), stubs.clone()].into_iter().chain(
@@ -59492,6 +59577,55 @@ fn a_release_less_gitlab_check_leaves_the_pipeline_setting_alone() {
         said.contains("FAIL master is protected") && !said.contains("merge request pipelines"),
         "{said}"
     );
+}
+
+/// Only a 404 reads as an absent protection. A read that the forge refuses
+/// or fails on, such as a refused credential or a server error, stops the
+/// protections check with the path and glab's own error, and never reports
+/// the protection or the token as absent.
+#[test]
+fn a_failed_gitlab_protection_read_stops_the_check() {
+    for (fault, status, path, absent) in [
+        (
+            "read_fault_protected_tags",
+            "401 Unauthorized",
+            "protected_tags/v%2A",
+            "is not protected",
+        ),
+        (
+            "read_fault_token",
+            "502 Bad Gateway",
+            "variables/RELEASE_BOT_TOKEN",
+            "RELEASE_BOT_TOKEN is not stored",
+        ),
+    ] {
+        let fixture = ForgeFixture::new();
+        land_merge_form(&fixture, "gitlab", "forge", "rebase");
+        fixture.seed("tag_protected", "");
+        gitlab_step(&fixture, "protect-trunk").success();
+        gitlab_step(&fixture, "protect-release-branches").success();
+        fixture.seed(fault, status);
+        let out = gitlab_step(&fixture, "protections-check")
+            .failure()
+            .get_output()
+            .clone();
+        let said = format!(
+            "{}{}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let code = status.split(' ').next().unwrap_or_default();
+        assert!(
+            said.contains("FAIL the read of projects/acme%2Fwidget/")
+                && said.contains(path)
+                && said.contains(&format!("glab: {status} (HTTP {code})")),
+            "{fault}: the failure names the path and glab's error: {said}"
+        );
+        assert!(
+            !said.contains(absent) && !said.contains("ok protections-check"),
+            "{fault}: a failed read is never an absent one: {said}"
+        );
+    }
 }
 
 /// SATISFIES release-ref-rules:only-maintainers-write-a-gitlab-release-branch

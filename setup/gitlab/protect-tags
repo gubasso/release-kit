@@ -37,7 +37,10 @@ exists() { glab api "$1" >/dev/null 2>&1; }
 # Maintainer. A second grant beside it widens the protection, because the
 # forge honors the most permissive one.
 owned() {
-  current="$(glab api "$path" 2>/dev/null | compact)" || return 1
+  # glab writes the error body of a refused read to stdout, so the exit
+  # of glab itself, not of the pipe, tells an absent protection.
+  current="$(glab api "$path" 2>/dev/null)" || return 1
+  current="$(printf '%s' "$current" | compact)"
   levels="$(printf '%s' "$current" | grep -o '"create_access_levels":\[[^]]*\]' || true)"
   grants="$(printf '%s' "$levels" | grep -o '{' | grep -c . || true)"
   [ "$grants" = "1" ] && printf '%s' "$levels" | grep -q '"access_level":40[,}]'
