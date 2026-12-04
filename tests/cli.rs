@@ -5545,6 +5545,11 @@ STATE="__STATE__"
 # the error on stderr, and exit 1. A read that takes stdout alone sees a
 # body, so only the exit tells an absent resource from a present one.
 not_found() { echo '{"message":"404 Not found"}'; echo "glab: 404 Not Found (HTTP 404)" >&2; exit 1; }
+# A refused or failed read answers the same way with its own status, such
+# as "401 Unauthorized" or "502 Bad Gateway": the body on stdout, glab's
+# error naming the status on stderr, and exit 1. The seed read_fault_<what>
+# holds the status for one kind of read: protected_tags or token.
+refused() { echo "{\"message\":\"$1\"}"; echo "glab: $1 (HTTP ${1%% *})" >&2; exit 1; }
 # The version call every verb's tool check makes, as in the gh mock.
 if [ "$1" = --version ]; then
   echo "glab $(cat "$STATE/glab_cli_version" 2>/dev/null || echo 1.114.0) (abc1234)"
@@ -5581,7 +5586,8 @@ api)
   done
   case "$method $path" in
   "GET "*"/variables/RELEASE_BOT_TOKEN")
-    if [[ -f "$STATE/var_RELEASE_BOT_TOKEN" ]]; then
+    if [[ -f "$STATE/read_fault_token" ]]; then refused "$(cat "$STATE/read_fault_token")"
+    elif [[ -f "$STATE/var_RELEASE_BOT_TOKEN" ]]; then
       protected=true
       [[ "$(cat "$STATE/var_RELEASE_BOT_TOKEN")" == unprotected ]] && protected=false
       value="$(cat "$STATE/varvalue_RELEASE_BOT_TOKEN" 2>/dev/null || echo glpat-stored)"
@@ -5654,7 +5660,8 @@ api)
   # Maintainer, and tag_protect_fail refuses the next protect call once.
   "GET "*"/protected_tags/"*)
     enc="${path##*/protected_tags/}"
-    if [[ -f "$STATE/pt_$enc" ]]; then cat "$STATE/pt_$enc"
+    if [[ -f "$STATE/read_fault_protected_tags" ]]; then refused "$(cat "$STATE/read_fault_protected_tags")"
+    elif [[ -f "$STATE/pt_$enc" ]]; then cat "$STATE/pt_$enc"
     elif [[ "$enc" == v%2A && -f "$STATE/tag_protected" ]]; then echo '{"name":"v*","create_access_levels":[{"access_level":40}]}'
     else not_found; fi;;
   "GET "*"/protected_tags")
@@ -59570,6 +59577,55 @@ fn a_release_less_gitlab_check_leaves_the_pipeline_setting_alone() {
         said.contains("FAIL master is protected") && !said.contains("merge request pipelines"),
         "{said}"
     );
+}
+
+/// Only a 404 reads as an absent protection. A read that the forge refuses
+/// or fails on, such as a refused credential or a server error, stops the
+/// protections check with the path and glab's own error, and never reports
+/// the protection or the token as absent.
+#[test]
+fn a_failed_gitlab_protection_read_stops_the_check() {
+    for (fault, status, path, absent) in [
+        (
+            "read_fault_protected_tags",
+            "401 Unauthorized",
+            "protected_tags/v%2A",
+            "is not protected",
+        ),
+        (
+            "read_fault_token",
+            "502 Bad Gateway",
+            "variables/RELEASE_BOT_TOKEN",
+            "RELEASE_BOT_TOKEN is not stored",
+        ),
+    ] {
+        let fixture = ForgeFixture::new();
+        land_merge_form(&fixture, "gitlab", "forge", "rebase");
+        fixture.seed("tag_protected", "");
+        gitlab_step(&fixture, "protect-trunk").success();
+        gitlab_step(&fixture, "protect-release-branches").success();
+        fixture.seed(fault, status);
+        let out = gitlab_step(&fixture, "protections-check")
+            .failure()
+            .get_output()
+            .clone();
+        let said = format!(
+            "{}{}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let code = status.split(' ').next().unwrap_or_default();
+        assert!(
+            said.contains("FAIL the read of projects/acme%2Fwidget/")
+                && said.contains(path)
+                && said.contains(&format!("glab: {status} (HTTP {code})")),
+            "{fault}: the failure names the path and glab's error: {said}"
+        );
+        assert!(
+            !said.contains(absent) && !said.contains("ok protections-check"),
+            "{fault}: a failed read is never an absent one: {said}"
+        );
+    }
 }
 
 /// SATISFIES release-ref-rules:only-maintainers-write-a-gitlab-release-branch

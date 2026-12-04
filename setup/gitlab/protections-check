@@ -51,12 +51,46 @@ project="$(printf '%s' "$RK_REPO" | sed 's|/|%2F|g')"
 # value a pattern touches can carry whitespace of its own.
 compact() { tr -d ' \t\r\n'; }
 # One protection or variable as the forge holds it, compacted, or nothing
-# where the read fails. glab writes the error body of a refused read, such
-# as {"message":"404 Not found"}, to stdout and exits non-zero, so only the
-# exit tells an absent protection from a present one.
+# where the forge answers that it does not exist. With a second argument,
+# only the matches of that pattern leave the read. glab writes the error
+# body of a refused read, such as {"message":"404 Not found"}, to stdout
+# and exits non-zero, and names the HTTP status on stderr. Only that 404
+# status reads as absent. Any other failure, such as a refused credential,
+# a server error, or no connection, leaves the protection unknown: the
+# read names the path and carries glab's own error, and fails. A caller
+# takes the read in an assignment of its own, so that set -e stops the
+# script there.
+# rk runs this script with a cleared environment, so no temporary file
+# holds the error. glab writes it to fd 3, the capture, while it runs, and
+# its exit status and its answer follow a marker line once it ends. The
+# closing dot keeps the capture from stripping a newline of the answer.
+nl='
+'
 read_api() {
-  answer="$(glab api "$1" 2>/dev/null)" || return 0
-  printf '%s' "$answer" | compact
+  both="$({
+    if body="$(glab api "$1" 2>&3)"; then rc=0; else rc=$?; fi
+    printf '%srk-read-api %s%s%s.' "$nl" "$rc" "$nl" "$body"
+  } 3>&1)"
+  errors="${both%"$nl"rk-read-api *}"
+  errors="${errors%"$nl"}"
+  rest="${both##*"$nl"rk-read-api }"
+  rc="${rest%%"$nl"*}"
+  body="${rest#*"$nl"}"
+  body="$(printf '%s' "${body%.}" | compact)"
+  if [ "$rc" = 0 ]; then
+    if [ -n "${2-}" ]; then
+      printf '%s' "$body" | grep -o "$2" || true
+    else
+      printf '%s' "$body"
+    fi
+    return 0
+  fi
+  case "$errors" in
+    *'(HTTP 404)'*) return 0 ;;
+  esac
+  echo "FAIL the read of $1 failed, so what the forge holds there is unknown:" >&2
+  printf '%s\n' "$errors" >&2
+  return 1
 }
 # The instance version as "<major> <minor>", or nothing where it cannot be
 # read. The merge request pipeline setting came in GitLab 18.1, and the
@@ -160,10 +194,11 @@ fi
 
 # On an automatic release, the bot token is protected: only a pipeline on
 # a protected branch or a protected tag reads it. Only the flag leaves the
-# read, so the token value never lands in a variable. A variable that is
-# not stored is the gap of the bot-secrets step, which judges it.
+# read, so the token value never lands in a variable of the caller. A
+# variable that is not stored is the gap of the bot-secrets step, which
+# judges it.
 if [ "$RK_AUTOMATIC_RELEASE" = true ]; then
-  flag="$(read_api "projects/$project/variables/RELEASE_BOT_TOKEN" | grep -o '"protected":[a-z]*' || true)"
+  flag="$(read_api "projects/$project/variables/RELEASE_BOT_TOKEN" '"protected":[a-z]*')"
   case "$flag" in
     '"protected":true')
       echo 'ok RELEASE_BOT_TOKEN is protected, so only a pipeline on a protected branch or tag reads it'
@@ -174,7 +209,7 @@ if [ "$RK_AUTOMATIC_RELEASE" = true ]; then
       status=1
       ;;
     *)
-      echo 'note: RELEASE_BOT_TOKEN is not stored or not readable here; bot-secrets judges it'
+      echo 'note: RELEASE_BOT_TOKEN is not stored; bot-secrets judges it'
       ;;
   esac
 fi
