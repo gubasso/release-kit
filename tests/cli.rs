@@ -5541,6 +5541,10 @@ exit 0
 
 const MOCK_GLAB: &str = r#"#!/usr/bin/env bash
 STATE="__STATE__"
+# An absent resource answers as glab answers it: the error body on stdout,
+# the error on stderr, and exit 1. A read that takes stdout alone sees a
+# body, so only the exit tells an absent resource from a present one.
+not_found() { echo '{"message":"404 Not found"}'; echo "glab: 404 Not Found (HTTP 404)" >&2; exit 1; }
 # The version call every verb's tool check makes, as in the gh mock.
 if [ "$1" = --version ]; then
   echo "glab $(cat "$STATE/glab_cli_version" 2>/dev/null || echo 1.114.0) (abc1234)"
@@ -5583,7 +5587,7 @@ api)
       value="$(cat "$STATE/varvalue_RELEASE_BOT_TOKEN" 2>/dev/null || echo glpat-stored)"
       echo "{\"key\":\"RELEASE_BOT_TOKEN\",\"masked\":true,\"protected\":$protected,\"value\":\"$value\"}"
     else
-      echo "glab: 404 Not Found (HTTP 404)" >&2; exit 1
+      not_found
     fi;;
   "GET "*"/access_tokens"*) cat "$STATE/access_tokens" 2>/dev/null || echo '[]';;
   "POST "*"/access_tokens")
@@ -5596,7 +5600,7 @@ api)
     echo "{\"id\":3,\"name\":\"$name\",\"token\":\"glpat-project-minted\"}";;
   # The namespace a gitlab.com run reads for its tier, seeded per test.
   "GET namespaces/"*)
-    if [[ -f "$STATE/namespace" ]]; then cat "$STATE/namespace"; else echo "glab: 404 Not Found (HTTP 404)" >&2; exit 1; fi;;
+    if [[ -f "$STATE/namespace" ]]; then cat "$STATE/namespace"; else not_found; fi;;
   # A group's service accounts: the listing answers what a create wrote,
   # and a token mint answers a value the step must store from stdin.
   # An account's tokens: what a mint on it recorded, with its marker.
@@ -5636,11 +5640,11 @@ api)
     echo "[${out%,}]";;
   "GET projects/"*"/members/all/"*)
     uid="${path##*/}"
-    if [[ -f "$STATE/member_$uid" ]]; then echo "{\"id\":$uid,\"access_level\":$(cat "$STATE/member_$uid")}"; else echo "glab: 404 Not Found (HTTP 404)" >&2; exit 1; fi;;
+    if [[ -f "$STATE/member_$uid" ]]; then echo "{\"id\":$uid,\"access_level\":$(cat "$STATE/member_$uid")}"; else not_found; fi;;
   "GET version")
     v="$(cat "$STATE/gitlab_version" 2>/dev/null || echo '18.2.1-ee')"
     case "$v" in
-      __missing__) echo "glab: 404 Not Found (HTTP 404)" >&2; exit 1;;
+      __missing__) not_found;;
       __failed__) echo "glab: dial tcp: connection refused" >&2; exit 1;;
       __fieldless__) echo '{"revision":"abc1234"}';;
       *) echo "{\"version\":\"$v\",\"revision\":\"abc1234\"}";;
@@ -5652,7 +5656,7 @@ api)
     enc="${path##*/protected_tags/}"
     if [[ -f "$STATE/pt_$enc" ]]; then cat "$STATE/pt_$enc"
     elif [[ "$enc" == v%2A && -f "$STATE/tag_protected" ]]; then echo '{"name":"v*","create_access_levels":[{"access_level":40}]}'
-    else echo "glab: 404 Not Found (HTTP 404)" >&2; exit 1; fi;;
+    else not_found; fi;;
   "GET "*"/protected_tags")
     out=""
     for f in "$STATE"/pt_*; do [[ -f "$f" ]] && out="$out$(cat "$f"),"; done
@@ -5676,21 +5680,21 @@ api)
   "GET "*"/repository/branches/master") echo '{"name":"master"}';;
   "GET "*"/repository/branches/"*)
     name="${path##*/repository/branches/}"
-    if [[ -f "$STATE/glbranch_$name" ]]; then echo "{\"name\":\"$name\"}"; else echo "glab: 404 Not Found (HTTP 404)" >&2; exit 1; fi;;
+    if [[ -f "$STATE/glbranch_$name" ]]; then echo "{\"name\":\"$name\"}"; else not_found; fi;;
   "GET "*"/protected_branches/master")
     if [[ -f "$STATE/protected_master" ]]; then
       push="$(cat "$STATE/push_level" 2>/dev/null || echo 0)"
       merge="$(cat "$STATE/merge_level" 2>/dev/null || echo 40)"
       echo "{\"name\":\"master\",\"push_access_levels\":[{\"access_level\":$push}],\"merge_access_levels\":[{\"access_level\":$merge}],\"allow_force_push\":false}"
     else
-      echo "glab: 404 Not Found (HTTP 404)" >&2; exit 1
+      not_found
     fi;;
   # Every other protected branch is kept by its encoded name, with the
   # levels its creation asked for, so a wildcard pattern reads back as
   # the setup left it and never touches the trunk's own state.
   "GET "*"/protected_branches/"*)
     enc="${path##*/protected_branches/}"
-    if [[ -f "$STATE/pb_$enc" ]]; then cat "$STATE/pb_$enc"; else echo "glab: 404 Not Found (HTTP 404)" >&2; exit 1; fi;;
+    if [[ -f "$STATE/pb_$enc" ]]; then cat "$STATE/pb_$enc"; else not_found; fi;;
   "DELETE "*"/protected_branches/master")
     rm -f "$STATE/protected_master" "$STATE/push_level" "$STATE/merge_level"; echo '{}';;
   "DELETE "*"/protected_branches/"*)
@@ -5726,7 +5730,7 @@ api)
   # disarms one of them.
   "GET projects/"*"/merge_requests"*)
     page=1; [[ "$path" =~ [?\&]page=([0-9]+) ]] && page="${BASH_REMATCH[1]}"
-    if [[ -f "$STATE/mrs_missing.page$page" ]]; then echo "glab: 404 Not Found (HTTP 404)" >&2; exit 1; fi
+    if [[ -f "$STATE/mrs_missing.page$page" ]]; then not_found; fi
     if ((page > 1)); then mrs="$STATE/mrs.page$page"; else mrs="$STATE/mrs"; fi
     cat "$mrs" 2>/dev/null || echo '[]';;
   "POST projects/"*"/cancel_merge_when_pipeline_succeeds")

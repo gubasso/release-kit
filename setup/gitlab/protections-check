@@ -50,6 +50,14 @@ project="$(printf '%s' "$RK_REPO" | sed 's|/|%2F|g')"
 # pattern below hold for the compact and the pretty form alike, and no
 # value a pattern touches can carry whitespace of its own.
 compact() { tr -d ' \t\r\n'; }
+# One protection or variable as the forge holds it, compacted, or nothing
+# where the read fails. glab writes the error body of a refused read, such
+# as {"message":"404 Not found"}, to stdout and exits non-zero, so only the
+# exit tells an absent protection from a present one.
+read_api() {
+  answer="$(glab api "$1" 2>/dev/null)" || return 0
+  printf '%s' "$answer" | compact
+}
 # The instance version as "<major> <minor>", or nothing where it cannot be
 # read. The merge request pipeline setting came in GitLab 18.1, and the
 # projects API returns it from 18.10, only to a Maintainer or above.
@@ -79,7 +87,7 @@ assert() {
   fi
 }
 
-trunk="$(glab api "projects/$project/protected_branches/$RK_TRUNK_BRANCH" 2>/dev/null | compact || true)"
+trunk="$(read_api "projects/$project/protected_branches/$RK_TRUNK_BRANCH")"
 assert "$RK_TRUNK_BRANCH is protected" "\"name\":\"$RK_TRUNK_BRANCH\"" "$trunk" \
   'rk setup step protect-trunk --apply'
 assert "$RK_TRUNK_BRANCH refuses force pushes" '"allow_force_push":false' "$trunk" \
@@ -155,7 +163,7 @@ fi
 # read, so the token value never lands in a variable. A variable that is
 # not stored is the gap of the bot-secrets step, which judges it.
 if [ "$RK_AUTOMATIC_RELEASE" = true ]; then
-  flag="$(glab api "projects/$project/variables/RELEASE_BOT_TOKEN" 2>/dev/null | compact | grep -o '"protected":[a-z]*' || true)"
+  flag="$(read_api "projects/$project/variables/RELEASE_BOT_TOKEN" | grep -o '"protected":[a-z]*' || true)"
   case "$flag" in
     '"protected":true')
       echo 'ok RELEASE_BOT_TOKEN is protected, so only a pipeline on a protected branch or tag reads it'
@@ -172,7 +180,7 @@ if [ "$RK_AUTOMATIC_RELEASE" = true ]; then
 fi
 
 if [ "$RK_TAG_PROTECTION" = true ]; then
-  tags="$(glab api "projects/$project/protected_tags/$(encode "$RK_TAG_PATTERN")" 2>/dev/null | compact || true)"
+  tags="$(read_api "projects/$project/protected_tags/$(encode "$RK_TAG_PATTERN")")"
   tag_levels="$(printf '%s' "$tags" | grep -o '"create_access_levels":\[[^]]*\]' || true)"
   if [ -z "$tags" ]; then
     echo "FAIL $RK_TAG_PATTERN is not protected" >&2
@@ -191,7 +199,7 @@ if [ "$RK_TAG_PROTECTION" = true ]; then
   # whitespace, so one name per line needs no JSON parser.
   patterns="$(printf '%s' "$RK_RELEASE_BRANCH_PATTERNS" | tr -d '[]"' | tr ',' '\n')"
   for pattern in $patterns; do
-    branch="$(glab api "projects/$project/protected_branches/$(encode "$pattern")" 2>/dev/null | compact || true)"
+    branch="$(read_api "projects/$project/protected_branches/$(encode "$pattern")")"
     if [ -z "$branch" ]; then
       echo "FAIL $pattern is not protected" >&2
       echo 'remediation: rk setup step protect-release-branches --apply' >&2
@@ -214,7 +222,7 @@ else
   echo 'ok no tag protection is required: the release mode is none, so no release tag is minted'
   # With no release, the release branches are not judged, and the optional
   # release-line protection is: absent is fine, present is owned.
-  lines="$(glab api "projects/$project/protected_branches/release%2F%2A" 2>/dev/null | compact || true)"
+  lines="$(read_api "projects/$project/protected_branches/release%2F%2A")"
   if [ -n "$lines" ]; then
     assert 'release/* refuses force pushes' '"allow_force_push":false' "$lines" \
       'rk setup step protect-release-lines --apply'
