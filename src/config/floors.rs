@@ -49,12 +49,6 @@ const SHARED: &[Floor] = &[
         // here would contradict the setup this table is meant to floor.
         accepts: |p| p.gitlab.squash_commit_template.contains("%{title}"),
     },
-    Floor {
-        key: "protection.gitlab.merge_access_level",
-        minimum: "at least 40, Maintainer",
-        heading: LINEAR_TRUNK,
-        accepts: |p| p.gitlab.merge_access_level >= 40,
-    },
 ];
 
 /// What a forge-integrated trunk adds: the request rule, the check the
@@ -92,6 +86,17 @@ const FORGE_ONLY: &[Floor] = &[
         minimum: "0 (no direct pushes)",
         heading: REQUEST,
         accepts: |p| p.gitlab.push_access_level == 0,
+    },
+    // A merge request still carries the passing pipeline, which the
+    // project setting requires wherever a forge gate lands, so a merge
+    // grant at Developer lets a project's own automation merge a checked
+    // request and nothing more. Below Developer is a guest, who holds no
+    // write access at all.
+    Floor {
+        key: "protection.gitlab.merge_access_level",
+        minimum: "at least 30, Developer, under forge integration",
+        heading: REQUEST,
+        accepts: |p| p.gitlab.merge_access_level >= 30,
     },
     Floor {
         key: "protection.required_approving_review_count",
@@ -174,6 +179,15 @@ const LOCAL_ONLY: &[Floor] = &[
         minimum: "at least 40 (maintainers alone); 0 is stricter and closes the trunk entirely",
         heading: LINEAR_TRUNK,
         accepts: |p| p.gitlab.push_access_level == 0 || p.gitlab.push_access_level >= 40,
+    },
+    // A locally integrated trunk takes every implementation from the
+    // checkout, so the forge merges only the release request, which the
+    // release bot carries at Maintainer.
+    Floor {
+        key: "protection.gitlab.merge_access_level",
+        minimum: "at least 40, Maintainer, under local integration",
+        heading: LINEAR_TRUNK,
+        accepts: |p| p.gitlab.merge_access_level >= 40,
     },
     Floor {
         key: "protection.required_approving_review_count",

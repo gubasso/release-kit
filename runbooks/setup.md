@@ -389,12 +389,14 @@ Automated: `rk setup step protect-trunk --apply --required-check <name>`. On Git
 On github, the step installs three rulesets, in this order:
 
 1. The safety ruleset, `<trunk>-safety`, refuses a deletion and a force-push to every actor.
-2. The updates ruleset, `<trunk>-updates`, carries the update rule alone. Only the repository administrator and the release App bypass it, so no other identity with write access updates the trunk.
+2. The updates ruleset, `<trunk>-updates`, carries the update rule alone. Only the repository administrator, the release App, and under forge integration the Apps of `setup.merge_apps` bypass it. No other identity with write access updates the trunk.
 3. The trunk ruleset, `<trunk>-protection`, requires the request and the checks.
 
 The release App merges an ordered release request with an explicit bypass of the update rule alone. The request rule and the required checks still bind it. `setup.bot.app_id` or `RK_BOT_APP_ID` names the App. Without one, the updates ruleset names the administrator alone, and the App cannot merge the release request.
 
-On gitlab, the trunk takes a push at No one and a merge at Maintainer. A Developer neither pushes the trunk nor merges into it. A recorded `protection.gitlab.merge_access_level` below 40 refuses before any forge call.
+Under forge integration, a project can let its own App merge a request with green checks. List its numeric App ID in `setup.merge_apps`. The App must be installed on the repository, because GitHub refuses a bypass that names an App it does not know. Under local integration, `rk` ignores the list.
+
+On gitlab, the trunk takes a push at No one and a merge at Maintainer. Under forge integration, set `protection.gitlab.merge_access_level` to 30 to let a Developer merge a merge request whose pipeline passed. Under local integration, a value below 40 refuses before any forge call.
 
 ### 3d. Protect the tags and the release branches
 
