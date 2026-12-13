@@ -1553,7 +1553,15 @@ fn github_tag_rulesets(ctx: &Ctx, run: &mut Runner) -> Result<StepState, RkError
     }
     let creation = ctx.tag_creation_ruleset();
     let patterns = ctx.tag_creation_patterns();
-    match release_ruleset_faults(ctx, run, creation, "tag", &patterns, &["creation"])? {
+    match release_ruleset_faults(
+        ctx,
+        run,
+        creation,
+        "tag",
+        &patterns,
+        &["creation"],
+        &ctx.release_bypass_actors(),
+    )? {
         Ok(proven) => faults.extend(proven),
         Err(err) => {
             if faults.is_empty() {
@@ -1832,7 +1840,8 @@ fn github_trunk_ruleset(ctx: &Ctx, run: &mut Runner) -> Result<StepState, RkErro
 }
 
 /// The faults of the trunk updates ruleset: the `update` rule alone over
-/// the trunk alone, passed by exactly the release bypass actors.
+/// the trunk alone, passed by exactly the release bypass actors and, under
+/// forge integration, the merge Apps.
 fn github_updates_ruleset(
     ctx: &Ctx,
     run: &mut Runner,
@@ -1845,6 +1854,7 @@ fn github_updates_ruleset(
         "branch",
         &trunk,
         &["update"],
+        &ctx.updates_bypass_actors(),
     )
 }
 
@@ -2084,8 +2094,15 @@ fn github_release_branch_ruleset(ctx: &Ctx, run: &mut Runner) -> Result<StepStat
     let name = ctx.release_branch_ruleset();
     let patterns = ctx.release_branch_patterns();
     Ok(
-        match release_ruleset_faults(ctx, run, name, "branch", &patterns, &["creation", "update"])?
-        {
+        match release_ruleset_faults(
+            ctx,
+            run,
+            name,
+            "branch",
+            &patterns,
+            &["creation", "update"],
+            &ctx.release_bypass_actors(),
+        )? {
             Ok(faults) if faults.is_empty() => StepState::ok(format!(
                 "{name} lets only the release actors create or update {}",
                 patterns.join(", ")
@@ -2096,10 +2113,9 @@ fn github_release_branch_ruleset(ctx: &Ctx, run: &mut Runner) -> Result<StepStat
     )
 }
 
-/// The faults of a ruleset that only the release bypass actors pass:
+/// The faults of a ruleset that only the named bypass actors pass:
 /// active, on `target` refs, covering exactly `patterns` with no
-/// exclusion, carrying exactly `rules`, and naming exactly the release
-/// bypass actors. A missing ruleset is one fault. `Err` carries an
+/// exclusion, carrying exactly `rules`, and naming exactly `bypass`. A missing ruleset is one fault. `Err` carries an
 /// unreadable answer, which proves nothing either way.
 fn release_ruleset_faults(
     ctx: &Ctx,
@@ -2108,6 +2124,7 @@ fn release_ruleset_faults(
     target: &str,
     patterns: &[String],
     rules: &[&str],
+    bypass: &Value,
 ) -> Result<Result<Vec<String>, String>, RkError> {
     let detail = match github_ruleset_body(ctx, run, name)? {
         RulesetLookup::Found(detail) => detail,
@@ -2159,9 +2176,9 @@ fn release_ruleset_faults(
             expected.join(", ")
         ));
     }
-    if bypass_key(&detail["bypass_actors"]) != bypass_key(&ctx.release_bypass_actors()) {
+    if bypass_key(&detail["bypass_actors"]) != bypass_key(bypass) {
         faults.push(format!(
-            "{name} names other bypass actors than the repository administrator and the release App"
+            "{name} names other bypass actors than the repository administrator, the release App, and the merge Apps the integration mode admits"
         ));
     }
     Ok(Ok(faults))

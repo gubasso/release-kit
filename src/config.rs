@@ -314,6 +314,24 @@ pub fn bot_name_shape(raw: &str) -> Result<(), String> {
     }
 }
 
+/// Whether every merge App is a public numeric App ID, or why not.
+///
+/// The setup carries each one into a ruleset's bypass as a number, so a
+/// Client ID, a slug, or an empty entry refuses here, before any forge
+/// call.
+///
+/// # Errors
+/// The refusal text, naming the key and the shape.
+pub fn merge_apps_shape(ids: &[String]) -> Result<(), String> {
+    ids.iter()
+        .find(|id| id.is_empty() || !id.bytes().all(|byte| byte.is_ascii_digit()))
+        .map_or(Ok(()), |id| {
+            Err(format!(
+                "setup.merge_apps takes GitHub App IDs, each one a number such as \"314159\", not a Client ID or a slug; found {id:?}"
+            ))
+        })
+}
+
 /// Whether a release environment name has the shape the setup scripts
 /// carry in a list, or why not: a letter or a digit, then letters,
 /// digits, `.`, `_`, or `-`, at most 255 characters.
@@ -386,6 +404,13 @@ pub struct Setup {
     /// weakens no floor: every value a step the target still runs reads is
     /// floored exactly as before.
     pub excluded_steps: BTreeMap<String, String>,
+    /// N: the GitHub Apps, by their public numeric IDs, that merge a
+    /// checked request under forge integration. Under that mode each one
+    /// joins the bypass of the trunk updates ruleset, and the trunk
+    /// ruleset still binds it, so it updates the trunk only through a
+    /// request with the required checks. Local integration reads none of
+    /// them, and no landed byte depends on them.
+    pub merge_apps: Vec<String>,
     /// Public bot identity.
     pub bot: Bot,
 }
@@ -397,6 +422,7 @@ impl Default for Setup {
             retired_branches: vec!["main".into(), "develop".into()],
             release_lines: false,
             excluded_steps: BTreeMap::new(),
+            merge_apps: Vec::new(),
             bot: Bot::default(),
         }
     }
@@ -614,7 +640,9 @@ pub struct Gitlab {
     /// that admits one under local integration, whose integrations end in
     /// that push.
     pub push_access_level: i64,
-    /// F: floor thirty.
+    /// F: floor thirty, Developer, under forge integration, where a merge
+    /// request still carries the passing pipeline, and forty, Maintainer,
+    /// under local integration. The default is forty in both modes.
     pub merge_access_level: i64,
 }
 
@@ -881,6 +909,7 @@ fn parse(text: &str) -> Result<Config, RkError> {
         canonical_scope(scope).map_err(invalid)?;
     }
     bot_name_shape(&config.setup.bot.name).map_err(invalid)?;
+    merge_apps_shape(&config.setup.merge_apps).map_err(invalid)?;
     release_environment_shape(&config.protection.release_environment).map_err(invalid)?;
     exclusions(&config.setup.excluded_steps)?;
     accepted_drift(&config.landing.accepted_drift)?;
@@ -1326,6 +1355,10 @@ fn fields(config: &Config) -> Result<Vec<(&'static str, Option<toml_edit::Value>
         (
             "RK_CONFIG_SETUP_EXCLUDED_STEPS",
             Some(inline(&config.setup.excluded_steps)),
+        ),
+        (
+            "RK_CONFIG_SETUP_MERGE_APPS",
+            Some(array(&config.setup.merge_apps)),
         ),
         (
             "RK_CONFIG_LANDING_ACCEPTED_DRIFT",

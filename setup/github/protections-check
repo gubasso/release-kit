@@ -19,7 +19,8 @@ set -eu
 : "${RK_MERGE_METHODS:?rk sets this; run this script through rk setup}"
 : "${RK_SAFETY_RULE_TYPES:?rk sets this; run this script through rk setup}"
 # The three rulesets that only the release bypass actors pass: the trunk
-# update, the release tag creation, and the release branch writes. rk
+# update, the release tag creation, and the release branch writes. Under
+# forge integration the trunk update also admits the merge Apps. rk
 # computed their patterns and their bypass actors before this ran.
 : "${RK_UPDATES_RULESET:?rk sets this; run this script through rk setup}"
 : "${RK_TAG_CREATION_RULESET:?rk sets this; run this script through rk setup}"
@@ -27,6 +28,7 @@ set -eu
 : "${RK_RELEASE_BRANCH_RULESET:?rk sets this; run this script through rk setup}"
 : "${RK_RELEASE_BRANCH_PATTERNS:?rk sets this; run this script through rk setup}"
 : "${RK_RELEASE_BYPASS_ACTORS:?rk sets this; run this script through rk setup}"
+: "${RK_UPDATES_BYPASS_ACTORS:?rk sets this; run this script through rk setup}"
 # The two requirements the profile decides: the release tags are protected
 # wherever a release mints them, and the trunk requires a status check
 # wherever a forge gate lands to report one.
@@ -167,14 +169,15 @@ fi
 bypass_query='[.bypass_actors // [] | .[] | {actor_id, actor_type, bypass_mode}]
   | sort_by(.actor_type, .actor_id, .bypass_mode) | tojson'
 
-# A ruleset that only the release bypass actors pass: exactly its rules,
-# exactly its patterns, no exclusion, and exactly the release bypass
-# actors. A wider bypass hands another identity the release itself.
+# A ruleset that only the named bypass actors pass: exactly its rules,
+# exactly its patterns, no exclusion, and exactly the bypass in $5, which
+# $6 names. A wider bypass hands another identity the release itself.
 release_ruleset() {
   name="$1"
   step="$2"
   rules="$3"
   patterns="$4"
+  bypass="$5"
   rid="$(gh api "repos/$RK_REPO/rulesets" -q ".[] | select(.name == \"$name\") | .id" | head -n 1)"
   [ -n "$rid" ] || return 0
   rerun="rk setup step $step --apply"
@@ -184,13 +187,19 @@ release_ruleset() {
   check "$rid" "$name covers no other pattern" '' "$rerun" \
     '(.conditions.ref_name.include // []) - '"$patterns"' | join(",")'
   check "$rid" "$name excludes no ref" 0 "$rerun" '.conditions.ref_name.exclude // [] | length'
-  check "$rid" "$name names exactly the release bypass actors" "$RK_RELEASE_BYPASS_ACTORS" "$rerun" "$bypass_query"
+  check "$rid" "$name names exactly the $6" "$bypass" "$rerun" "$bypass_query"
 }
 
-release_ruleset "$updates_name" protect-trunk '["update"]' "[\"refs/heads/$RK_TRUNK_BRANCH\"]"
+# The updates ruleset also admits the merge Apps under forge integration,
+# which RK_UPDATES_BYPASS_ACTORS carries. The tag and branch rulesets name
+# the release bypass actors alone.
+release_ruleset "$updates_name" protect-trunk '["update"]' "[\"refs/heads/$RK_TRUNK_BRANCH\"]" \
+  "$RK_UPDATES_BYPASS_ACTORS" 'trunk update bypass actors'
 if [ "$RK_TAG_PROTECTION" = true ]; then
-  release_ruleset "$creation_name" protect-tags '["creation"]' "$RK_TAG_CREATION_PATTERNS"
-  release_ruleset "$branches_name" protect-release-branches '["creation","update"]' "$RK_RELEASE_BRANCH_PATTERNS"
+  release_ruleset "$creation_name" protect-tags '["creation"]' "$RK_TAG_CREATION_PATTERNS" \
+    "$RK_RELEASE_BYPASS_ACTORS" 'release bypass actors'
+  release_ruleset "$branches_name" protect-release-branches '["creation","update"]' "$RK_RELEASE_BRANCH_PATTERNS" \
+    "$RK_RELEASE_BYPASS_ACTORS" 'release bypass actors'
   # The immutable tag ruleset holds against every actor, the release
   # actors included.
   tid="$(gh api "repos/$RK_REPO/rulesets" -q ".[] | select(.name == \"$tags_name\") | .id" | head -n 1)"

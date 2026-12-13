@@ -49,6 +49,7 @@ required_check = RK_CONFIG_SETUP_REQUIRED_CHECK # P: the check the trunk ruleset
 retired_branches = RK_CONFIG_SETUP_RETIRED_BRANCHES # N: long-lived branches retired by the trunk
 release_lines = RK_CONFIG_SETUP_RELEASE_LINES # N: true runs protect-release-lines in a full apply
 excluded_steps = RK_CONFIG_SETUP_EXCLUDED_STEPS # N: step = why this target does not run it; `rk setup check` reports it and does not judge it
+merge_apps = RK_CONFIG_SETUP_MERGE_APPS # N: GitHub App IDs that merge a checked request under forge integration; local integration reads none
 
 [setup.bot]
 app_id = RK_CONFIG_SETUP_BOT_APP_ID # N: public App identifier; private credentials stay outside this file
@@ -86,4 +87,4 @@ merge_method = RK_CONFIG_PROTECTION_GITLAB_MERGE_METHOD # F: invariant, linear h
 squash_option = RK_CONFIG_PROTECTION_GITLAB_SQUASH_OPTION # F: invariant, the squash git.merge_form names: always under squash, never under rebase
 squash_commit_template = RK_CONFIG_PROTECTION_GITLAB_SQUASH_COMMIT_TEMPLATE # F: invariant, references title and description
 push_access_level = RK_CONFIG_PROTECTION_GITLAB_PUSH_ACCESS_LEVEL # F: invariant, the level git.integration names
-merge_access_level = RK_CONFIG_PROTECTION_GITLAB_MERGE_ACCESS_LEVEL # F: floor forty
+merge_access_level = RK_CONFIG_PROTECTION_GITLAB_MERGE_ACCESS_LEVEL # F: floor thirty, Developer, under forge integration and forty under local integration

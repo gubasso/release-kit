@@ -21,13 +21,13 @@
 
 ## Purpose
 
-Rules governing who changes the refs that start a release or change the trunk: who updates the trunk, who creates a release tag, and who creates or updates a release branch, and how `protections-check` judges each rule. On GitHub, the release actors are the repository administrator and the release bot App, where an App ID resolves. On GitLab, they are the members at Maintainer or above, which the release bot is. Every other identity with write access is refused on these refs. How a run reaches the forge, what each step asserts, and which steps apply are bound by `SPEC-forge-setup.md`. How the release bot key and the App ID resolve is bound by `SPEC-bot-key.md`. No adopting project adopts this spec: a project cannot violate a rule about how `rk` behaves and cannot run the verification. The forge documentation these rules rest on is in `../reference/REFERENCE-forge-setup-sources.md`.
+Rules governing who changes the refs that start a release or change the trunk: who updates the trunk, who creates a release tag, and who creates or updates a release branch, and how `protections-check` judges each rule. On GitHub, the release actors are the repository administrator and the release bot App, where an App ID resolves. On GitLab, they are the members at Maintainer or above, which the release bot is. Every other identity with write access is refused on these refs. Under forge integration, a project can also let its own merge identity update the trunk through a request with the required checks: on GitHub the Apps that `setup.merge_apps` names, and on GitLab the Developers. That identity never writes a release tag or a release branch. A push guard for that identity, such as a gateway that refuses its pushes, lives outside the forge and outside these rules. The release request carries no extra forge guard against that identity: under forge integration it merges like any request with green checks, and the project's own merge policy decides when it does. How a run reaches the forge, what each step asserts, and which steps apply are bound by `SPEC-forge-setup.md`. How the release bot key and the App ID resolve is bound by `SPEC-bot-key.md`. No adopting project adopts this spec: a project cannot violate a rule about how `rk` behaves and cannot run the verification. The forge documentation these rules rest on is in `../reference/REFERENCE-forge-setup-sources.md`.
 
 ## Requirements
 
 ### `release-ref-rules:only-the-release-actors-update-the-trunk` — Only the release actors update the trunk
 
-On GitHub, `protect-trunk` MUST install the updates ruleset that `protection.updates_ruleset` names, `<trunk>-updates` by default, after the safety ruleset and before the trunk ruleset. The ruleset MUST target the trunk branch alone, carry the `update` rule alone, and name exactly the release actors as its bypass. The trunk ruleset and the safety ruleset MUST keep their own rules and their own bypass. The release App then merges an ordered release request with an explicit bypass of the `update` rule alone, and the request rule and the required checks, which it does not bypass, still bind it. The merge job MUST choose that bypass in the merge call itself, because GitHub merges past a rule only where its bypass actor chooses to. Another identity meets the request rule on a push and the `update` rule on a merge. GitHub refuses a ruleset whose bypass names an App that the repository has not installed, so wherever a release App is named, `protect-trunk`, `protect-tags`, and `protect-release-branches` MUST take `install-bot` as a prerequisite, and MUST refuse before any write while it is unsatisfied.
+On GitHub, `protect-trunk` MUST install the updates ruleset that `protection.updates_ruleset` names, `<trunk>-updates` by default, after the safety ruleset and before the trunk ruleset. The ruleset MUST target the trunk branch alone, carry the `update` rule alone, and name exactly the release actors as its bypass. Under forge integration, the bypass MUST also name each App of `setup.merge_apps`, once each. Under local integration, it MUST NOT name them, because the checkout integrates and the forge merges only the release request. The setup MUST refuse an entry of `setup.merge_apps` that is not a numeric App ID by its key when `rk` reads the configuration. The trunk ruleset and the safety ruleset MUST keep their own rules and their own bypass. The release App then merges an ordered release request with an explicit bypass of the `update` rule alone, and the request rule and the required checks, which it does not bypass, still bind it. The merge job MUST choose that bypass in the merge call itself, because GitHub merges past a rule only where its bypass actor chooses to. Another identity meets the request rule on a push and the `update` rule on a merge. GitHub refuses a ruleset whose bypass names an App that the repository has not installed, so wherever a release App is named, `protect-trunk`, `protect-tags`, and `protect-release-branches` MUST take `install-bot` as a prerequisite, and MUST refuse before any write while it is unsatisfied.
 
 #### Scenario: A trunk under forge integration
 
@@ -35,7 +35,13 @@ On GitHub, `protect-trunk` MUST install the updates ruleset that `protection.upd
 - WHEN `rk setup step protect-trunk --apply` runs
 - THEN the forge receives the safety ruleset, then the updates ruleset with the administrator role as its bypass, then the trunk ruleset with no bypass
 
-Verify: `cargo nextest run -E 'test(protect_trunk_installs_the_updates_ruleset_after_the_safety_ruleset) or test(a_github_ruleset_naming_the_app_waits_for_install_bot)'`
+#### Scenario: A merge App under each integration mode
+
+- GIVEN a GitHub target with `setup.merge_apps = ["271828"]`
+- WHEN `rk setup step protect-trunk --apply` runs under forge integration, and again under local integration
+- THEN the updates ruleset names App 271828 beside the administrator role under forge integration and the administrator role alone under local integration, and the trunk ruleset keeps its request and check rules in both
+
+Verify: `cargo nextest run -E 'test(protect_trunk_installs_the_updates_ruleset_after_the_safety_ruleset) or test(a_github_ruleset_naming_the_app_waits_for_install_bot) or test(a_forge_integrated_trunk_lets_a_merge_app_past_the_update_rule) or test(a_locally_integrated_trunk_ignores_the_merge_apps) or test(a_merge_app_that_is_not_an_app_id_refuses) or test(the_updates_bypass_adds_the_merge_apps_under_forge_integration)'`
 
 ### `release-ref-rules:only-the-release-actors-create-a-release-tag` — Only the release actors create a release tag
 
@@ -89,7 +95,7 @@ Verify: `cargo nextest run -E 'test(every_github_app_token_job_names_the_release
 
 ### `release-ref-rules:protections-check-judges-the-release-rulesets` — protections-check judges the release rulesets
 
-On GitHub, `protections-check` MUST own the updates ruleset always, and the tag creation ruleset and the release branch ruleset wherever the release tags are protected. On an automatic release it MUST also judge where the bot secrets live, by `release-ref-rules:the-github-bot-secrets-live-in-the-release-environment`, unless the target excludes `bot-secrets`, whose exclusion answers for them. A missing one MUST fail with its step as the remedy. Each MUST fail where it carries another rule, misses or adds a pattern, excludes a ref, or names a bypass actor beyond the release actors, and a missing pattern MUST be named. The Rust observation that `rk setup check` reads and the executable script MUST judge the same facts.
+On GitHub, `protections-check` MUST own the updates ruleset always, and the tag creation ruleset and the release branch ruleset wherever the release tags are protected. On an automatic release it MUST also judge where the bot secrets live, by `release-ref-rules:the-github-bot-secrets-live-in-the-release-environment`, unless the target excludes `bot-secrets`, whose exclusion answers for them. A missing one MUST fail with its step as the remedy. Each MUST fail where it carries another rule, misses or adds a pattern, excludes a ref, or names a bypass actor beyond the release actors, and a missing pattern MUST be named. For the updates ruleset, the release actors include the merge Apps that `release-ref-rules:only-the-release-actors-update-the-trunk` admits. The Rust observation that `rk setup check` reads and the executable script MUST judge the same facts.
 
 #### Scenario: A release branch ruleset without a request prefix
 
@@ -101,15 +107,21 @@ Verify: `cargo nextest run -E 'test(protections_check_fails_on_a_release_branch_
 
 ### `release-ref-rules:the-gitlab-trunk-merges-at-maintainer` — The GitLab trunk merges at Maintainer
 
-On GitLab, `protect-trunk` MUST protect the trunk with exactly one push grant at `protection.gitlab.push_access_level` and exactly one merge grant at `protection.gitlab.merge_access_level`. The floor of `protection.gitlab.merge_access_level` MUST be 40, Maintainer. A configured value below 40 MUST refuse by its key when `rk` reads the configuration, before any forge call. A Developer then neither pushes the trunk nor merges into it.
+On GitLab, `protect-trunk` MUST protect the trunk with exactly one push grant at `protection.gitlab.push_access_level` and exactly one merge grant at `protection.gitlab.merge_access_level`, whose default is 40, Maintainer. Under local integration its floor MUST be 40. Under forge integration its floor MUST be 30, Developer, because the trunk still requires the passing pipeline, so a project can let its own Developer identity merge a checked merge request. A configured value below the floor MUST refuse by its key when `rk` reads the configuration, before any forge call.
 
-#### Scenario: A Developer merge grant
+#### Scenario: A Developer merge grant on a locally integrated trunk
 
-- GIVEN a GitLab target with `protection.gitlab.merge_access_level = 30`
+- GIVEN a GitLab target under local integration with `protection.gitlab.merge_access_level = 30`
 - WHEN `rk setup step protect-trunk --apply` runs
 - THEN it refuses naming `protection.gitlab.merge_access_level`, and the forge receives no call
 
-Verify: `cargo nextest run -E 'test(a_developer_merge_grant_on_the_gitlab_trunk_refuses_before_any_forge_call) or test(a_gitlab_apply_replaces_the_default_trunk_protection)'`
+#### Scenario: A Developer merge grant on a forge-integrated trunk
+
+- GIVEN a GitLab target under forge integration with `protection.gitlab.merge_access_level = 30`
+- WHEN `rk setup step protect-trunk --apply` runs
+- THEN the trunk takes exactly one merge grant at 30, and `rk setup check` reads `protect-trunk` as satisfied
+
+Verify: `cargo nextest run -E 'test(a_developer_merge_grant_on_the_gitlab_trunk_refuses_before_any_forge_call) or test(a_forge_integrated_gitlab_trunk_takes_a_developer_merge_grant) or test(a_gitlab_apply_replaces_the_default_trunk_protection)'`
 
 ### `release-ref-rules:the-gitlab-release-tags-are-created-at-maintainer` — The GitLab release tags are created at Maintainer
 

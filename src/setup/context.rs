@@ -71,11 +71,34 @@ pub(super) fn github_bypass_actors(values: &[String]) -> serde_json::Value {
 /// `app_id` names one, and the repository administrator role, each with
 /// `bypass_mode` `always`, sorted by type, then id, then mode.
 pub(super) fn release_bypass_actors(app_id: Option<&str>) -> serde_json::Value {
+    admin_and_apps(app_id.into_iter())
+}
+
+/// The trunk update bypass actors as GitHub API objects: the release
+/// bypass actors, and under forge integration each merge App beside them,
+/// once each, in the order [`release_bypass_actors`] sorts.
+pub(super) fn updates_bypass_actors(
+    app_id: Option<&str>,
+    merge_apps: &[String],
+    integration: crate::landing::Integration,
+) -> serde_json::Value {
+    let merging = match integration {
+        crate::landing::Integration::Forge => merge_apps,
+        crate::landing::Integration::Local => &[],
+    };
+    admin_and_apps(app_id.into_iter().chain(merging.iter().map(String::as_str)))
+}
+
+/// The repository administrator role and each App that parses as a
+/// numeric ID, each with `bypass_mode` `always`, sorted by type, then id,
+/// then mode, with no duplicate.
+fn admin_and_apps<'a>(apps: impl Iterator<Item = &'a str>) -> serde_json::Value {
     let mut actors: Vec<(String, u64, &str)> = vec![("RepositoryRole".to_owned(), 5, "always")];
-    if let Some(id) = app_id.and_then(|id| id.parse::<u64>().ok()) {
+    for id in apps.filter_map(|id| id.parse::<u64>().ok()) {
         actors.push(("Integration".to_owned(), id, "always"));
     }
     actors.sort();
+    actors.dedup();
     serde_json::Value::Array(
         actors
             .into_iter()
@@ -270,6 +293,15 @@ struct Effective {
     forge_gate: bool,
 }
 
+/// Every destination the landing record names.
+fn landed_destinations(record: &crate::landing::manifest::Manifest) -> Vec<String> {
+    record
+        .files
+        .iter()
+        .map(|file| file.destination.clone())
+        .collect()
+}
+
 /// The authority and the merge form a setup configures the forge for.
 ///
 /// The record, not the resolution's compiled default: a setup configures a
@@ -373,6 +405,9 @@ pub struct Ctx {
     /// The bot App's public identifier where this target states one; the
     /// environment still wins over it, and no private credential is here.
     bot_app_id: Option<String>,
+    /// The GitHub Apps this target lets merge a checked request under
+    /// forge integration, by their public numeric IDs.
+    merge_apps: Vec<String>,
     /// The bot identity's name where this target states one. Unset takes
     /// the forge's default, which on a GitLab service account carries the
     /// project id only the forge answers.
@@ -506,12 +541,7 @@ impl Ctx {
         let bot_name = Some(answers.bot.name.trim().to_owned()).filter(|name| !name.is_empty());
         let trunk = resolved.trunk().to_owned();
         let (integration, merge_form) = recorded_workflow(record.as_ref());
-        let landed = record.as_ref().map(|held| {
-            held.files
-                .iter()
-                .map(|file| file.destination.clone())
-                .collect()
-        });
+        let landed = record.as_ref().map(landed_destinations);
         let stated = config.as_ref().map(|held| &held.protection);
         let effective =
             effective_protection(stated, integration, merge_form, resolved.release_mode());
@@ -552,6 +582,7 @@ impl Ctx {
             release_lines: answers.release_lines,
             excluded_steps: answers.excluded_steps,
             bot_app_id,
+            merge_apps: answers.merge_apps,
             bot_name,
         })
     }
@@ -680,6 +711,7 @@ impl Ctx {
             release_lines: false,
             excluded_steps: std::collections::BTreeMap::new(),
             bot_app_id: None,
+            merge_apps: Vec::new(),
             bot_name: None,
             trunk_ruleset: format!("{}-protection", crate::config::TRUNK_DEFAULT),
             safety_ruleset: format!("{}-safety", crate::config::TRUNK_DEFAULT),
@@ -1002,6 +1034,20 @@ impl Ctx {
         release_bypass_actors(self.release_app_id().as_deref())
     }
 
+    /// The actors the trunk updates ruleset lets past it on GitHub: the
+    /// release bypass actors, and under forge integration each App that
+    /// `setup.merge_apps` names. The trunk ruleset still binds a merge App,
+    /// so it updates the trunk only through a request with the required
+    /// checks. Under local integration this is the release bypass alone.
+    #[must_use]
+    pub fn updates_bypass_actors(&self) -> serde_json::Value {
+        updates_bypass_actors(
+            self.release_app_id().as_deref(),
+            &self.merge_apps,
+            self.integration,
+        )
+    }
+
     /// The context the landed forge gate reports under: the title job under
     /// `squash`, the commit gate's job under `rebase`.
     #[must_use]
@@ -1104,6 +1150,10 @@ impl Ctx {
         // before the name existed stale.
         if let Some(name) = &self.bot_name {
             put("bot_name", name.clone());
+        }
+        // Only where it is set, for the same reason as the name.
+        if !self.merge_apps.is_empty() {
+            put("merge_apps", canonical(&self.merge_apps));
         }
         put("trunk_ruleset", self.trunk_ruleset.clone());
         put("safety_ruleset", self.safety_ruleset.clone());
@@ -1241,6 +1291,10 @@ impl Ctx {
             (
                 "RK_RELEASE_BYPASS_ACTORS".into(),
                 self.release_bypass_actors().to_string().into(),
+            ),
+            (
+                "RK_UPDATES_BYPASS_ACTORS".into(),
+                self.updates_bypass_actors().to_string().into(),
             ),
             // The context the landed forge gate reports under, which the
             // trunk ruleset requires: the title job under `squash` and the
@@ -1996,5 +2050,25 @@ mod tests {
         ctx.bot_app_id = Some("314159".to_owned());
         ctx.profile.release.mode = crate::profile::ReleaseMode::External;
         assert_eq!(ctx.release_bypass_actors(), admin_alone);
+    }
+
+    /// The trunk update bypass adds each merge App under forge integration,
+    /// once each and sorted, and adds none under local integration.
+    #[test]
+    fn the_updates_bypass_adds_the_merge_apps_under_forge_integration() {
+        use crate::landing::Integration;
+        let apps = vec!["271828".to_owned(), "314159".to_owned()];
+        assert_eq!(
+            super::updates_bypass_actors(Some("314159"), &apps, Integration::Forge),
+            serde_json::json!([
+                {"actor_id": 271_828, "actor_type": "Integration", "bypass_mode": "always"},
+                {"actor_id": 314_159, "actor_type": "Integration", "bypass_mode": "always"},
+                {"actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always"},
+            ])
+        );
+        assert_eq!(
+            super::updates_bypass_actors(Some("314159"), &apps, Integration::Local),
+            super::release_bypass_actors(Some("314159"))
+        );
     }
 }
