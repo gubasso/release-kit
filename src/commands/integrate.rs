@@ -292,9 +292,11 @@ fn forge_path(
     Ok(())
 }
 
-/// The URL of the seat's `origin`, or empty where none answers.
+/// The configured URL of the seat's `origin`, or empty where none answers.
+/// It names the forge the request goes to, so it is read before any
+/// `insteadOf` rewrite, which is a transport route and names no forge.
 fn origin_url(seat: &Utf8Path) -> String {
-    git(seat, &["remote", "get-url", "origin"])
+    git(seat, &["config", "--get", "remote.origin.url"])
         .ok()
         .filter(|answer| answer.status.success())
         .map(|answer| String::from_utf8_lossy(&answer.stdout).trim().to_owned())
