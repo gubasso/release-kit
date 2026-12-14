@@ -4104,33 +4104,34 @@ fn the_setup_skill_restates_no_projection_or_manager_matrix() {
     }
 }
 
-/// The landed block says who acts, per
-/// `landing:the-routing-block-bounds-the-agents-initiative`: it names the
-/// git and forge actions an agent takes only on the operator's order, and
-/// carries no sentence ordering one to branch, commit, or merge on its own.
+/// The landed block states no agent policy, per
+/// `landing:the-routing-block-states-no-agent-policy`: in every variant
+/// it names no actor and no action an agent or the operator may take,
+/// and carries no sentence ordering one to branch, commit, or merge.
 #[test]
-fn the_routing_block_bounds_the_agents_initiative() {
-    {
+fn the_routing_block_states_no_agent_policy() {
+    for guards in [true, false] {
         let block =
-            release_kit::projection::routing_block(true).expect("the binary embeds the block");
+            release_kit::projection::routing_block(guards).expect("the binary embeds the block");
         for phrase in [
             "guides and never drives",
-            "unless the operator's request named that action",
-            "authorizes the file changes alone",
+            "operator",
+            "authorizes",
             "Create or remove a worktree",
-            "names no internal planning artifact and carries no agent attribution",
+            "only so an agent check can pass",
+            "branch first",
+            "Land work through",
         ] {
             assert!(
-                block.contains(phrase),
-                "the block drops '{phrase}': {block}"
+                !block.contains(phrase),
+                "the block states agent policy: '{phrase}': {block}"
             );
         }
-        for order in ["branch first", "Land work through"] {
-            assert!(
-                !block.contains(order),
-                "the block still orders the agent to act: '{order}'"
-            );
-        }
+        assert!(
+            block.contains("names no internal planning artifact and carries no agent attribution")
+                == guards,
+            "the commit content rule rides the guards alone: {block}"
+        );
     }
 }
 
@@ -4361,7 +4362,7 @@ fn the_prose_checks_catch_every_class_they_name() {
 }
 
 /// The landed block answers to the target's own prose gate, per
-/// `landing:the-routing-block-bounds-the-agents-initiative`: the target
+/// `landing:the-routing-block-states-no-agent-policy`: the target
 /// owns none of these lines, so the checks a Simplified Technical English
 /// gate runs over its `AGENTS.md` are held here, at the renderer.
 #[test]
@@ -9905,7 +9906,8 @@ fn the_routing_block_splices_and_is_recorded() {
     assert!(agents.starts_with("# Widget\n\nHouse rules.\n"));
     assert!(agents.contains("<!-- BEGIN release-kit -->"));
     assert!(agents.contains("rk method invariants"));
-    assert!(agents.contains("guides and never drives"));
+    assert!(!agents.contains("guides and never drives"), "{agents}");
+    assert!(agents.contains("`GLOSSARY.md`"), "{agents}");
     assert!(
         agents.contains("the title check holds it to lowercase letters, digits, and `_ . / -`"),
         "{agents}"
@@ -12743,10 +12745,7 @@ fn branches_prune_preview_reports_candidates_and_writes_nothing() {
     );
     assert!(text.contains("--verify"), "{text}");
     assert!(text.contains("--apply"), "{text}");
-    assert!(
-        text.contains("Deleting a branch is the operator's action"),
-        "{text}"
-    );
+    assert!(names_no_actor(&text), "{text}");
     assert!(
         branch_names(repo.path()).contains("feat/x"),
         "a preview deletes nothing"
@@ -13248,10 +13247,7 @@ fn branches_prune_apply_reports_a_surviving_branch_configuration() {
         text.contains("deleted (#8); the branch configuration survives: git config --remove-section branch.feat/merged"),
         "{text}"
     );
-    assert!(
-        text.contains("Deleting a branch is the operator's action"),
-        "a surviving configuration still owes the operator a move: {text}"
-    );
+    assert!(names_no_actor(&text), "{text}");
     assert!(!branch_names(repo.path()).contains("feat/merged"));
 }
 
@@ -19446,13 +19442,13 @@ fn branches_prune_next_names_the_worktree_verb_only_when_bound_rows_exist() {
     );
 }
 
-/// The closing operator line rides what is still owed, never the mode:
-/// for both verbs, a preview, a verify, and an apply that kept something
-/// keep it; an apply that finished everything it named and an empty
-/// report drop it, the empty report keeping its Next block.
+/// A prune report states what it removes and what it keeps, and names
+/// no actor: for both verbs, a preview, a verify, an apply, and an empty
+/// report carry no line about an operator or an agent, and the empty
+/// report keeps its Next block.
 #[test]
-fn a_report_that_owes_nothing_drops_the_operator_line() {
-    // branches: an apply that deletes its one candidate closes silent.
+fn a_prune_report_names_no_actor() {
+    // branches: a preview, an apply, and the empty report after it.
     let repo = branch_fixture();
     gone_branch(repo.path(), "feat/merged");
     let tip = tip_of(repo.path(), "feat/merged");
@@ -19465,10 +19461,9 @@ fn a_report_that_owes_nothing_drops_the_operator_line() {
         .get_output()
         .stdout
         .clone();
-    assert!(
-        String::from_utf8_lossy(&preview).contains("Deleting a branch is the operator's action"),
-        "a candidate still owes"
-    );
+    let text = String::from_utf8_lossy(&preview);
+    assert!(text.contains("feat/merged"), "{text}");
+    assert!(names_no_actor(&text), "{text}");
     let applied = rk_scrubbed()
         .args(["branches", "prune", "--apply", "--target"])
         .arg(repo.path())
@@ -19480,10 +19475,7 @@ fn a_report_that_owes_nothing_drops_the_operator_line() {
         .clone();
     let text = String::from_utf8_lossy(&applied);
     assert!(text.contains("deleted"), "{text}");
-    assert!(
-        !text.contains("operator's action"),
-        "an apply that finished everything it named closes without the line: {text}"
-    );
+    assert!(names_no_actor(&text), "{text}");
     let empty = rk_scrubbed()
         .args(["branches", "prune", "--target"])
         .arg(repo.path())
@@ -19493,16 +19485,13 @@ fn a_report_that_owes_nothing_drops_the_operator_line() {
         .stdout
         .clone();
     let text = String::from_utf8_lossy(&empty);
-    assert!(
-        !text.contains("operator's action"),
-        "an empty report owes nothing: {text}"
-    );
+    assert!(names_no_actor(&text), "{text}");
     assert!(
         text.contains("Next:"),
         "the empty report keeps Next: {text}"
     );
 
-    // worktree: same discipline through the shared predicate.
+    // worktree: a verify and an apply.
     let (_parent, wt_repo) = worktree_fixture();
     gone_seat(&wt_repo, "feat/merged");
     let tip = tip_of(&wt_repo, "feat/merged");
@@ -19516,11 +19505,9 @@ fn a_report_that_owes_nothing_drops_the_operator_line() {
         .get_output()
         .stdout
         .clone();
-    assert!(
-        String::from_utf8_lossy(&verify)
-            .contains("Removing a worktree and deleting its branch are the operator's action"),
-        "a confirmed row still owes the apply"
-    );
+    let text = String::from_utf8_lossy(&verify);
+    assert!(text.contains("--apply"), "{text}");
+    assert!(names_no_actor(&text), "{text}");
     let applied = rk_scrubbed()
         .args(["worktree", "prune", "--apply", "--target"])
         .arg(&wt_repo)
@@ -19532,10 +19519,13 @@ fn a_report_that_owes_nothing_drops_the_operator_line() {
         .clone();
     let text = String::from_utf8_lossy(&applied);
     assert!(text.contains("pruned"), "{text}");
-    assert!(
-        !text.contains("operator's action"),
-        "a finished worktree apply closes without the line: {text}"
-    );
+    assert!(names_no_actor(&text), "{text}");
+}
+
+/// A report names no actor: no line about an operator or an agent.
+fn names_no_actor(text: &str) -> bool {
+    let lower = text.to_lowercase();
+    !lower.contains("operator") && !lower.contains("agent")
 }
 
 /// A registered branch whose canonical directory was deleted by hand is
@@ -25018,9 +25008,8 @@ fn guide_serves_the_issue_runbook_with_the_forge_resolved() {
 }
 
 /// Starting work from an issue is the project's own workflow: the landed
-/// block names no helper for it in any capability state, and the agent
-/// policy the workflow guards land still bounds minting a branch as an
-/// action a request must name.
+/// block names no helper for it and no action on it, in any capability
+/// state.
 #[test]
 fn the_landed_agents_block_names_no_issue_workflow() {
     for guarded in [false, true] {
@@ -25037,10 +25026,9 @@ fn the_landed_agents_block_names_no_issue_workflow() {
             !block.contains("Never invent a name for work an issue already names"),
             "{block}"
         );
-        assert_eq!(
-            block.contains("Mint a branch at the forge from an issue"),
-            guarded,
-            "minting is a bounded action under the agent policy: {block}"
+        assert!(
+            !block.contains("Mint a branch at the forge from an issue"),
+            "{block}"
         );
     }
 }

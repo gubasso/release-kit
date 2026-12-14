@@ -4,8 +4,6 @@ This runbook starts work from an issue, and the forge names the branch. The shor
 
 The page reads the same under every mode. The verb reads the recorded workflow mode and seats the branch to match, and each step says what it does under each mode. `<project>` is the directory name of the main checkout, and `<repo>` is the project path. `rk guide issue` fills both in where detection resolves them.
 
-The operator runs the commands. An agent serves a runbook and states the command. It runs one only where the operator's request named that step.
-
 ## 1. Preview the start
 
 ```bash

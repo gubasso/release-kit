@@ -27,4 +27,4 @@ Enforced by `landing:a-block-destination-owns-its-marked-lines-alone`, `landing:
 
 ## Status
 
-Proposed
+Superseded by [its successor](./ADR-keep-the-tool-blind-to-who-runs-it.md).

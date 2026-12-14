@@ -28,7 +28,7 @@ use crate::projection::{CODE_SCANNING_DESTINATIONS, NIX_DESTINATIONS};
 /// block and the hook block, with the release lines and the hooks that
 /// guard the tags and the files release-kit owns.
 pub const GUARDS: &str = "git.guards";
-/// The opt-in workflow guards: the agent and commit policy lines of the
+/// The opt-in workflow guards: the glossary route and the commit policy lines of the
 /// routing block, the glossary, the workflow hooks, and the two workflow
 /// setup steps. Off for a fresh landing.
 pub const WORKFLOW_GUARDS: &str = "git.workflow-guards";

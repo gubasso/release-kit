@@ -2299,8 +2299,8 @@ pub const AGENTS_BLOCK: &str = "blocks/agents-block.md.in";
 /// The authored glossary template.
 pub const GLOSSARY_BLOCK: &str = "blocks/glossary.md.in";
 
-/// The routing block's agent policy lines, under the workflow guards.
-pub const AGENTS_LINE_AGENT_POLICY: &str = "blocks/agents-line-agent-policy.md.in";
+/// The routing block's route to the glossary, under the workflow guards.
+pub const AGENTS_LINE_GLOSSARY_ROUTE: &str = "blocks/agents-line-glossary-route.md.in";
 
 /// The routing block's commit policy lines, under the workflow guards: the
 /// message source and the scope rule, each the target's own variant, and
@@ -2311,10 +2311,10 @@ pub const AGENTS_LINE_COMMIT_POLICY: &str = "blocks/agents-line-commit-policy.md
 /// is `none`: no `## Releases` heading and no release reason.
 pub const AGENTS_BLOCK_WORKFLOW: &str = "blocks/agents-block-workflow.md.in";
 
-/// The agent policy lines of the workflow variant, which name the two
-/// workflow terms and no tag.
-pub const AGENTS_LINE_AGENT_POLICY_WORKFLOW: &str =
-    "blocks/agents-line-agent-policy-workflow.md.in";
+/// The glossary route of the workflow variant, which names the two
+/// workflow terms and no release term.
+pub const AGENTS_LINE_GLOSSARY_ROUTE_WORKFLOW: &str =
+    "blocks/agents-line-glossary-route-workflow.md.in";
 
 /// The message source line under the `squash` merge form: the request's
 /// title becomes the trunk's one commit.
@@ -2444,10 +2444,11 @@ pub fn scope_is_shaped(scope: &str) -> bool {
         })
 }
 
-/// The two policy fragments the workflow guards add to the routing block.
+/// The two fragments the workflow guards add to the routing block.
 pub struct RoutingGuards<'a> {
-    /// The agent policy lines: the bounded actions and the glossary route.
-    pub agent_policy: &'a str,
+    /// The glossary route: where the workflow terms live, and which
+    /// terms release-kit owns there.
+    pub glossary_route: &'a str,
     /// The commit policy lines: the body rule and the scope convention,
     /// carrying the two tokens below.
     pub commit_policy: &'a str,
@@ -2470,7 +2471,7 @@ pub fn compose_routing(template: &str, guards: Option<&RoutingGuards<'_>>) -> St
         || (String::new(), String::new()),
         |guards| {
             (
-                fragment(guards.agent_policy),
+                fragment(guards.glossary_route),
                 fragment(
                     &authored(guards.commit_policy)
                         .replacen("RK_COMMIT_SOURCE", &fragment(guards.commit_source), 1)
@@ -2480,7 +2481,7 @@ pub fn compose_routing(template: &str, guards: Option<&RoutingGuards<'_>>) -> St
         },
     );
     authored(template)
-        .replacen("RK_AGENT_POLICY", &agent, 1)
+        .replacen("RK_GLOSSARY_ROUTE", &agent, 1)
         .replacen("RK_COMMIT_POLICY", &commit, 1)
 }
 
@@ -2657,13 +2658,13 @@ impl BlockShape {
         }
     }
 
-    /// The embedded routing template, the agent policy, and the two
+    /// The embedded routing template, the glossary route, and the two
     /// commit policy parts this shape selects.
     const fn routing_sources(self) -> [&'static str; 4] {
         let (template, agent) = if self.release {
-            (AGENTS_BLOCK, AGENTS_LINE_AGENT_POLICY)
+            (AGENTS_BLOCK, AGENTS_LINE_GLOSSARY_ROUTE)
         } else {
-            (AGENTS_BLOCK_WORKFLOW, AGENTS_LINE_AGENT_POLICY_WORKFLOW)
+            (AGENTS_BLOCK_WORKFLOW, AGENTS_LINE_GLOSSARY_ROUTE_WORKFLOW)
         };
         let source = match self.merge_form {
             MergeForm::Squash => AGENTS_LINE_COMMIT_SOURCE_SQUASH,
@@ -2714,7 +2715,7 @@ pub fn routing_block_of(shape: &BlockShape) -> Result<String, RkError> {
     let [template, agent, source, scope] = shape.routing_sources();
     let guards = if shape.workflow_guards {
         Some(RoutingGuards {
-            agent_policy: embedded_block(agent)?,
+            glossary_route: embedded_block(agent)?,
             commit_policy: embedded_block(AGENTS_LINE_COMMIT_POLICY)?,
             commit_source: embedded_block(source)?,
             commit_scope: embedded_block(scope)?,
@@ -3969,7 +3970,7 @@ mod tests {
         let text = err.to_string();
         assert!(text.contains("snippets/rust/github/AGENTS.md"), "{text}");
         assert!(text.contains(super::AGENTS_BLOCK), "{text}");
-        assert!(text.contains(super::AGENTS_LINE_AGENT_POLICY), "{text}");
+        assert!(text.contains(super::AGENTS_LINE_GLOSSARY_ROUTE), "{text}");
         assert!(text.contains("embedded sources are defective"), "{text}");
     }
 

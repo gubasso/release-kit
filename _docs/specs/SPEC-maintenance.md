@@ -78,13 +78,13 @@ Verify: `cargo nextest run -E 'binary(cli)'`
 
 ### `maintenance:a-preview-precedes-every-deletion` — A preview precedes every deletion
 
-The prune verbs MUST delete nothing without `--apply`, and a report in which some reported row still names a move the operator may make MUST close by naming that move as the operator's action.
+The prune verbs MUST delete nothing without `--apply`, and a report MUST state what `--apply` removes and what it keeps with the reason, and MUST name no actor, because the tool does not know who runs it, and who acts is the project's own rule.
 
-#### Scenario: An agent reads the post-merge report
+#### Scenario: The post-merge report is read
 
 - GIVEN a report the reminder hook printed after a pull
-- WHEN an agent reads it
-- THEN the closing line states that deleting a branch is the operator's action, so the agent states the command and waits to be asked
+- WHEN its reader reads it
+- THEN it names each branch that `--apply` deletes and each one it keeps with the reason, and no line names an operator or an agent
 
 Verify: `cargo nextest run -E 'binary(cli)'`
 

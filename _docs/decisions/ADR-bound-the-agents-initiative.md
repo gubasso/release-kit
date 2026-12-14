@@ -24,4 +24,4 @@ Enforced by `landing:the-routing-block-bounds-the-agents-initiative` and `distri
 
 ## Status
 
-Implemented — `src/landing.rs` carries the line; `skill-shared/plan-gate.md` carries the boundary.
+Superseded by [its successor](./ADR-keep-the-tool-blind-to-who-runs-it.md).

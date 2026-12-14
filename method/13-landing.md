@@ -80,6 +80,6 @@ Release 0.4.x stored plans, results, run journals, and release caches under the 
 - A version gap alone is not work. A recorded target whose files match the candidate has nothing to take, whatever version the record names.
 - A stage that survives the landing is not a leak. It is the benchmark verification reads, and it goes last.
 - A refusal at the landing is a finding for the comparison, never a flag to add. Only a named `--replace`, after the operator answered the conflict, passes it.
-- A dropped destination is the target's from the next receipt. Whether the operator deletes it is the agent's finding for the operator, and production removes only a retired file, whose bytes the receipt still vouches for.
+- A dropped destination is the target's from the next receipt. Whether to delete it is the project's choice. Production removes only a retired file, whose bytes the receipt still vouches for.
 - A partial landing is visible. Whole files stand beside the previous receipt, Git shows the diff, and the same command runs again.
 - A landing from a stage reads its parameters and renders again. A receipt from another binary or another target is refused, and no byte of the stage reaches the target.

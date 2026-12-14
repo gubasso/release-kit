@@ -36,7 +36,7 @@ nix_packaging = RK_CONFIG_CAPABILITIES_NIX_PACKAGING # P: opt-in Nix capability
 reporting_policy = RK_CONFIG_CAPABILITIES_REPORTING_POLICY # P: the landed vulnerability reporting policy
 scorecard = RK_CONFIG_CAPABILITIES_SCORECARD # P: opt-in OpenSSF Scorecard workflow, github only
 code_scanning = RK_CONFIG_CAPABILITIES_CODE_SCANNING # P: opt-in code scanning provider: codeql, semgrep, or off
-workflow_guards = RK_CONFIG_CAPABILITIES_WORKFLOW_GUARDS # P: opt-in workflow guards: the agent and commit policy lines, the glossary, the workflow hooks, merge-cleanup, and branch-reminder
+workflow_guards = RK_CONFIG_CAPABILITIES_WORKFLOW_GUARDS # P: opt-in workflow guards: the glossary route and the commit policy lines, the glossary, the workflow hooks, merge-cleanup, and branch-reminder
 
 [security]
 advisories = RK_CONFIG_SECURITY_ADVISORIES # N: project receiving vulnerability reports

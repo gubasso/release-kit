@@ -173,7 +173,7 @@ pub struct Capabilities {
     /// The value stays a string here so an absent key and an explicit `off`
     /// stay distinguishable; the resolution parses it.
     pub code_scanning: Option<String>,
-    /// P: opt-in workflow guards: the agent and commit policy lines, the
+    /// P: opt-in workflow guards: the glossary route and the commit policy lines, the
     /// glossary, the workflow hooks, and the two workflow setup steps.
     pub workflow_guards: Option<bool>,
 }

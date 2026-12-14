@@ -12,7 +12,7 @@ A first landing of the convention into a target with no record, no release mecha
    - the trunk name;
    - the integration mode: `local` for one writer, and `forge` for several writers with a review requirement, because no local gate substitutes for a second person reading a diff. The release request integrates at the forge either way;
    - each capability the catalog can select here, with its cost: the Scorecard workflow posts a result to a public API, the code scanning provider is read from `rk binding <tech>`, the Nix packaging seeds a package expression and a flake pair, and the reporting policy lands `SECURITY.md`, on by default for an automatic release;
-   - the workflow guards, off by default. List what they land before asking: the agent and commit policy lines, the glossary, the workflow hooks, and the `merge-cleanup` and `branch-reminder` setup steps.
+   - the workflow guards, off by default. List what they land before asking: the glossary route and the commit policy lines, the glossary, the workflow hooks, and the `merge-cleanup` and `branch-reminder` setup steps.
 4. Say pull request or merge request as the forge names it. Never ask for the checkout mode: it is a default the helper verbs read.
 5. Continue on zero technologies, an absent forge, or a category this release does not know: each is a valid profile, and the report says what it selects.
 

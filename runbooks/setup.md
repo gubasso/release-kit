@@ -480,7 +480,7 @@ The apply names no scope vocabulary. The title check holds a scope to these char
 
 `--workflow-guards` adds the opt-in workflow guards:
 
-- the agent and commit policy lines of the landed `AGENTS.md` block
+- the glossary route and the commit policy lines of the landed `AGENTS.md` block
 - `GLOSSARY.md`
 - these hooks:
   - the commit-message hook
