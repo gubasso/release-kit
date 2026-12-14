@@ -8,7 +8,8 @@
 # Maintainer; each release branch pattern of RK_RELEASE_BRANCH_PATTERNS,
 # with one push and one merge grant at Maintainer and force pushes off; the
 # merge request pipeline setting, which keeps those pipelines away from the
-# protected variables and runners; and the protected flag of the bot token.
+# protected variables and runners; the protected flag of the bot token; and
+# release/*, where protect-release-lines applies and a protection stands.
 set -eu
 # A pattern carries a wildcard, which the shell must not expand against the
 # files of the working directory.
@@ -36,6 +37,9 @@ set -f
 # Whether the release is automatic, where ci-permissions applies and owns
 # the merge request pipeline setting.
 : "${RK_AUTOMATIC_RELEASE:?rk sets this; run this script through rk setup}"
+# Whether protect-release-lines applies here, so its protection is judged:
+# anywhere else the remediation would name a step that refuses to run.
+: "${RK_RELEASE_LINES_JUDGED:?rk sets this; run this script through rk setup}"
 case "$RK_FORGE_GATE" in
   true | false) ;;
   *)
@@ -255,8 +259,11 @@ if [ "$RK_TAG_PROTECTION" = true ]; then
   done
 else
   echo 'ok no tag protection is required: the release mode is none, so no release tag is minted'
-  # With no release, the release branches are not judged, and the optional
-  # release-line protection is: absent is fine, present is owned.
+fi
+
+# The optional release-line protection, where its step applies: absent is
+# fine, present is owned.
+if [ "$RK_RELEASE_LINES_JUDGED" = true ]; then
   lines="$(read_api "projects/$project/protected_branches/release%2F%2A")"
   if [ -n "$lines" ]; then
     assert 'release/* refuses force pushes' '"allow_force_push":false' "$lines" \

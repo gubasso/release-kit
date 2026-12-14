@@ -1092,14 +1092,17 @@ fn github(ctx: &Ctx, step: &str, run: &mut Runner) -> Result<StepState, RkError>
 
 /// The protection steps `protections-check` aggregates for one target: the
 /// trunk, the release tags and the release branches wherever the release
-/// mode is not `none`, and the optional release lines.
+/// mode is not `none`, and the optional release lines wherever their step
+/// applies, so no fault names a step that refuses to run.
 fn owned_protections(ctx: &Ctx) -> Vec<&'static str> {
     let mut owned = vec!["protect-trunk"];
     if ctx.tag_protection() {
         owned.push("protect-tags");
         owned.push("protect-release-branches");
     }
-    owned.push("protect-release-lines");
+    if ctx.judges_release_lines() {
+        owned.push("protect-release-lines");
+    }
     owned
 }
 

@@ -33,6 +33,9 @@ set -eu
 # wherever a release mints them, and the trunk requires a status check
 # wherever a forge gate lands to report one.
 : "${RK_TAG_PROTECTION:?rk sets this; run this script through rk setup}"
+# Whether protect-release-lines applies here, so its ruleset is judged:
+# anywhere else the remediation would name a step that refuses to run.
+: "${RK_RELEASE_LINES_JUDGED:?rk sets this; run this script through rk setup}"
 : "${RK_FORGE_GATE:?rk sets this; run this script through rk setup}"
 
 trunk_name="$RK_TRUNK_RULESET"
@@ -72,7 +75,8 @@ if [ "$RK_TAG_PROTECTION" != true ]; then
   done
 fi
 
-# The optional release-line protection: absent is fine, present is owned.
+# The optional release-line protection: absent is fine, present is this
+# setup's name. Its rules are judged below, where its step applies.
 extra="$(printf '%s\n' "$extra" | grep -vxF "$lines_name" || true)"
 if printf '%s\n' "$names" | grep -qxF "$lines_name"; then
   echo "ok $lines_name"
@@ -288,7 +292,10 @@ the environment $environment lacks $name"
   set +f
 fi
 
-lid="$(gh api "repos/$RK_REPO/rulesets" -q ".[] | select(.name == \"$lines_name\") | .id" | head -n 1)"
+lid=""
+if [ "$RK_RELEASE_LINES_JUDGED" = true ]; then
+  lid="$(gh api "repos/$RK_REPO/rulesets" -q ".[] | select(.name == \"$lines_name\") | .id" | head -n 1)"
+fi
 if [ -n "$lid" ]; then
   check "$lid" "$lines_name pins the lines" true 'rk setup step protect-release-lines --apply' \
     '[.rules[].type] | contains(["deletion","non_fast_forward"])'

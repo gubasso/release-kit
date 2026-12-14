@@ -836,6 +836,15 @@ impl Ctx {
             && self.excluded("bot-secrets").is_none()
     }
 
+    /// Whether `protections-check` judges the release-line protection:
+    /// where `protect-release-lines` applies, an automatic release, and the
+    /// target does not exclude it. Anywhere else its remediation would name
+    /// a step that refuses to run.
+    #[must_use]
+    pub fn judges_release_lines(&self) -> bool {
+        self.automatic_release() && self.excluded("protect-release-lines").is_none()
+    }
+
     /// How many steps this target declared it does not run.
     #[must_use]
     pub fn excluded_count(&self) -> usize {
@@ -1324,6 +1333,12 @@ impl Ctx {
                 "RK_BOT_SECRETS_JUDGED".into(),
                 bool_word(self.judges_bot_secrets()).into(),
             ),
+            // Whether protections-check judges the release-line
+            // protection: only where protect-release-lines applies.
+            (
+                "RK_RELEASE_LINES_JUDGED".into(),
+                bool_word(self.judges_release_lines()).into(),
+            ),
             // The floored policy, already judged against the floor table
             // at load. A step receives values, never a judgment: one
             // owner decides what passes, and it is not a shell script.
@@ -1611,6 +1626,31 @@ mod tests {
         ctx.excluded_steps
             .insert("bot-secrets".into(), "the secrets live elsewhere".into());
         assert!(!ctx.judges_bot_secrets());
+    }
+
+    /// The release-line protection is judged only where its step applies:
+    /// an automatic release that does not exclude it.
+    #[test]
+    fn protections_check_judges_the_release_lines_only_where_their_step_applies() {
+        let mut ctx = super::Ctx::for_tests(
+            ".".into(),
+            "acme/widget".into(),
+            crate::detect::Forge::Github,
+            "fake-forge".into(),
+            Some("rust"),
+        );
+        assert!(ctx.judges_release_lines());
+        ctx.excluded_steps
+            .insert("protect-release-lines".into(), "no older lines".into());
+        assert!(!ctx.judges_release_lines());
+        ctx.excluded_steps.clear();
+        for mode in [
+            crate::profile::ReleaseMode::External,
+            crate::profile::ReleaseMode::None,
+        ] {
+            ctx.profile.release.mode = mode;
+            assert!(!ctx.judges_release_lines(), "{mode:?}");
+        }
     }
 
     /// Both rulesets' rules come from the one owned-rules key, so what a
