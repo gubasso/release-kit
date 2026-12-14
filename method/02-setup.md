@@ -59,7 +59,7 @@ The same gate asks a second question: does the artifact that a consumer download
 
 ## 1. Make the trunk the sole long-lived branch
 
-Make `master` the repository default, so that the bot's release request targets it with no configuration. Make it the only long-lived branch. Merge every other branch in. Then delete each one. Work that kept a second branch alive lands on the trunk behind a flag instead. Under the workflow guards, have the forge delete a branch when its merge lands. Keeping the trunk sole then costs no one a habit. Also have a post-merge reminder hook close the same loop from the side of the clone. After a pull, `rk branches prune` names the merged branches that the clone still holds. Deleting one stays the operator's action. Without the guards, branch cleanup is the project's own workflow.
+Make `master` the repository default, so that the bot's release request targets it with no configuration. Make it the only long-lived branch. Merge every other branch in. Then delete each one. Work that kept a second branch alive lands on the trunk behind a flag instead. Under the workflow guards, have the forge delete a branch when its merge lands. Keeping the trunk sole then costs no one a habit. Also have a post-merge reminder hook close the same loop from the side of the clone. After a pull, `rk branches prune` names the merged branches that the clone still holds. `rk branches prune --apply` deletes each one that it confirms merged. Without the guards, branch cleanup is the project's own workflow.
 
 ## 2. Let automation act
 
@@ -114,7 +114,7 @@ A project's areas grow without a re-landing. A new scope is a decision at the de
 
 A landing lands what the release process needs and nothing that tells the project how to work. The rules that only shape the project's workflow are one opt-in, the workflow guards. They are these:
 
-- The agent and commit policy lines of the routing block.
+- The glossary route and the commit policy lines of the routing block.
 - The glossary.
 - The commit-message, branch-name, worktree, and trunk hooks.
 - The merge cleanup.

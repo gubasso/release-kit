@@ -20,6 +20,6 @@ Start with [the model](./00-model.md), hold [the invariants](./01-invariants.md)
 | [12 — Integration](./12-integration.md)               | The integration authority, the gate boundary, and both paths      |
 | [13 — Landing](./13-landing.md)                       | The stage, the investigation, the fresh render, and the cleanup   |
 
-Every chapter is operator procedure. An agent reads one to say which step comes next and to check that a step was done; it runs a git or forge step only where the operator's request named that step.
+Every chapter is a procedure. A reader takes one to see which step comes next and to check that a step was done.
 
 Per-technology bindings live under [bindings](../bindings/README.md). The deterministic files a binding lands come from `rk init`; the pinned tool versions they assume are declared once, in the versions registry, readable with `rk versions`.

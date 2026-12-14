@@ -278,7 +278,7 @@ pub struct CapabilityRequests {
     /// The code scanning workflow, by provider.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub code_scanning: Option<Provider>,
-    /// The workflow guards: the agent and commit policy lines, the
+    /// The workflow guards: the glossary route and the commit policy lines, the
     /// glossary, the workflow hooks, and two setup steps. A record that
     /// predates the capability carries no key: that is the pending answer,
     /// and it reads as kept until the operator answers it.

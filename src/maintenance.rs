@@ -82,22 +82,6 @@ pub fn delete_branch(target: &Utf8Path, branch: &str, verified_tip: &str) -> Del
     Deletion::Deleted
 }
 
-/// Whether one report row still names a move the operator may make.
-///
-/// The closing operator line of both prune reports rides this predicate,
-/// never the mode: a preview's candidates, every kept and judged row, and
-/// every failure row owe — each failure's `detail` is required to carry
-/// its recovery, which is why it owes despite the exit code — and so does
-/// a `deleted` row whose detail reports surviving configuration. Done is
-/// done: `deleted` with no residue and `pruned` owe nothing.
-#[must_use]
-pub fn row_owes(status: &str, detail: Option<&str>) -> bool {
-    match status {
-        "deleted" | "pruned" => detail.is_some(),
-        _ => true,
-    }
-}
-
 /// The variables a running git hook exports; a child inheriting them
 /// would resolve the hook's repository instead of the `-C` target, so
 /// every git this crate spawns against a named target scrubs them.
@@ -260,37 +244,4 @@ pub(crate) fn last_line(bytes: &[u8]) -> String {
         .find(|line| !line.trim().is_empty())
         .unwrap_or("no output")
         .to_owned()
-}
-
-#[cfg(test)]
-mod tests {
-    use super::row_owes;
-
-    /// The `(status, detail)` matrix behind the closing line: every row
-    /// that still names a move owes, and only finished rows do not.
-    #[test]
-    fn a_row_owes_until_nothing_is_left_to_ask() {
-        for status in [
-            "candidate",
-            "kept",
-            "stale",
-            "confirmed",
-            "unconfirmed",
-            "unknown",
-            "worktree-bound",
-            "delete-failed",
-            "remove-failed",
-            "branch-delete-failed",
-        ] {
-            assert!(row_owes(status, None), "{status} names a move");
-            assert!(row_owes(status, Some("detail")), "{status} names a move");
-        }
-        for finished in ["deleted", "pruned"] {
-            assert!(
-                row_owes(finished, Some("the branch configuration survives")),
-                "surviving residue is still owed"
-            );
-            assert!(!row_owes(finished, None), "done is done");
-        }
-    }
 }

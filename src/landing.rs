@@ -1208,14 +1208,14 @@ mod tests {
 
     /// The routing block carries what the release process needs in every
     /// capability state, and the workflow guards add only their two
-    /// policy fragments. No state carries a line that tells the project
+    /// fragments: the glossary route and the commit policy. No state carries a line that tells the project
     /// how to integrate, start work, or lay out its working copies.
     #[test]
     fn the_routing_block_adds_only_the_policy_lines_under_the_guards() {
         let guarded = routing_block(true);
         let plain = routing_block(false);
         for block in [&guarded, &plain] {
-            for token in ["RK_AGENT_POLICY", "RK_COMMIT_POLICY"] {
+            for token in ["RK_GLOSSARY_ROUTE", "RK_COMMIT_POLICY"] {
                 assert!(!block.contains(token), "{token} survived: {block}");
             }
             for kept in [
@@ -1237,10 +1237,10 @@ mod tests {
                 assert!(!block.contains(gone), "{gone}: {block}");
             }
         }
-        assert!(guarded.contains("guides and never drives"), "{guarded}");
+        assert!(!guarded.contains("guides and never drives"), "{guarded}");
         assert!(guarded.contains("`GLOSSARY.md`"), "{guarded}");
         assert!(guarded.contains("Every commit follows the same scoped convention"));
-        assert!(!plain.contains("guides and never drives"), "{plain}");
+        assert!(!plain.contains("`GLOSSARY.md`"), "{plain}");
         assert!(!plain.contains("Every commit follows"), "{plain}");
         // The guards insert lines and change none: the plain block is the
         // guarded one with the fragments taken out.
@@ -1291,7 +1291,7 @@ mod tests {
     /// Every shape the routing block renders from, across every axis that
     /// `BlockShape` carries, fits in the size a managed block can take.
     ///
-    /// SATISFIES landing:the-routing-block-bounds-the-agents-initiative
+    /// SATISFIES landing:the-routing-block-states-no-agent-policy
     #[test]
     fn routing_block_fits_the_managed_block_size_in_every_shape() {
         use crate::landing::MergeForm;
@@ -1333,7 +1333,7 @@ mod tests {
     /// release-bearing target keeps every line it carried, and the message
     /// source line names the target's own merge form.
     ///
-    /// SATISFIES landing:the-routing-block-bounds-the-agents-initiative
+    /// SATISFIES landing:the-routing-block-states-no-agent-policy
     /// SATISFIES project-profile:a-release-less-landing-carries-no-release-text
     #[test]
     fn workflow_only_routing_block_carries_no_release_text() {
@@ -1348,7 +1348,7 @@ mod tests {
                 assert_eq!(release_words(&workflow), Vec::<String>::new(), "{at}");
                 assert!(!workflow.contains("rk method recovery"), "{at}");
                 for token in [
-                    "RK_AGENT_POLICY",
+                    "RK_GLOSSARY_ROUTE",
                     "RK_COMMIT_POLICY",
                     "RK_COMMIT_SOURCE",
                     "RK_COMMIT_SCOPE",
@@ -1361,7 +1361,6 @@ mod tests {
                 );
                 if guards {
                     for kept in [
-                        "guides and never drives",
                         "`implement-and-request` and `implement-and-merge`",
                         "A scope is preferred and not required.",
                         "names no internal planning artifact and carries no agent attribution",
@@ -1369,6 +1368,7 @@ mod tests {
                         assert!(workflow.contains(kept), "{at}: {kept}: {workflow}");
                     }
                     assert!(!workflow.contains("full-implement"), "{at}: {workflow}");
+                    assert!(!workflow.contains("guides and never drives"), "{at}");
                     assert!(!workflow.contains("requires a scope"), "{at}: {workflow}");
                 }
                 let releasing = projection::routing_block_of(&shape(guards, true, form))
@@ -1414,6 +1414,12 @@ mod tests {
         assert!(workflow.contains("`implement-and-request`"), "{workflow}");
         assert!(workflow.contains("`implement-and-merge`"), "{workflow}");
         assert!(!workflow.contains("full-implement"), "{workflow}");
+        assert!(!workflow.contains("authorizes"), "{workflow}");
+        assert!(
+            !glossary_block().contains("authorizes"),
+            "the release glossary too"
+        );
+        assert!(!workflow.contains("operator"), "{workflow}");
         assert!(!workflow.contains("release,"), "{workflow}");
         assert!(!workflow.contains("before the release"), "{workflow}");
         assert_eq!(release_words(&workflow), Vec::<String>::new());

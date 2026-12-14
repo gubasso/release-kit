@@ -40,8 +40,8 @@ pub struct InitArgs {
     #[arg(long)]
     pub scorecard: bool,
 
-    /// Opt the landing into the workflow guards: the agent and commit
-    /// policy lines, the glossary, the workflow hooks, and the two workflow
+    /// Opt the landing into the workflow guards: the glossary route and
+    /// the commit policy lines, the glossary, the workflow hooks, and the two workflow
     /// setup steps. Off by default, because they shape how a project works
     /// rather than what its release needs.
     #[arg(long)]

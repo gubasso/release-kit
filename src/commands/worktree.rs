@@ -22,11 +22,6 @@ use crate::output::Output;
 use crate::setup::context::resolve_cli;
 use crate::worktree::{Layout, Worktree, WtClass, classify, derived_path, matches_grammar};
 
-/// The closing line a prune report ends with while some reported row
-/// still names a move the operator may make; [`maintenance::row_owes`]
-/// is the shared predicate.
-const OPERATOR_LINE: &str = "Removing a worktree and deleting its branch are the operator's action: an agent reading this states the command and waits to be asked.";
-
 /// Dispatch the worktree surface.
 ///
 /// # Errors
@@ -1264,12 +1259,6 @@ fn render(out: Output, rows: &[PruneRow], next: &[String], quiet: bool) {
         }
     }
     out.next(next);
-    if rows
-        .iter()
-        .any(|row| maintenance::row_owes(row.status, row.detail.as_deref()))
-    {
-        out.result_line(OPERATOR_LINE);
-    }
 }
 
 /// The count-bearing first line.
