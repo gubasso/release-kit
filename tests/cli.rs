@@ -4527,6 +4527,7 @@ fn every_setup_script_passes_the_static_battery() {
         "RK_RELEASE_BRANCH_RULESET",
         "RK_RELEASE_BRANCH_PATTERNS",
         "RK_RELEASE_BYPASS_ACTORS",
+        "RK_UPDATES_BYPASS_ACTORS",
         "RK_TITLE_CHECK",
         "RK_TRUNK_RULES",
         "RK_SAFETY_RULES",
@@ -59303,23 +59304,58 @@ fn gitlab_protect_tags_protects_the_recorded_pattern() {
     }
 }
 
+/// Land a GitLab target under `integration` and record `level` as its
+/// trunk merge grant.
+fn land_gitlab_merge_level(fixture: &ForgeFixture, integration: &str, level: u8) {
+    land_merge_form(fixture, "gitlab", integration, "squash");
+    let path = fixture.target.path().join(".release-kit/config.toml");
+    let text = std::fs::read_to_string(&path).expect("the landing writes the config");
+    assert!(text.contains("merge_access_level = 40 "), "{text}");
+    std::fs::write(
+        &path,
+        text.replace(
+            "merge_access_level = 40 ",
+            &format!("merge_access_level = {level} "),
+        ),
+    )
+    .expect("the config writes");
+}
+
 /// SATISFIES release-ref-rules:the-gitlab-trunk-merges-at-maintainer
-/// A Developer merge grant on the GitLab trunk refuses by the floor when
+/// A Developer merge grant on a locally integrated GitLab trunk, and a
+/// grant below Developer under forge integration, refuse by the floor when
 /// rk reads the configuration, before any forge call.
 #[test]
 fn a_developer_merge_grant_on_the_gitlab_trunk_refuses_before_any_forge_call() {
+    for (integration, level) in [("local", 30), ("forge", 20)] {
+        let fixture = ForgeFixture::new();
+        land_gitlab_merge_level(&fixture, integration, level);
+        gitlab_step(&fixture, "protect-trunk")
+            .failure()
+            .stderr(predicate::str::contains(
+                "protection.gitlab.merge_access_level",
+            ));
+        assert!(
+            !fixture.log().contains("api "),
+            "{integration} {level}: the floor refuses before any forge call: {}",
+            fixture.log()
+        );
+    }
+}
+
+/// SATISFIES release-ref-rules:the-gitlab-trunk-merges-at-maintainer
+/// Under forge integration a project lowers the trunk merge grant to
+/// Developer, the step installs exactly that grant, and the check reads it
+/// satisfied.
+#[test]
+fn a_forge_integrated_gitlab_trunk_takes_a_developer_merge_grant() {
     let fixture = ForgeFixture::new();
-    gitlab_protection_config(&fixture, "", "merge_access_level = 30");
-    gitlab_step(&fixture, "protect-trunk")
-        .failure()
-        .stderr(predicate::str::contains(
-            "protection.gitlab.merge_access_level",
-        ));
-    assert!(
-        !fixture.log().contains("api "),
-        "the floor refuses before any forge call: {}",
-        fixture.log()
-    );
+    land_gitlab_merge_level(&fixture, "forge", 30);
+    gitlab_step(&fixture, "protect-trunk").success();
+    let level = std::fs::read_to_string(fixture.state("merge_level")).unwrap_or_default();
+    assert_eq!(level.trim(), "30", "{}", fixture.log());
+    let line = merge_form_check_line(&fixture, "gitlab", "protect-trunk");
+    assert!(line.starts_with("ok protect-trunk"), "{line}");
 }
 
 /// SATISFIES release-ref-rules:the-gitlab-release-tags-are-created-at-maintainer
@@ -60602,6 +60638,90 @@ fn protect_trunk_installs_the_updates_ruleset_after_the_safety_ruleset() {
     assert_eq!(trunk["bypass_actors"], serde_json::json!([]), "{trunk}");
 }
 
+/// Land a GitHub target under `integration` that names one merge App,
+/// then install its trunk protection.
+fn github_trunk_with_a_merge_app(integration: &str) -> ForgeFixture {
+    let fixture = ForgeFixture::new();
+    land_merge_form(&fixture, "github", integration, "squash");
+    write_workflow(&fixture, "ci.yml", MERGE_FORM_CI);
+    let path = fixture.target.path().join(".release-kit/config.toml");
+    let text = std::fs::read_to_string(&path).expect("the landing writes the config");
+    assert!(text.contains("merge_apps = [] "), "{text}");
+    std::fs::write(
+        &path,
+        text.replace("merge_apps = [] ", "merge_apps = [\"271828\"] "),
+    )
+    .expect("the config writes");
+    fixture
+        .rk(&["setup", "step", "protect-trunk"])
+        .args(["--repo", "acme/widget", "--forge", "github", "--apply"])
+        .assert()
+        .success();
+    fixture
+}
+
+/// Under forge integration a merge App joins the bypass of the updates
+/// ruleset alone. The trunk ruleset still names no bypass actor, so the
+/// App updates the trunk only through a request with the required checks,
+/// and the check reads the shape satisfied.
+///
+/// SATISFIES release-ref-rules:only-the-release-actors-update-the-trunk
+#[test]
+fn a_forge_integrated_trunk_lets_a_merge_app_past_the_update_rule() {
+    let fixture = github_trunk_with_a_merge_app("forge");
+    let updates = sent_ruleset(&fixture, "master-updates");
+    assert_eq!(
+        updates["bypass_actors"],
+        serde_json::json!([
+            {"actor_id": 271_828, "actor_type": "Integration", "bypass_mode": "always"},
+            {"actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always"},
+        ]),
+        "{updates}"
+    );
+    let trunk = sent_ruleset(&fixture, "master-protection");
+    assert_eq!(trunk["bypass_actors"], serde_json::json!([]), "{trunk}");
+    assert!(
+        rule_types(&trunk).contains(&"pull_request".to_owned())
+            && rule_types(&trunk).contains(&"required_status_checks".to_owned()),
+        "{trunk}"
+    );
+    let line = merge_form_check_line(&fixture, "github", "protect-trunk");
+    assert!(line.starts_with("ok protect-trunk"), "{line}");
+}
+
+/// Under local integration a merge App changes nothing: the updates
+/// ruleset names the release bypass actors alone.
+///
+/// SATISFIES release-ref-rules:only-the-release-actors-update-the-trunk
+#[test]
+fn a_locally_integrated_trunk_ignores_the_merge_apps() {
+    let fixture = github_trunk_with_a_merge_app("local");
+    let updates = sent_ruleset(&fixture, "master-updates");
+    assert_eq!(updates["bypass_actors"], admin_bypass(), "{updates}");
+    let line = merge_form_check_line(&fixture, "github", "protect-trunk");
+    assert!(line.starts_with("ok protect-trunk"), "{line}");
+}
+
+/// A merge App that is not a numeric App ID refuses by its key when rk
+/// reads the configuration, before any forge call.
+#[test]
+fn a_merge_app_that_is_not_an_app_id_refuses() {
+    for id in ["", "Iv1.abc", "my-agent"] {
+        let fixture = ForgeFixture::new();
+        let dir = fixture.target.path().join(".release-kit");
+        std::fs::create_dir_all(&dir).expect("the record directory");
+        std::fs::write(
+            dir.join("config.toml"),
+            format!("schema_version = 2\n[setup]\nmerge_apps = [\"{id}\"]\n"),
+        )
+        .expect("the config writes");
+        github_step(&fixture, "protect-trunk")
+            .failure()
+            .stderr(predicate::str::contains("setup.merge_apps"));
+        assert!(!fixture.log().contains("api "), "{id}: {}", fixture.log());
+    }
+}
+
 /// protect-tags installs a creation ruleset beside the immutable one, and
 /// the immutable one still names no bypass actor.
 ///
@@ -60737,24 +60857,27 @@ fn protections_check_fails_on_each_missing_new_ruleset() {
 /// SATISFIES bot-identity:the-bot-identity-serves-the-release-alone
 #[test]
 fn protections_check_fails_on_a_wider_bypass() {
-    for (name, target, include, rules) in [
+    for (name, target, include, rules, actors) in [
         (
             "master-updates",
             "branch",
             vec!["refs/heads/master"],
             vec!["update"],
+            "trunk update bypass actors",
         ),
         (
             "release-tag-creation",
             "tag",
             vec!["refs/tags/v*"],
             vec!["creation"],
+            "release bypass actors",
         ),
         (
             "release-branches",
             "branch",
             RELEASE_BRANCH_PATTERNS.to_vec(),
             vec!["creation", "update"],
+            "release bypass actors",
         ),
     ] {
         let fixture = owned_github_protections();
@@ -60772,9 +60895,7 @@ fn protections_check_fails_on_a_wider_bypass() {
             "{name}: {line}"
         );
         assert!(
-            stderr.contains(&format!(
-                "FAIL {name} names exactly the release bypass actors"
-            )),
+            stderr.contains(&format!("FAIL {name} names exactly the {actors}")),
             "{name}: {stderr}"
         );
     }
