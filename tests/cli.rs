@@ -4504,6 +4504,7 @@ fn every_setup_script_passes_the_static_battery() {
         "RK_BOT_SECRETS_PENDING",
         "RK_BOT_SECRETS_SCOPE",
         "RK_BOT_SECRETS_ENVIRONMENT",
+        "RK_RELEASE_LINES_JUDGED",
         "RK_ENVIRONMENT_BRANCH_PATTERNS",
         "RK_ENVIRONMENT_TAG_PATTERNS",
         "RK_RELEASE_ENVIRONMENTS",
@@ -46998,6 +46999,66 @@ fn release_less_gitlab_checks_fault_a_pipeline_mismatch() {
         };
         assert!(said.contains(label), "{at}: the shell check fails: {said}");
     }
+}
+
+/// SATISFIES forge-setup:applicability-follows-the-target-configuration
+/// A release-less GitLab target does not run protect-release-lines, so
+/// neither check judges release/*: an absent protection, which glab
+/// answers with a 404 body on stdout, and a present one that allows force
+/// pushes both leave protections-check ready, and no fault names a step
+/// that would refuse to run.
+#[test]
+fn release_less_gitlab_checks_do_not_judge_the_release_lines() {
+    for seeded in [
+        None,
+        Some(
+            r#"{"name":"release/*","push_access_levels":[{"access_level":40}],"merge_access_levels":[{"access_level":40}],"allow_force_push":true}"#,
+        ),
+    ] {
+        let fixture = ForgeFixture::new();
+        land_workflow_only_at(&fixture, "gitlab", "rebase");
+        gitlab_step(&fixture, "protect-trunk").success();
+        if let Some(body) = seeded {
+            fixture.seed("pb_release%2F%2A", body);
+        }
+        let out = gitlab_step(&fixture, "protections-check")
+            .success()
+            .get_output()
+            .clone();
+        let said = String::from_utf8_lossy(&out.stdout).into_owned();
+        assert!(!said.contains("release/*"), "{seeded:?}: {said}");
+        let line = merge_form_check_line(&fixture, "gitlab", "protections-check");
+        assert!(
+            line.starts_with("ok protections-check"),
+            "{seeded:?}: {line}"
+        );
+    }
+}
+
+/// SATISFIES forge-setup:applicability-follows-the-target-configuration
+/// A release-less GitHub target does not run protect-release-lines, so a
+/// release-lines ruleset that lacks the owned rules faults neither check:
+/// the remediation would name a step that refuses here. The ruleset is
+/// still this setup's name, never a stranger.
+#[test]
+fn release_less_github_checks_do_not_judge_the_release_lines() {
+    let fixture = ForgeFixture::new();
+    land_workflow_only_at(&fixture, "github", "rebase");
+    github_step(&fixture, "protect-trunk").success();
+    let index = std::fs::read_to_string(fixture.state("rulesets.index")).expect("the index reads");
+    fixture.seed("rulesets.index", &format!("{index}release-lines\n"));
+    fixture.seed(
+        "ruleset_release-lines",
+        r#"{"name":"release-lines","rules":[{"type":"deletion"}]}"#,
+    );
+    let out = github_step(&fixture, "protections-check")
+        .success()
+        .get_output()
+        .clone();
+    let said = String::from_utf8_lossy(&out.stdout).into_owned();
+    assert!(!said.contains("protect-release-lines"), "{said}");
+    let line = merge_form_check_line(&fixture, "github", "protections-check");
+    assert!(line.starts_with("ok protections-check"), "{line}");
 }
 
 // ---------------------------------------------------------------------------
