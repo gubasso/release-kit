@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.5](https://github.com/gubasso/release-kit/compare/v0.12.4...v0.12.5) - 2026-12-14
+
+### Added
+
+- *(setup/protection)* let merge apps merge under forge mode ([#274](https://github.com/gubasso/release-kit/pull/274))
+
+### Fixed
+
+- *(setup/protection)* judge release lines only where they apply ([#276](https://github.com/gubasso/release-kit/pull/276))
+- *(detect)* read the forge from the configured remote URL ([#272](https://github.com/gubasso/release-kit/pull/272))
+- *(deps)* update serde_json past three advisories ([#273](https://github.com/gubasso/release-kit/pull/273))
+
 ## [0.12.4](https://github.com/gubasso/release-kit/compare/v0.12.3...v0.12.4) - 2026-12-03
 
 ### Fixed
