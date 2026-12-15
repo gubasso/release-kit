@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.6](https://github.com/gubasso/release-kit/compare/v0.12.5...v0.12.6) - 2026-12-14
+
+### Added
+
+- *(landing)* state no agent policy in landed text ([#277](https://github.com/gubasso/release-kit/pull/277))
+
 ## [0.12.5](https://github.com/gubasso/release-kit/compare/v0.12.4...v0.12.5) - 2026-12-14
 
 ### Added
