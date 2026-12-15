@@ -1,6 +1,6 @@
 {
   "schema_version": 12,
-  "rk_version": "0.12.5",
+  "rk_version": "0.12.6",
   "origin": "adopt",
   "landed_at": "2026-08-30T00:14:29Z",
   "profile": {
@@ -99,7 +99,7 @@
     {
       "destination": ".agents/skills/rk-setup/references/configure.md",
       "kind": "rendered",
-      "sha256": "39cd22542e81165cb3e4c742e652c9565cd43f33ec1a476a3f5c281a23207a95"
+      "sha256": "5e32f0bc73f760009f2c64c41712ddec2325d6bc2fd956c6e501e411ab983d8d"
     },
     {
       "destination": ".agents/skills/rk-setup/references/forge-settings.md",
@@ -109,7 +109,7 @@
     {
       "destination": ".agents/skills/rk-setup/references/land.md",
       "kind": "rendered",
-      "sha256": "5016442274addceacd3f56d710cb8bf16de0efd8cae5b8e2bcf5ede34eb98f21"
+      "sha256": "8b76915ac1a0a091c2cb5fb0a16b0725ee1588f93aa8c6297d0a4c778a07e05c"
     },
     {
       "destination": ".agents/skills/rk-setup/references/landing.md",
@@ -194,7 +194,7 @@
     {
       "destination": ".claude/skills/rk-setup/references/configure.md",
       "kind": "rendered",
-      "sha256": "39cd22542e81165cb3e4c742e652c9565cd43f33ec1a476a3f5c281a23207a95"
+      "sha256": "5e32f0bc73f760009f2c64c41712ddec2325d6bc2fd956c6e501e411ab983d8d"
     },
     {
       "destination": ".claude/skills/rk-setup/references/forge-settings.md",
@@ -204,7 +204,7 @@
     {
       "destination": ".claude/skills/rk-setup/references/land.md",
       "kind": "rendered",
-      "sha256": "5016442274addceacd3f56d710cb8bf16de0efd8cae5b8e2bcf5ede34eb98f21"
+      "sha256": "8b76915ac1a0a091c2cb5fb0a16b0725ee1588f93aa8c6297d0a4c778a07e05c"
     },
     {
       "destination": ".claude/skills/rk-setup/references/landing.md",
@@ -275,13 +275,13 @@
     {
       "destination": "AGENTS.md",
       "kind": "rendered",
-      "sha256": "a5967096e747a53372626abd40fcd3371b40b5c2a438ebf69d89b025c5cbae18",
+      "sha256": "58ebe8663999e7dca037beb594860b7b133befe52c4fe1bb7c7db68f73d988d4",
       "placement": "region"
     },
     {
       "destination": "GLOSSARY.md",
       "kind": "rendered",
-      "sha256": "ad1166cb6d5c1c94619501b7c561e57e4956e78c997c5e0b79c8689bef59e285",
+      "sha256": "ecf668d2d7d027c592205098f43b835c003849412cbbbef130cb7d74d93fd2f6",
       "placement": "region"
     },
     {
