@@ -135,13 +135,19 @@ Verify: `for d in method comparison-docs reference/prior-art reference/tracker-m
 
 ### `docs-foundations:companion-artifacts-share-the-spec-name` — A spec's supporting artifacts sit in a directory named for it
 
-Where a requirement names a supporting artifact, the author MUST place that artifact in `<root>/specs/SPEC-<domain>/`.
+Where a requirement names a supporting artifact, such as a schema, a fixture, or an interface contract, the author MUST place that artifact in `<root>/specs/SPEC-<domain>/`.
 
 #### Scenario: A verification command needs a schema
 
 - GIVEN a requirement whose `Verify:` line validates a file against a JSON Schema
 - WHEN the schema has no reader who arrives without the spec
 - THEN it sits in the spec's companion directory rather than in reference
+
+#### Scenario: A domain has a public interface
+
+- GIVEN a domain whose flags, exit codes, and machine output a script parses
+- WHEN the author states that interface for the spec's rules
+- THEN it sits in `SPEC-<domain>/interface-contract.md`, and each entry names the rule it serves
 
 Verify: `for d in docs/specs/*/ _docs/specs/*/; do [ -e "$d" ] || continue; n=$(basename "$d"); [ -f "$(dirname "${d%/}")/$n.md" ] && [ -n "$(ls -A "$d")" ] || exit 1; done`
 
