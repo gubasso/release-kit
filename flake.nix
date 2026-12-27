@@ -147,9 +147,8 @@
               # The Verify lines of the specs that sdd ships call rg.
               pkgs.ripgrep
               pkgs.lychee
-              # actionlint, a hook that the hook runner builds, runs shellcheck from
-              # PATH on the `run:` scripts of the workflows it reads, and the
-              # shellcheck hook runs the same one.
+              # The shellcheck hook runs it from PATH, and the actionlint hook
+              # runs it through ACTIONLINT_SHELLCHECK, below.
               pkgs.shellcheck
               # The nixfmt hook runs the nixfmt that `nix fmt` runs, the
               # formatter output below. statix has no hook in a language that
@@ -185,6 +184,11 @@
               # package, the way release-plz is built above.
               pkgs.cargo-dist
             ];
+            # The shellcheck that the actionlint hook runs on the `run:` scripts
+            # of the workflows. prek puts the folder of the go it uses first on
+            # the PATH of a golang hook. Where the host go sits in /usr/bin, a
+            # lookup by name finds the host shellcheck, so the hook takes a path.
+            ACTIONLINT_SHELLCHECK = pkgs.lib.getExe pkgs.shellcheck;
           };
         }
       );

@@ -294,8 +294,8 @@ repos:
         stages: [pre-push, manual, pre-merge-commit]
         pass_filenames: false
   # zizmor and actionlint take their upstream hooks, which prek builds
-  # (python and golang). actionlint runs shellcheck from PATH on the `run:`
-  # scripts, so the devshell keeps shellcheck for it.
+  # (python and golang). actionlint runs the devshell shellcheck on the
+  # `run:` scripts.
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
     rev: v1.29.0
     hooks:
@@ -321,7 +321,13 @@ repos:
       # five shellcheck relays of cargo-dist's output, which are not this
       # project's to fix. See
       # _docs/reference/known-issues/KI-dist-generates-an-unhardened-workflow.md
+      # project: the entry names the devshell shellcheck by its path. prek puts
+      # the folder of the go it uses first on the PATH of a golang hook, and a
+      # host go in /usr/bin would bring the host shellcheck with it. The hook
+      # fails where the devshell did not set the variable, because actionlint
+      # skips shellcheck without a word when the flag is empty.
       - id: actionlint
+        entry: sh -c 'exec actionlint -shellcheck "${ACTIONLINT_SHELLCHECK:?run this hook in the devshell}" "$@"' actionlint
         files: '^(\.github|snippets/.*/\.github)/workflows/.*\.ya?ml$'
   # md-toc rewrites the list between two `<!--TOC-->` markers, and leaves a
   # file without the markers alone.
