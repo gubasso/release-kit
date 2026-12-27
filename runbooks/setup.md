@@ -452,6 +452,7 @@ rk setup check --target .
 # bot-secrets unsatisfied naming refs: those refs still run a workflow that names no environment; bring the upgraded workflow there, then rerun 2d
 # bot-secrets ok with the limitation that the copies wait for the trunk: push the upgraded workflow by the upgrade order in 7e
 # install-bot and bot-secrets unreadable: this process cannot read the key file; the detail names the path and the remedy, so run the check where the key file is readable, or read rk setup status
+# a protection step unknown naming bypass_actors: this credential cannot read them, which proves nothing wrong. Rerun with one that holds Administration: write
 # install-bot unknown: this runtime cannot read the App's installation, which proves nothing wrong. Read rk setup status; rk forge <forge> owns why only the bot reads its own installation
 ```
 

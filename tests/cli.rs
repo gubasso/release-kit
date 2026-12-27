@@ -9044,6 +9044,7 @@ fn protections_check_apply_reads_back_through_the_observation() {
   "name": "release-tags",
   "target": "tag",
   "enforcement": "active",
+  "bypass_actors": [],
   "conditions": {
     "ref_name": { "include": ["refs/tags/v*"], "exclude": [] }
   },
@@ -24362,6 +24363,7 @@ fn protections_check_carries_the_trunk_fault() {
   "name": "release-tags",
   "target": "tag",
   "enforcement": "active",
+  "bypass_actors": [],
   "conditions": {
     "ref_name": { "include": ["refs/tags/v*"], "exclude": [] }
   },
@@ -60947,6 +60949,119 @@ fn protections_check_fails_on_a_wider_bypass() {
             stderr.contains(&format!("FAIL {name} names exactly the {actors}")),
             "{name}: {stderr}"
         );
+    }
+}
+
+/// Answer one ruleset as GitHub answers a caller without write access to
+/// it: the whole body with no `bypass_actors` key.
+fn hide_bypass_actors(fixture: &ForgeFixture, name: &str) {
+    let mut body = sent_ruleset(fixture, name);
+    body.as_object_mut()
+        .expect("an object")
+        .remove("bypass_actors")
+        .expect("the seeded ruleset states its bypass actors");
+    fixture.seed(&format!("ruleset_{name}"), &body.to_string());
+}
+
+/// Every ruleset whose bypass actors the setup owns, with the step that
+/// installs it.
+const BYPASS_JUDGED_RULESETS: [(&str, &str); 6] = [
+    ("master-protection", "protect-trunk"),
+    ("master-safety", "protect-trunk"),
+    ("master-updates", "protect-trunk"),
+    ("release-tags", "protect-tags"),
+    ("release-tag-creation", "protect-tags"),
+    ("release-branches", "protect-release-branches"),
+];
+
+/// GitHub leaves `bypass_actors` out for a caller without write access to
+/// the ruleset. On any one ruleset, one that must name nobody included,
+/// the absent key reads unknown with the missing permission named, and the
+/// executable check fails without calling it drift.
+///
+/// SATISFIES release-ref-rules:a-hidden-bypass-list-proves-nothing
+#[test]
+fn a_hidden_bypass_list_reads_unknown_on_every_ruleset() {
+    for (name, step) in BYPASS_JUDGED_RULESETS {
+        let fixture = owned_github_protections();
+        let sound = merge_form_check_line(&fixture, "github", step);
+        assert!(sound.starts_with(&format!("ok {step}")), "{name}: {sound}");
+        hide_bypass_actors(&fixture, name);
+        let own = merge_form_check_line(&fixture, "github", step);
+        let (aggregate, stderr) = protections_check_reports(&fixture);
+        for (line, step) in [(own, step), (aggregate, "protections-check")] {
+            assert!(
+                line.starts_with(&format!("unknown {step}")),
+                "{name}: {line}"
+            );
+            assert!(
+                line.contains(&format!("{name}: GitHub hides bypass_actors"))
+                    && line.contains("Administration: write"),
+                "{name}: {line}"
+            );
+        }
+        let faults: Vec<&str> = stderr
+            .lines()
+            .filter(|line| line.starts_with("FAIL "))
+            .collect();
+        assert_eq!(faults.len(), 1, "{name}: {stderr}");
+        assert!(
+            faults[0].starts_with(&format!("FAIL {name} names"))
+                && faults[0].contains("unknown, because GitHub hides bypass_actors"),
+            "{name}: {stderr}"
+        );
+        assert!(stderr.contains("Administration: write"), "{name}: {stderr}");
+    }
+}
+
+/// An empty list is an answer: a ruleset that must name an actor and names
+/// nobody is drift.
+///
+/// SATISFIES release-ref-rules:a-hidden-bypass-list-proves-nothing
+#[test]
+fn an_empty_bypass_list_stays_drift_where_an_actor_is_owed() {
+    for (name, step) in [
+        ("master-updates", "protect-trunk"),
+        ("release-tag-creation", "protect-tags"),
+        ("release-branches", "protect-release-branches"),
+    ] {
+        let fixture = owned_github_protections();
+        let mut body = sent_ruleset(&fixture, name);
+        body["bypass_actors"] = serde_json::json!([]);
+        fixture.seed(&format!("ruleset_{name}"), &body.to_string());
+        let line = merge_form_check_line(&fixture, "github", step);
+        assert!(
+            line.starts_with(&format!("unsatisfied {step}"))
+                && line.contains(&format!("{name} names other bypass actors")),
+            "{name}: {line}"
+        );
+    }
+}
+
+/// Proven drift wins over a hidden list, on the same ruleset and on a
+/// later one: with every list hidden, a ruleset that is not active still
+/// reads unsatisfied.
+///
+/// SATISFIES release-ref-rules:a-hidden-bypass-list-proves-nothing
+#[test]
+fn proven_drift_wins_over_a_hidden_bypass_list() {
+    for (drifted, step) in BYPASS_JUDGED_RULESETS {
+        let fixture = owned_github_protections();
+        for (name, _) in BYPASS_JUDGED_RULESETS {
+            hide_bypass_actors(&fixture, name);
+        }
+        let mut body = sent_ruleset(&fixture, drifted);
+        body["enforcement"] = serde_json::json!("disabled");
+        fixture.seed(&format!("ruleset_{drifted}"), &body.to_string());
+        for step in [step, "protections-check"] {
+            let line = merge_form_check_line(&fixture, "github", step);
+            assert!(
+                line.starts_with(&format!("unsatisfied {step}"))
+                    && line.contains(&format!("{drifted} is not active"))
+                    && !line.contains("bypass"),
+                "{drifted}: {line}"
+            );
+        }
     }
 }
 

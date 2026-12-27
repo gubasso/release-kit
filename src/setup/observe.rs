@@ -1542,17 +1542,25 @@ fn github_tag_rulesets(ctx: &Ctx, run: &mut Runner) -> Result<StepState, RkError
     let name = ctx.tag_ruleset();
     let pattern = ctx.protection().tag_pattern.clone();
     let mut faults = Vec::new();
+    let mut unknowns = Vec::new();
     match github_ruleset(ctx, run, name, "tag", &pattern, &["deletion", "update"])? {
         StepState::Satisfied { .. } => {}
         StepState::Unsatisfied { detail } => faults.push(detail),
         other => return Ok(other),
     }
-    if let RulesetLookup::Found(detail) = github_ruleset_body(ctx, run, name)?
-        && !detail["bypass_actors"].as_array().is_none_or(Vec::is_empty)
-    {
-        faults.push(format!(
-            "{name} names a bypass actor, so a published tag can move or vanish"
-        ));
+    match github_ruleset_body(ctx, run, name)? {
+        RulesetLookup::Found(detail) => {
+            if let Some(hidden) = hidden_bypass(&detail, name) {
+                unknowns.push(hidden);
+            } else if detail["bypass_actors"] != serde_json::json!([]) {
+                faults.push(format!(
+                    "{name} names a bypass actor, so a published tag can move or vanish"
+                ));
+            }
+        }
+        // The read above already faulted an absent ruleset.
+        RulesetLookup::Absent => {}
+        RulesetLookup::Unreadable(err) => unknowns.push(err),
     }
     let creation = ctx.tag_creation_ruleset();
     let patterns = ctx.tag_creation_patterns();
@@ -1566,19 +1574,17 @@ fn github_tag_rulesets(ctx: &Ctx, run: &mut Runner) -> Result<StepState, RkError
         &ctx.release_bypass_actors(),
     )? {
         Ok(proven) => faults.extend(proven),
-        Err(err) => {
-            if faults.is_empty() {
-                return Ok(StepState::unknown(err));
-            }
-        }
+        Err(err) => unknowns.push(err),
     }
-    Ok(if faults.is_empty() {
+    Ok(if !faults.is_empty() {
+        StepState::not(faults.join("; "))
+    } else if !unknowns.is_empty() {
+        StepState::unknown(unknowns.join("; "))
+    } else {
         StepState::ok(format!(
             "{name} keeps {pattern} immutable, and {creation} lets only the release actors create {}",
             patterns.join(", ")
         ))
-    } else {
-        StepState::not(faults.join("; "))
     })
 }
 
@@ -1758,7 +1764,12 @@ fn github_trunk_ruleset(ctx: &Ctx, run: &mut Runner) -> Result<StepState, RkErro
         faults.push(format!("{name} excludes refs from its own coverage"));
     }
     let expected_bypass = super::context::github_bypass_actors(&ctx.protection().bypass_actors);
-    if detail["bypass_actors"] != expected_bypass {
+    // Proven drift wins over an answer nobody could read, so every reason
+    // not to know waits here until each half of the trunk is judged.
+    let mut unknowns = Vec::new();
+    if let Some(hidden) = hidden_bypass(&detail, &name) {
+        unknowns.push(hidden);
+    } else if detail["bypass_actors"] != expected_bypass {
         faults.push("the bypass actors do not match the recorded authority".to_owned());
     }
     faults.extend(trunk_rule_faults(ctx, &rules, &name));
@@ -1806,34 +1817,25 @@ fn github_trunk_ruleset(ctx: &Ctx, run: &mut Runner) -> Result<StepState, RkErro
     match repository_merge_settings(ctx, run)? {
         MergeSources::Owned => {}
         MergeSources::Faults(proven) => faults.extend(proven),
-        // Proven drift wins over an outage: an unreadable settings read
-        // downgrades the answer to unknown only when nothing above it was
-        // proven wrong.
-        MergeSources::Unreadable(err) => {
-            if faults.is_empty() {
-                return Ok(StepState::unknown(err));
-            }
-        }
+        MergeSources::Unreadable(err) => unknowns.push(err),
     }
     match github_safety_ruleset(ctx, run)? {
         SafetyRuleset::Owned => {}
         SafetyRuleset::Faults(proven) => faults.extend(proven),
-        SafetyRuleset::Unreadable(err) => {
-            if faults.is_empty() {
-                return Ok(StepState::unknown(err));
-            }
-        }
+        SafetyRuleset::Unreadable(err) => unknowns.push(err),
     }
     match github_updates_ruleset(ctx, run)? {
         Ok(proven) => faults.extend(proven),
-        Err(err) if faults.is_empty() => return Ok(StepState::unknown(err)),
-        Err(_) => {}
+        Err(err) => unknowns.push(err),
     }
     if let Some(shape) = gate_faults(ctx) {
         faults.push(shape);
     }
     if !faults.is_empty() {
         return Ok(StepState::not(faults.join("; ")));
+    }
+    if !unknowns.is_empty() {
+        return Ok(StepState::unknown(unknowns.join("; ")));
     }
     Ok(StepState::ok(format!(
         "{name} holds the release-merge shape beside {} and {}",
@@ -1950,7 +1952,8 @@ fn github_safety_ruleset(ctx: &Ctx, run: &mut Runner) -> Result<SafetyRuleset, R
     if detail["conditions"]["ref_name"]["exclude"] != serde_json::json!([]) {
         faults.push(format!("{name} excludes refs from its own coverage"));
     }
-    if !detail["bypass_actors"].as_array().is_none_or(Vec::is_empty) {
+    let hidden = hidden_bypass(&detail, &name);
+    if hidden.is_none() && detail["bypass_actors"] != serde_json::json!([]) {
         faults.push(format!(
             "{name} names a bypass actor, so deletion and force-push hold against nobody"
         ));
@@ -1969,11 +1972,11 @@ fn github_safety_ruleset(ctx: &Ctx, run: &mut Runner) -> Result<SafetyRuleset, R
         }
     }
     faults.extend(unowned_rule_faults(&rules, &safety_rules));
-    if faults.is_empty() {
-        Ok(SafetyRuleset::Owned)
-    } else {
-        Ok(SafetyRuleset::Faults(faults))
-    }
+    Ok(match hidden {
+        _ if !faults.is_empty() => SafetyRuleset::Faults(faults),
+        Some(hidden) => SafetyRuleset::Unreadable(hidden),
+        None => SafetyRuleset::Owned,
+    })
 }
 
 /// The ways the named gate is shaped so that it cannot report a blocking
@@ -2071,6 +2074,22 @@ fn rebase_switch_fault(allowed: Option<bool>) -> Option<String> {
     }
 }
 
+/// Why the bypass actors of a ruleset body cannot be judged, or `None`
+/// where the forge returned the list.
+///
+/// GitHub leaves `bypass_actors` out for a caller without write access to
+/// the ruleset. An absent key is no answer, while an empty list is one: it
+/// says that the ruleset names nobody.
+///
+/// SATISFIES release-ref-rules:a-hidden-bypass-list-proves-nothing
+fn hidden_bypass(detail: &Value, name: &str) -> Option<String> {
+    (!detail["bypass_actors"].is_array()).then(|| {
+        format!(
+            "{name}: GitHub hides bypass_actors from this credential, which lacks the repository permission Administration: write"
+        )
+    })
+}
+
 /// The bypass actors of a ruleset body as `(type, id, mode)`, sorted, the
 /// order the release bypass is built in.
 fn bypass_key(actors: &Value) -> Vec<(String, i64, String)> {
@@ -2118,8 +2137,9 @@ fn github_release_branch_ruleset(ctx: &Ctx, run: &mut Runner) -> Result<StepStat
 
 /// The faults of a ruleset that only the named bypass actors pass:
 /// active, on `target` refs, covering exactly `patterns` with no
-/// exclusion, carrying exactly `rules`, and naming exactly `bypass`. A missing ruleset is one fault. `Err` carries an
-/// unreadable answer, which proves nothing either way.
+/// exclusion, carrying exactly `rules`, and naming exactly `bypass`. A
+/// missing ruleset is one fault. `Err` carries an unreadable answer, a
+/// hidden bypass list included, which proves nothing either way.
 fn release_ruleset_faults(
     ctx: &Ctx,
     run: &mut Runner,
@@ -2179,7 +2199,11 @@ fn release_ruleset_faults(
             expected.join(", ")
         ));
     }
-    if bypass_key(&detail["bypass_actors"]) != bypass_key(bypass) {
+    if let Some(hidden) = hidden_bypass(&detail, name) {
+        if faults.is_empty() {
+            return Ok(Err(hidden));
+        }
+    } else if bypass_key(&detail["bypass_actors"]) != bypass_key(bypass) {
         faults.push(format!(
             "{name} names other bypass actors than the repository administrator, the release App, and the merge Apps the integration mode admits"
         ));

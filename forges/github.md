@@ -55,6 +55,7 @@ A target that lands such a workflow reports on no pull request, so the workflow 
 - A ruleset pattern matches as `File.fnmatch` with `FNM_PATHNAME`: `*` and a bare `**` stop at `/`, and only the `**/*` form takes any number of segments. So `refs/tags/**` misses `x/1.2.3`, and `refs/heads/release/**` misses `release/a/b`. A proof on 2026-11-26 saw the Actions token create `x/1.2.3` past `refs/tags/**`.
 - `protect-release-branches` installs one ruleset over `<line_prefix>**/*`, `release-plz-*`, `release-plz-*/**/*`, and `rk-release/**/*`, whatever the driver, with the creation and update rules. It names the administrator role and the release App. Without the request prefixes, another identity pushes a commit onto an open release request, and the App merges it with the request.
 - The release App is a bypass actor only where an App ID resolves, from `setup.bot.app_id` or `RK_BOT_APP_ID`. Without one, each of these rulesets names the administrator alone, and the App can neither merge the release request nor push a tag.
+- GitHub returns the bypass actors of a ruleset only to a credential with the repository permission Administration: write. For any other credential, `rk setup check` reads each protection step that judges them as unknown and names the permission. That answer proves no drift. Run the check again with a credential that holds the permission.
 - The name of a ruleset is the project's own. These keys name the seven rulesets:
 
   - `protection.trunk_ruleset`

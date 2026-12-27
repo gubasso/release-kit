@@ -492,6 +492,10 @@ Verified 2026-11-26. The page on managing private keys for GitHub Apps states th
 
 Bearing: the rotation subsection of the setup runbook. The old key keeps working until its deletion, so the runbook deletes it last, after `rk setup check` proves the new one.
 
+## Who reads the bypass actors of a ruleset
+
+Verified 2026-12-26. GitHub's [REST page for repository rules](https://docs.github.com/en/rest/repos/rules) states that "the `bypass_actors` property is only returned if the user making the API request has write access to the ruleset." The [permission table for GitHub Apps](https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps) puts the update of a ruleset, `PUT /repos/{owner}/{repo}/rulesets/{ruleset_id}`, under the repository permission Administration with write access. So a token without it reads the rest of the ruleset, and the key is absent.
+
 ## Ruleset patterns and nested ref names
 
 Verified 2026-11-26. GitHub's page on creating rulesets for a repository states that a ruleset targets branches or tags with `fnmatch` syntax, that "the `*` wildcard does not match directory separators (`/`)", and that `qa/**/*` takes "any number of slashes" after `qa`. The REST page for rulesets accepts `~ALL` in `conditions.ref_name.include` "to include all branches", and says nothing of tags. Ruby's `File.fnmatch` with `FNM_PATHNAME` gives the same answers: `refs/tags/**` matches `refs/tags/1.2.3` and not `refs/tags/x/1.2.3`, and `refs/tags/**/*` matches both. A live proof on a throwaway repository confirmed it the same day: with `release-tag-creation` over `refs/tags/**`, the Actions token was refused on `1.2.3` with "Cannot create ref due to creations being restricted", and created `x/1.2.3` with no error.

@@ -10,6 +10,7 @@
   - [`release-ref-rules:a-dispatch-job-serves-the-administrator-on-its-own-ref` — A dispatch job serves the administrator on its own ref](#release-ref-rulesa-dispatch-job-serves-the-administrator-on-its-own-ref--a-dispatch-job-serves-the-administrator-on-its-own-ref)
   - [`release-ref-rules:the-github-bot-secrets-live-in-the-release-environment` — The GitHub bot secrets live in the release environment](#release-ref-rulesthe-github-bot-secrets-live-in-the-release-environment--the-github-bot-secrets-live-in-the-release-environment)
   - [`release-ref-rules:protections-check-judges-the-release-rulesets` — protections-check judges the release rulesets](#release-ref-rulesprotections-check-judges-the-release-rulesets--protections-check-judges-the-release-rulesets)
+  - [`release-ref-rules:a-hidden-bypass-list-proves-nothing` — A hidden bypass list proves nothing](#release-ref-rulesa-hidden-bypass-list-proves-nothing--a-hidden-bypass-list-proves-nothing)
   - [`release-ref-rules:the-gitlab-trunk-merges-at-maintainer` — The GitLab trunk merges at Maintainer](#release-ref-rulesthe-gitlab-trunk-merges-at-maintainer--the-gitlab-trunk-merges-at-maintainer)
   - [`release-ref-rules:the-gitlab-release-tags-are-created-at-maintainer` — The GitLab release tags are created at Maintainer](#release-ref-rulesthe-gitlab-release-tags-are-created-at-maintainer--the-gitlab-release-tags-are-created-at-maintainer)
   - [`release-ref-rules:only-maintainers-write-a-gitlab-release-branch` — Only Maintainers write a GitLab release branch](#release-ref-rulesonly-maintainers-write-a-gitlab-release-branch--only-maintainers-write-a-gitlab-release-branch)
@@ -104,6 +105,24 @@ On GitHub, `protections-check` MUST own the updates ruleset always, and the tag 
 - THEN both fail, and both name `refs/heads/rk-release/**/*`
 
 Verify: `cargo nextest run -E 'test(protections_check_fails_on_a_release_branch_ruleset_without_a_request_prefix) or test(protections_check_fails_on_each_missing_new_ruleset) or test(protections_check_fails_on_a_wider_bypass) or test(protections_check_fails_on_an_update_ruleset_with_another_rule) or test(setup_check_judges_the_new_rulesets_through_the_rust_aggregate) or test(protections_check_passes_on_the_owned_release_rulesets)'`
+
+### `release-ref-rules:a-hidden-bypass-list-proves-nothing` — A hidden bypass list proves nothing
+
+GitHub returns `bypass_actors` only to a caller with write access to the ruleset. Where a ruleset body carries no `bypass_actors` list, `rk setup check` MUST report the step that owns the ruleset, and `protections-check`, as unknown, and MUST name the ruleset and the missing repository permission. This holds for a ruleset that must name nobody too, so a hidden list never passes. An empty list that the forge returns MUST stay an answer. A fault proven on any ruleset of the step MUST win over a hidden list. The executable `protections-check` MUST fail on a hidden list, and MUST call it unknown and not a mismatch.
+
+#### Scenario: A credential that cannot edit a ruleset
+
+- GIVEN a target whose rulesets all match, and a credential without the repository permission Administration: write
+- WHEN `rk setup check` runs
+- THEN `protect-trunk`, `protect-tags`, `protect-release-branches`, and `protections-check` read unknown, and each detail names the permission
+
+#### Scenario: A ruleset that names nobody
+
+- GIVEN a release branch ruleset whose `bypass_actors` the forge returns as an empty list
+- WHEN `rk setup check` runs
+- THEN `protect-release-branches` reads unsatisfied
+
+Verify: `cargo nextest run -E 'test(a_hidden_bypass_list_reads_unknown_on_every_ruleset) or test(an_empty_bypass_list_stays_drift_where_an_actor_is_owed) or test(proven_drift_wins_over_a_hidden_bypass_list)'`
 
 ### `release-ref-rules:the-gitlab-trunk-merges-at-maintainer` — The GitLab trunk merges at Maintainer
 

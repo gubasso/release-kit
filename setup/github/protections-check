@@ -89,6 +89,11 @@ if [ -n "$extra" ]; then
   status=1
 fi
 
+# GitHub returns bypass_actors only to a caller with write access to the
+# ruleset. An absent key is no answer, so a bypass query prints this word
+# for it, and an empty list stays the answer that the ruleset names nobody.
+hidden='hidden bypass_actors'
+
 check() {
   id="$1"
   label="$2"
@@ -97,6 +102,10 @@ check() {
   actual="$(gh api "repos/$RK_REPO/rulesets/$id" -q "$5")"
   if [ "$actual" = "$expected" ]; then
     echo "ok $label"
+  elif [ "$actual" = "$hidden" ]; then
+    echo "FAIL $label: unknown, because GitHub hides bypass_actors from this credential" >&2
+    echo 'remediation: rerun with a credential that holds the repository permission Administration: write' >&2
+    status=1
   else
     echo "FAIL $label: expected $expected, got $actual" >&2
     echo "remediation: $remedy" >&2
@@ -104,15 +113,22 @@ check() {
   fi
 }
 
+# The bypass actors of a ruleset, projected to the three fields the policy
+# states and sorted the way rk builds each list: a field the forge adds
+# later is not a drifted bypass.
+bypass_query='if (.bypass_actors | type) == "array" then
+    [.bypass_actors[] | {actor_id, actor_type, bypass_mode}]
+    | sort_by(.actor_type, .actor_id, .bypass_mode) | tojson
+  else "'"$hidden"'" end'
+# How many bypass actors a ruleset names, for one that must name nobody.
+bypass_count='if (.bypass_actors | type) == "array" then .bypass_actors | length
+  else "'"$hidden"'" end'
+
 id="$(gh api "repos/$RK_REPO/rulesets" -q ".[] | select(.name == \"$trunk_name\") | .id" | head -n 1)"
 if [ -n "$id" ]; then
   rerun='rk setup step protect-trunk --apply'
 
-  # The three fields the policy states, projected before the comparison: a
-  # field the forge adds later is not a drifted bypass.
-  check "$id" "$trunk_name names the recorded bypass actors" "$RK_BYPASS_ACTORS" "$rerun" \
-    '[.bypass_actors // [] | .[] | {actor_id, actor_type, bypass_mode}]
-     | sort_by(.actor_type, .actor_id, .bypass_mode) | tojson'
+  check "$id" "$trunk_name names the recorded bypass actors" "$RK_BYPASS_ACTORS" "$rerun" "$bypass_query"
   check "$id" "$trunk_name requires a pull request" true "$rerun" '[.rules[].type] | contains(["pull_request"])'
   if [ "$RK_FORGE_GATE" = true ]; then
     check "$id" "$trunk_name requires a status check" true "$rerun" '[.rules[].type] | contains(["required_status_checks"])'
@@ -145,7 +161,7 @@ fi
 sid="$(gh api "repos/$RK_REPO/rulesets" -q ".[] | select(.name == \"$safety_name\") | .id" | head -n 1)"
 if [ -n "$sid" ]; then
   rerun='rk setup step protect-trunk --apply'
-  check "$sid" "$safety_name names no bypass actor" 0 "$rerun" '.bypass_actors // [] | length'
+  check "$sid" "$safety_name names no bypass actor" 0 "$rerun" "$bypass_count"
   # The rule types the setup owns there: deletion and force-push, and the
   # linear-history rule under the rebase form.
   check "$sid" "$safety_name refuses deletion and force-push" "$RK_SAFETY_RULE_TYPES" "$rerun" \
@@ -167,11 +183,6 @@ if [ "$RK_MERGE_FORM" = rebase ]; then
     status=1
   fi
 fi
-
-# The bypass actors of a ruleset, projected and sorted the way rk builds
-# the release bypass list.
-bypass_query='[.bypass_actors // [] | .[] | {actor_id, actor_type, bypass_mode}]
-  | sort_by(.actor_type, .actor_id, .bypass_mode) | tojson'
 
 # A ruleset that only the named bypass actors pass: exactly its rules,
 # exactly its patterns, no exclusion, and exactly the bypass in $5, which
@@ -209,7 +220,7 @@ if [ "$RK_TAG_PROTECTION" = true ]; then
   tid="$(gh api "repos/$RK_REPO/rulesets" -q ".[] | select(.name == \"$tags_name\") | .id" | head -n 1)"
   if [ -n "$tid" ]; then
     check "$tid" "$tags_name names no bypass actor" 0 'rk setup step protect-tags --apply' \
-      '.bypass_actors // [] | length'
+      "$bypass_count"
   fi
 fi
 
