@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "canon_version": "0.20.2",
+  "canon_version": "0.20.3",
   "canon_source": "https://github.com/gubasso/spec-driven-docs",
   "profile": "knowledge-base",
   "docs_root": "_docs",
@@ -206,8 +206,8 @@
     {
       "source": "instance/payload/_docs/specs/SPEC-spec-to-code.md",
       "destination": "_docs/specs/SPEC-spec-to-code.md",
-      "sha256": "bce4a01bbf5c65b661c8b7e413ff6d101f7457470db0aac2b25e8039d31bf8b4",
-      "baseline_sha256": "bce4a01bbf5c65b661c8b7e413ff6d101f7457470db0aac2b25e8039d31bf8b4"
+      "sha256": "31c5cd139ffb8d50a3833d6bc83b87962b59a2866485ba11455f8793e27a6592",
+      "baseline_sha256": "31c5cd139ffb8d50a3833d6bc83b87962b59a2866485ba11455f8793e27a6592"
     },
     {
       "source": "instance/payload/_docs/specs/SPEC-guides.md",

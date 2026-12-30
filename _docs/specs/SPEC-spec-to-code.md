@@ -9,18 +9,23 @@
   - [`spec-to-code:a-gate-message-cites-the-rule` — A gate message cites the rule it enforces](#spec-to-codea-gate-message-cites-the-rule--a-gate-message-cites-the-rule-it-enforces)
   - [`spec-to-code:a-comment-names-no-record` — A comment names no decision record](#spec-to-codea-comment-names-no-record--a-comment-names-no-decision-record)
   - [`spec-to-code:a-suppression-names-its-case` — A suppression names its known-issue case](#spec-to-codea-suppression-names-its-case--a-suppression-names-its-known-issue-case)
+  - [`spec-to-code:an-acceptance-test-proves-a-rule` — An acceptance test proves a rule](#spec-to-codean-acceptance-test-proves-a-rule--an-acceptance-test-proves-a-rule)
+  - [`spec-to-code:a-test-of-unbuilt-work-carries-a-mark` — A test of unbuilt work carries a temporary mark](#spec-to-codea-test-of-unbuilt-work-carries-a-mark--a-test-of-unbuilt-work-carries-a-temporary-mark)
+- [Unenforced](#unenforced)
 
 <!--TOC-->
 
 ## Purpose
 
-Rules governing the traceability between a spec and the code that implements it. Covers requirements written before their behavior exists, how code and gates cite the rules they satisfy, and how coverage is derived. The shape of a requirement is covered by the specs specification. How a spec changes is covered by its lifecycle rules.
+Rules governing the traceability between a spec and the code that implements it. Covers requirements written before their behavior exists, the acceptance tests that prove them, how code and gates cite the rules they satisfy, and how coverage is derived. The shape of a requirement is covered by the specs specification. How a spec changes is covered by its lifecycle rules.
 
 ## Requirements
 
 ### `spec-to-code:a-spec-may-lead-its-code` — A spec may lead its code
 
-Where a requirement's behavior does not yet exist, the author MUST represent that state only by its failing verification command.
+Where a requirement's behavior does not yet exist, in whole or in part, the author MUST represent that state in the spec only by a verification command that fails.
+
+A temporary mark on a test keeps a hook green and is no status. A `Verify:` command does not pass while a part of the behavior is missing, also where it runs more than one test. Where a runner passes over a marked test, a flag such as `--include-ignored` makes the command fail. A command that already fails needs no flag. `acceptance-tests.md` shows the runners.
 
 #### Scenario: A domain is specified before it is built
 
@@ -79,3 +84,39 @@ The citation is the subject, not the suppression that carries it. This conventio
 - THEN the citation fails, because a mask nobody can look up never gets removed
 
 Verify: `prek run suppression-names-its-case --all-files`
+
+### `spec-to-code:an-acceptance-test-proves-a-rule` — An acceptance test proves a rule
+
+Where a test starts the finished program to prove a rule, the author MUST use only the public interface of the program and cite the rule with `VERIFIES`.
+
+#### Scenario: A test calls an internal function to save time
+
+- GIVEN a rule about the exit code of a command
+- WHEN its test calls the internal function that returns the code
+- THEN the test is a unit test, and the rule still needs a test that runs the command
+
+Verify: reviewer confirms each acceptance test uses only the public interface and cites the rule that it proves
+
+### `spec-to-code:a-test-of-unbuilt-work-carries-a-mark` — A test of unbuilt work carries a temporary mark
+
+While the behavior that a test proves does not exist, the author MUST give that test the native mark of its runner, with what it proves and which work is missing, and the change that builds the behavior MUST remove the mark.
+
+Where no native mark fits, one temporary list of test names holds the same facts, and the change that empties the list deletes it.
+
+#### Scenario: The last part of a build lands
+
+- GIVEN three marked tests and a change that builds the behavior of the last one
+- WHEN the change passes the test and keeps its mark
+- THEN the hook does not judge a rule that the program now keeps, and the review rejects the change
+
+Verify: reviewer confirms each marked test names its missing work, and no mark stays on a test whose behavior exists
+
+## Unenforced
+
+No command decides these rules, or a command decides only part of each. A reviewer confirms the rest.
+
+| Rule                                                 | Reviewer confirms                                                                          |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `spec-to-code:a-spec-may-lead-its-code`              | No `Verify:` command passes while a part of the behavior that it proves is missing         |
+| `spec-to-code:an-acceptance-test-proves-a-rule`      | Each acceptance test uses only the public interface and cites the rule that it proves      |
+| `spec-to-code:a-test-of-unbuilt-work-carries-a-mark` | Each marked test names its missing work, and no mark stays on a test whose behavior exists |

@@ -86,16 +86,16 @@
         "spec-driven-docs": []
       },
       "locked": {
-        "lastModified": 1798340333,
-        "narHash": "sha256-Qwzp2Wb4cZeQ7irIZaA4eKFjfxBYGLqesaX1pXMXBek=",
+        "lastModified": 1798661047,
+        "narHash": "sha256-t9+D3ORfDGs1MjgWSNopKKdHAl5u7fHs+45QMSNO2Pw=",
         "owner": "gubasso",
         "repo": "spec-driven-docs",
-        "rev": "a4b48e8b934bb6413896bbcafb76d7b7582ffca5",
+        "rev": "49e455e99ce4e6f0e431db357200fe5ede73bbf8",
         "type": "github"
       },
       "original": {
         "owner": "gubasso",
-        "ref": "v0.20.2",
+        "ref": "v0.20.3",
         "repo": "spec-driven-docs",
         "type": "github"
       }
