@@ -5,15 +5,16 @@
 //! `--merged` test cannot see the merge. Once the forge deletes the remote
 //! branch and a pruning fetch drops the tracking ref, `[gone]` is the one
 //! local signal left — and it proves only that the upstream vanished,
-//! never that it merged. A merge that keeps the commits — a local rebase
-//! integration, a fast-forward merge, a hand `git merge --ff-only` —
-//! leaves the tip on the trunk, and the branch's own reflog says whether
-//! the tip is work or only where the branch was created. This module
-//! holds the pure half of `rk branches prune`: parsing what
-//! `git for-each-ref` and the reflog report, the guard order that keeps a
-//! branch out of the candidate set, and the confirmation predicates that
-//! turn a forge answer or a reachable tip into proof. Spawning stays in
-//! the handler and in `crate::maintenance`.
+//! never that it merged. A branch with no upstream of its own leaves no
+//! signal at all, so only a question by its tip finds its merge. A merge
+//! that keeps the commits — a local rebase integration, a fast-forward
+//! merge, a hand `git merge --ff-only` — leaves the tip on the trunk, and
+//! the branch's own reflog says whether the tip is work or only where the
+//! branch was created. This module holds the pure half of `rk branches
+//! prune`: parsing what `git for-each-ref` and the reflog report, the
+//! guard order that keeps a branch out of the candidate set, and the
+//! confirmation predicates that turn a forge answer or a reachable tip
+//! into proof. Spawning stays in the handler and in `crate::maintenance`.
 
 use std::path::Path;
 
@@ -50,6 +51,25 @@ pub struct Branch {
     pub worktree: Option<String>,
 }
 
+impl Branch {
+    /// Whether no upstream belongs to this branch alone: none is set, or
+    /// the upstream is the trunk, as `git switch -c x origin/<trunk>`
+    /// leaves it. A gone upstream is its own signal and answers no here.
+    ///
+    /// The remote ends at the first slash, so `origin/feat/master` is not
+    /// the trunk `master`.
+    #[must_use]
+    pub fn lacks_own_upstream(&self, trunk: &str) -> bool {
+        !self.gone
+            && self.upstream.as_deref().is_none_or(|upstream| {
+                upstream == trunk
+                    || upstream
+                        .split_once('/')
+                        .is_some_and(|(_, name)| name == trunk)
+            })
+    }
+}
+
 /// Parse the tab-separated `for-each-ref` output into branches, skipping
 /// any line that does not carry all five fields.
 #[must_use]
@@ -73,7 +93,7 @@ pub fn parse_branches(text: &str) -> Vec<Branch> {
         .collect()
 }
 
-/// What the report says about one gone branch.
+/// What the report says about one branch.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Class {
     /// Guarded out of the candidate set, with the guard's reason.
@@ -202,11 +222,12 @@ pub fn reachable_tip(created: Option<&str>, tip: &str, trunk_reaches: bool) -> O
 }
 
 /// Classify one branch: `None` when its upstream is live or unset and no
-/// local proof covers it — the branch never reaches the report — and the
+/// proof covers it — the branch never reaches the report — and the
 /// guard's verdict otherwise.
 ///
-/// `local` is the proof the clone holds on its own: a recorded local
-/// integration, or a tip the trunk reaches.
+/// `proof` is what already covers the tip: a recorded local integration,
+/// a tip the trunk reaches, or the merged request the forge named for a
+/// branch with no upstream of its own.
 ///
 /// The guards run in order and the first one holds: the current branch
 /// stays kept — it is the operator's own seat — a branch checked out in
@@ -218,15 +239,16 @@ pub fn classify(
     branch: &Branch,
     current: Option<&str>,
     trunk: &str,
-    local: Option<Proof>,
+    proof: Option<Proof>,
 ) -> Option<Class> {
     // A locally integrated branch never reached the forge, so it has no
-    // upstream to go gone. Its own evidence is what puts it in the
+    // upstream to go gone, and a branch with no upstream of its own shows
+    // no sign of its merged request. The proof is what puts either in the
     // report, and a branch that advanced after its integration matches
     // no evidence and stays invisible, exactly as an advanced
     // forge-merged branch does. A branch the trunk reaches is reported
     // on the same footing.
-    if !branch.gone && local.is_none() {
+    if !branch.gone && proof.is_none() {
         return None;
     }
     if current.is_some_and(|name| name == branch.name) {
@@ -244,7 +266,7 @@ pub fn classify(
             reason: "a protected branch".to_owned(),
         });
     }
-    if let Some(proof) = local {
+    if let Some(proof) = proof {
         return Some(Class::Confirmed { proof });
     }
     Some(Class::Candidate)
@@ -290,8 +312,8 @@ pub fn confirmation(forge: Forge, body: &Value, tip: &str) -> Class {
 /// answer.
 ///
 /// Every failure keeps the branch: a spawn error or an
-/// unclassifiable exit is `Unknown`, and a 404 — a tip the forge never
-/// saw — is `Unconfirmed`.
+/// unclassifiable exit is `Unknown`, and a tip the forge never saw — a
+/// 404, or the 422 GitHub answers for it — is `Unconfirmed`.
 #[must_use]
 pub fn merged_request_for(cli: &Path, target: &Path, forge: Forge, repo: &str, tip: &str) -> Class {
     let path = match forge {
@@ -324,11 +346,15 @@ pub fn merged_request_for(cli: &Path, target: &Path, forge: Forge, repo: &str, t
         );
     }
     // A definite not-found is proof of absence; anything less specific
-    // stays unknown. `gh` renders "HTTP 404", `glab` "404 Not Found" -
+    // stays unknown. `gh` renders "HTTP 404", `glab` "404 Not Found", and
+    // GitHub answers a commit it never received with a 422 that says so -
     // a bare substring would read an outage message mentioning 404 as
     // an answer.
     let stderr = String::from_utf8_lossy(&output.stderr);
-    if stderr.contains("HTTP 404") || stderr.contains("404 Not Found") {
+    if stderr.contains("HTTP 404")
+        || stderr.contains("404 Not Found")
+        || (stderr.contains("No commit found for SHA") && stderr.contains("HTTP 422"))
+    {
         return Class::Unconfirmed {
             detail: "the forge does not know this commit".to_owned(),
         };

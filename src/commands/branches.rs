@@ -6,19 +6,19 @@
 //! — each branch on the strength of one of three proofs: a merged request
 //! whose recorded head equals the local tip, a local integration recorded
 //! at that tip, or a trunk that reaches a tip the branch moved to since
-//! its creation. Never on `[gone]` alone.
+//! its creation. Never on `[gone]` alone. The preview only counts the
+//! branches with no upstream of their own, whose merge the forge alone
+//! can name.
 
 use camino::Utf8Path;
 use serde::Serialize;
 
-use crate::branches::{Branch, Class, FOR_EACH_REF_FORMAT, classify, merged_request_for};
+use crate::branches::{Branch, Class, FOR_EACH_REF_FORMAT, Proof, classify};
 use crate::cli::branches::{BranchesAction, BranchesArgs};
-use crate::detect::Forge;
 use crate::diagnostic::{Diagnostic, Reason};
 use crate::error::RkError;
-use crate::maintenance;
+use crate::maintenance::{self, ForgeProof};
 use crate::output::Output;
-use crate::setup::context::resolve_cli;
 
 /// The machine form of a prune report.
 #[derive(Debug, Serialize)]
@@ -27,13 +27,13 @@ struct Report {
     schema: &'static str,
     /// Which mode produced it: preview, verify, or apply.
     mode: &'static str,
-    /// Every gone branch, judged; empty when the clone is clean.
+    /// Every reportable branch, judged; empty when the clone is clean.
     branches: Vec<Row>,
     /// What plausibly follows.
     next: Vec<String>,
 }
 
-/// One gone branch in the report.
+/// One branch in the report.
 #[derive(Debug, Serialize)]
 struct Row {
     /// The branch name.
@@ -147,6 +147,10 @@ pub fn run(args: &BranchesArgs) -> Result<(), RkError> {
 
 /// The whole verb: enumerate, guard, optionally confirm, optionally
 /// delete, and report.
+#[allow(
+    clippy::too_many_lines,
+    reason = "the prune order is the safety property, so report, confirm, and delete stay in one body where the order cannot drift"
+)]
 fn prune(
     target: &Utf8Path,
     repo_flag: Option<&str>,
@@ -197,27 +201,47 @@ fn prune(
     // tip is named: it is the fact a recorded integration under `rebase`
     // stands for.
     let ledger = crate::maintenance::integration_ledger(target, &trunk);
-    let mut judged: Vec<(&Branch, Class)> = branches
-        .iter()
-        .filter_map(|branch| {
-            let local = maintenance::reachable_tip(target, &trunk, &branch.name, &branch.tip)
-                .or_else(|| {
-                    ledger.proof(&branch.name, &branch.tip).map(|entry| {
-                        crate::branches::Proof::LocalIntegration(entry.trunk_commit.clone())
-                    })
-                });
-            classify(branch, current.as_deref(), &trunk, local).map(|class| (branch, class))
-        })
-        .collect();
+    let judge = |branch: &Branch, proof| classify(branch, current.as_deref(), &trunk, proof);
+    let mut judged: Vec<(&Branch, Class)> = Vec::new();
+    let mut unlinked: Vec<&Branch> = Vec::new();
+    for branch in &branches {
+        let local =
+            maintenance::reachable_tip(target, &trunk, &branch.name, &branch.tip).or_else(|| {
+                ledger
+                    .proof(&branch.name, &branch.tip)
+                    .map(|entry| Proof::LocalIntegration(entry.trunk_commit.clone()))
+            });
+        if let Some(class) = judge(branch, local) {
+            judged.push((branch, class));
+        } else if maintenance::needs_forge_answer(target, &trunk, branch) {
+            unlinked.push(branch);
+        }
+    }
 
-    // The forge is asked only where a candidate exists to confirm: the
-    // clean path stays offline in every mode.
-    if (verify || apply)
-        && judged
+    // The forge is asked only where a branch needs its answer: the clean
+    // path stays offline in every mode.
+    if verify || apply {
+        let candidate = judged
             .iter()
-            .any(|(_, class)| matches!(class, Class::Candidate))
-    {
-        confirm_candidates(target, forge_flag, repo_flag, &mut judged)?;
+            .any(|(_, class)| matches!(class, Class::Candidate));
+        let flags = (forge_flag, repo_flag);
+        let count = unlinked.len();
+        if let Some(forge) = ForgeProof::open(target, flags, candidate, count, quiet, out)? {
+            for (branch, class) in &mut judged {
+                if matches!(class, Class::Candidate) {
+                    *class = forge.ask(target, &branch.tip);
+                }
+            }
+            for &branch in &unlinked {
+                let class = match forge.ask(target, &branch.tip) {
+                    Class::Confirmed { proof } => judge(branch, Some(proof)),
+                    unknown @ Class::Unknown { .. } => Some(unknown),
+                    // No merged request at this tip: work in progress.
+                    _ => None,
+                };
+                judged.extend(class.map(|class| (branch, class)));
+            }
+        }
     }
 
     let mut rows: Vec<Row> = judged
@@ -245,7 +269,7 @@ fn prune(
         "preview"
     };
     let bound = rows.iter().any(|row| row.status == "worktree-bound");
-    let next = next_lines(mode, bound);
+    let next = next_lines(mode, bound, unlinked.len());
     render(out, &rows, &next, quiet);
     out.emit(&Report {
         schema: "rk.branches-prune/2",
@@ -261,26 +285,6 @@ fn prune(
             )
             .expected("every confirmed branch deleted; the report names each outcome"),
         ));
-    }
-    Ok(())
-}
-
-/// Resolve the forge once and ask it about every candidate, in place.
-fn confirm_candidates(
-    target: &Utf8Path,
-    forge_flag: Option<&str>,
-    repo_flag: Option<&str>,
-    judged: &mut [(&Branch, Class)],
-) -> Result<(), RkError> {
-    let resolved = crate::landing::resolve(target, forge_flag, repo_flag)?;
-    let forge = Forge::parse(&resolved.forge)
-        .ok_or_else(|| RkError::Usage(format!("unknown forge '{}'", resolved.forge)))?;
-    let repo = resolved.repo.ok_or_else(crate::landing::repo_unresolved)?;
-    let cli = resolve_cli(forge)?;
-    for (branch, class) in judged {
-        if matches!(class, Class::Candidate) {
-            *class = merged_request_for(&cli, target.as_std_path(), forge, &repo, &branch.tip);
-        }
     }
     Ok(())
 }
@@ -376,11 +380,11 @@ fn recheck_verdict(probe: &std::process::Output) -> Result<Option<String>, Strin
 
 /// What plausibly follows each mode; an apply is its own conclusion, and
 /// a worktree-bound row routes to the verb that owns its cleanup.
-fn next_lines(mode: &str, worktree_bound: bool) -> Vec<String> {
-    let verify = "rk branches prune --verify confirms each candidate against the forge";
+fn next_lines(mode: &str, worktree_bound: bool, unlinked: usize) -> Vec<String> {
+    let verify = maintenance::verify_line("rk branches prune", unlinked);
     let apply = "rk branches prune --apply verifies, then deletes the confirmed branches";
     let mut next = match mode {
-        "preview" => vec![verify.to_owned(), apply.to_owned()],
+        "preview" => vec![verify, apply.to_owned()],
         "verify" => vec![apply.to_owned()],
         _ => Vec::new(),
     };
@@ -394,7 +398,7 @@ fn next_lines(mode: &str, worktree_bound: bool) -> Vec<String> {
 }
 
 /// The human report: silent under `--quiet` when nothing is reportable,
-/// one judged line per gone branch otherwise, closed by who owns the
+/// one judged line per branch otherwise, closed by who owns the
 /// deletion only while some row still names a move.
 fn render(out: Output, rows: &[Row], next: &[String], quiet: bool) {
     if quiet && rows.is_empty() {
@@ -424,36 +428,41 @@ fn render(out: Output, rows: &[Row], next: &[String], quiet: bool) {
 /// The count-bearing first line.
 ///
 /// Three signals put a branch in this report and the line names whichever
-/// apply: a gone upstream, which is a candidate rather than proof, and
-/// two proofs the clone holds on its own — a local integration it
-/// recorded, and a tip the trunk reaches. A local-integration target has
-/// no gone upstream to report at all, so a line naming only the forge
-/// signal would read as nothing to do.
+/// apply: no live upstream of the branch's own, which is a candidate
+/// rather than proof until the forge names its request, and two proofs the
+/// clone holds on its own — a local integration it recorded, and a tip the
+/// trunk reaches. A local-integration target has no such row to report at
+/// all, so a line naming only the forge signal would read as nothing to
+/// do.
 fn header(count: usize, local: usize, reachable: usize) -> String {
-    let (noun, verb, carry) = if count == 1 {
-        ("1 local branch", "tracks", "carries")
+    let (noun, have, carry) = if count == 1 {
+        ("1 local branch", "has", "carries")
     } else {
-        ("local branches", "track", "carry")
+        ("local branches", "have", "carry")
     };
     let noun = if count == 1 {
         noun.to_owned()
     } else {
         format!("{count} {noun}")
     };
-    match (local, reachable, count - local - reachable) {
+    let other = count - local - reachable;
+    let own = if other == 1 { "its" } else { "their" };
+    match (local, reachable, other) {
         (0, 0, _) => {
-            format!("{noun} {verb} a remote branch that is gone (a candidate, not proof):")
+            format!("{noun} {have} no live upstream of {own} own (a candidate, not proof):")
         }
         (_, 0, 0) => format!("{noun} {carry} a local integration this clone recorded:"),
         (0, _, 0) => format!("{noun} {carry} a tip the trunk reaches:"),
         (_, _, 0) => {
             format!("{noun}: {local} locally integrated, {reachable} with a tip the trunk reaches:")
         }
-        (_, 0, gone) => {
-            format!("{noun}: {gone} with a gone upstream, {local} locally integrated:")
+        (_, 0, _) => {
+            format!(
+                "{noun}: {other} with no live upstream of {own} own, {local} locally integrated:"
+            )
         }
-        (_, _, gone) => format!(
-            "{noun}: {gone} with a gone upstream, {local} locally integrated, {reachable} with a tip the trunk reaches:"
+        (_, _, _) => format!(
+            "{noun}: {other} with no live upstream of {own} own, {local} locally integrated, {reachable} with a tip the trunk reaches:"
         ),
     }
 }

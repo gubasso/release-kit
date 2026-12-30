@@ -38,6 +38,14 @@ Rules governing the local-repository housekeeping the release convention leaves 
 
 When `rk branches prune --apply` deletes a branch, the deletion MUST rest on one of exactly three proofs, never on the gone upstream alone: a merged request whose recorded head equals the branch's tip, a locally recorded integration whose recorded branch tip equals it and whose recorded commit the trunk reaches, or a trunk that reaches the branch's current tip after the branch moved from the commit its reflog's creation entry records. A branch carrying none of them MUST be kept, and a report MUST name which proof retired each branch. Under `local` integration no branch reaches the forge, so the gone-upstream signal is absent and the report MUST say that rather than present an empty candidate set.
 
+A branch has no upstream of its own when none is set or when its upstream is the trunk. No local signal shows its merge at the forge. Under `--verify` and `--apply`, both prune verbs MUST ask the forge about such a branch once, by its tip. They MUST ask only when no local proof covers the tip, the branch is not protected, and its creation entry names a commit other than the tip. A merged request with that exact head is the proof, and every guard still applies. An answer without one means work in progress, so the branch stays and gives no row.
+
+#### Scenario: A squash-merged branch with no upstream of its own
+
+- GIVEN a branch with no upstream whose request the forge squash-merged at exactly its tip
+- WHEN `rk branches prune --apply` runs
+- THEN the merged request retires the branch, and a branch whose tip no merged request records stays with no row
+
 #### Scenario: A branch advanced after its local integration
 
 - GIVEN a branch integrated locally at commit A whose tip then moved to B
@@ -66,7 +74,7 @@ Verify: `cargo nextest run -E 'binary(cli)'`
 
 ### `maintenance:forge-unavailability-never-authorizes-deletion` — Forge unavailability never authorizes deletion
 
-If the forge cannot answer for a candidate that no local proof covers, then the prune verb MUST report that candidate as unknown and keep it, in every mode.
+If the forge cannot answer for a candidate that no local proof covers, then the prune verb MUST report that candidate as unknown and keep it, in every mode. The same holds for a branch with no upstream of its own that the verb asked about. If no gone candidate needs the forge and the verb cannot resolve the forge, the repository, or the forge CLI, the run MUST warn once with the count and the reason. It MUST still prune on the local proofs.
 
 #### Scenario: The forge is down during an apply
 
@@ -186,7 +194,7 @@ Verify: `cargo nextest run -E 'binary(cli)'`
 
 ### `maintenance:one-merge-proof-authorizes-both-removals` — One merge proof authorizes both removals
 
-The worktree prune MUST rest on the same predicate as the branch prune — a merged request whose recorded head equals the branch's tip, a locally recorded integration whose recorded branch tip equals it and whose recorded commit the trunk reaches, or a trunk that reaches the branch's current tip after the branch moved from the commit its reflog's creation entry records — and MUST re-observe at the moment of action: a tip, a lock, or dirt that arrived after verification keeps the worktree, and a forge that cannot answer keeps everything no local proof covers. The third proof holds after a local rebase integration, a GitLab fast-forward merge, and a hand `git merge --ff-only`, and needs no forge answer. Its creation entry is the reflog entry whose old object ID is all zeros; where none survives, because the reflog is missing or partly expired, the third proof is unavailable, so a fresh branch at the trunk tip keeps its worktree. A GitHub rebase merge writes new commits, so the trunk does not reach the tip there, and the merged request stays the proof. A proof of one kind MUST NOT stand in for another, and evidence recorded for one branch MUST NOT confirm another.
+The worktree prune MUST rest on the same predicate as the branch prune — a merged request whose recorded head equals the branch's tip, with or without an upstream, a locally recorded integration whose recorded branch tip equals it and whose recorded commit the trunk reaches, or a trunk that reaches the branch's current tip after the branch moved from the commit its reflog's creation entry records — and MUST re-observe at the moment of action: a tip, a lock, or dirt that arrived after verification keeps the worktree, and a forge that cannot answer keeps everything no local proof covers. The third proof holds after a local rebase integration, a GitLab fast-forward merge, and a hand `git merge --ff-only`, and needs no forge answer. Its creation entry is the reflog entry whose old object ID is all zeros; where none survives, because the reflog is missing or partly expired, the third proof is unavailable, so a fresh branch at the trunk tip keeps its worktree. A GitHub rebase merge writes new commits, so the trunk does not reach the tip there, and the merged request stays the proof. A proof of one kind MUST NOT stand in for another, and evidence recorded for one branch MUST NOT confirm another.
 
 #### Scenario: The tip moves between verification and the apply
 
@@ -210,7 +218,7 @@ Verify: `cargo nextest run -E 'binary(cli) or test(reachable_tip)'`
 
 ### `maintenance:a-prune-report-covers-cleanup-not-inventory` — A prune report covers cleanup, not inventory
 
-A `rk worktree prune` row MUST exist only for a stale record or a worktree whose branch observation is gone or missing — never for the main worktree or a healthy linked one; inventory is `rk worktree list`'s. This is what lets the quiet form be silent in a healthy clone, which the reminder's clean-clone guarantee rests on.
+A `rk worktree prune` row MUST exist only for a stale record, a worktree whose branch observation is gone or missing, or a worktree whose branch a proof covers or the forge could not answer for — never for the main worktree or a healthy linked one; inventory is `rk worktree list`'s. This is what lets the quiet form be silent in a healthy clone, which the reminder's clean-clone guarantee rests on. The preview of both prune verbs MUST stay offline. Its `next` entry for `--verify` MUST count the branches with no upstream of their own that a verify asks about, and MUST NOT give them rows.
 
 #### Scenario: A healthy clone with one active seat
 

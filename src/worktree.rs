@@ -357,9 +357,10 @@ pub fn reobservation(seat: Option<&Worktree>, branch: &str) -> Option<String> {
 /// directory takes no `status` call and is commonly also detached, so the
 /// stale arm precedes the detached one by construction, and a lock is
 /// kept unconditionally, missing directory included. The caller applies
-/// this within the reportable set (stale records and gone-upstream
-/// worktrees); the main-worktree and live-upstream arms stay as
-/// belt-and-braces for a caller that hands it anything else.
+/// this within the reportable set (stale records, gone-upstream
+/// worktrees, and seats whose branch a proof covers); the main-worktree
+/// and live-upstream arms stay as belt-and-braces for a caller that hands
+/// it anything else.
 ///
 /// `seats` are the paths whose worktrees are in use — the caller's own
 /// seat and the target's current worktree, both, independently. `dirty`
@@ -373,7 +374,7 @@ pub fn classify(
     seats: &[&Utf8Path],
     trunk: &str,
     dirty: bool,
-    local: Option<crate::branches::Proof>,
+    proof: Option<crate::branches::Proof>,
 ) -> WtClass {
     if worktree.path == layout.main {
         return WtClass::Kept {
@@ -421,11 +422,11 @@ pub fn classify(
             reason: "uncommitted changes".to_owned(),
         };
     }
-    // A local proof — a recorded integration, or a tip the trunk reaches
-    // — is a proof rather than a candidate signal, so it resolves here and
-    // asks no forge. It sits after every state guard: a dirty, locked, or
-    // in-use seat keeps whatever proved its branch.
-    if let Some(proof) = local {
+    // A proof the caller already holds — a recorded integration, a tip the
+    // trunk reaches, or a merged request — is no candidate signal, so it
+    // resolves here and asks no forge. It sits after every state guard: a
+    // dirty, locked, or in-use seat keeps whatever proved its branch.
+    if let Some(proof) = proof {
         return WtClass::Judged(Class::Confirmed { proof });
     }
     if !branch.gone {

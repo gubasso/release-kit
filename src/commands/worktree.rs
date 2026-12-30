@@ -12,14 +12,12 @@
 use camino::{Utf8Path, Utf8PathBuf};
 use serde::Serialize;
 
-use crate::branches::{Branch, Class, FOR_EACH_REF_FORMAT, merged_request_for};
+use crate::branches::{Branch, Class, FOR_EACH_REF_FORMAT, Proof};
 use crate::cli::worktree::{WorktreeAction, WorktreeArgs};
-use crate::detect::Forge;
 use crate::diagnostic::{Diagnostic, Reason};
 use crate::error::RkError;
-use crate::maintenance;
+use crate::maintenance::{self, ForgeProof};
 use crate::output::Output;
-use crate::setup::context::resolve_cli;
 use crate::worktree::{Layout, Worktree, WtClass, classify, derived_path, matches_grammar};
 
 /// Dispatch the worktree surface.
@@ -890,8 +888,9 @@ struct Judged {
     class: WtClass,
 }
 
-/// The ordered cleanup: report stale records and gone-upstream worktrees
-/// — never the main checkout or a healthy linked one — confirm against
+/// The ordered cleanup: report stale records and the worktrees whose
+/// branch is gone upstream or proven merged — never the main checkout or
+/// a healthy linked one, which a preview only counts — confirm against
 /// the forge under `--verify`, and remove worktree before branch under
 /// `--apply`, re-observing at the moment of action.
 #[allow(
@@ -930,8 +929,26 @@ fn prune(
 
     // The reportable set: stale-eligible records, and linked worktrees
     // whose branch observation is gone — or missing, which is kept by
-    // name, never guessed. A healthy seat is never a row.
+    // name, never guessed. A healthy seat is never a row; one whose merge
+    // only the forge can name waits for the answer in `unlinked`.
+    let judge = |worktree: &Worktree, observation: Option<&Branch>, proof: Option<Proof>| {
+        let dirty = worktree.prunable.is_none() && is_dirty(&worktree.path);
+        Judged {
+            worktree: worktree.clone(),
+            tip: observation.map(|branch| branch.tip.clone()),
+            class: classify(
+                worktree,
+                observation,
+                &layout,
+                &seat_refs,
+                &trunk,
+                dirty,
+                proof,
+            ),
+        }
+    };
     let mut judged: Vec<Judged> = Vec::new();
+    let mut unlinked: Vec<(&Worktree, &Branch)> = Vec::new();
     for worktree in worktrees.iter().skip(1) {
         let observation = worktree
             .branch
@@ -943,9 +960,9 @@ fn prune(
         // tip is named, as on the branch side.
         let local = observation.and_then(|branch| {
             maintenance::reachable_tip(target, &trunk, &branch.name, &branch.tip).or_else(|| {
-                ledger.proof(&branch.name, &branch.tip).map(|entry| {
-                    crate::branches::Proof::LocalIntegration(entry.trunk_commit.clone())
-                })
+                ledger
+                    .proof(&branch.name, &branch.tip)
+                    .map(|entry| Proof::LocalIntegration(entry.trunk_commit.clone()))
             })
         });
         let reportable = worktree.prunable.is_some()
@@ -954,49 +971,43 @@ fn prune(
                 .branch
                 .as_deref()
                 .is_some_and(|_| observation.is_none_or(|branch| branch.gone));
-        if !reportable {
-            continue;
+        if reportable {
+            judged.push(judge(worktree, observation, local));
+        } else if let Some(branch) = observation
+            && maintenance::needs_forge_answer(target, &trunk, branch)
+        {
+            unlinked.push((worktree, branch));
         }
-        let dirty = worktree.prunable.is_none() && is_dirty(&worktree.path);
-        let class = classify(
-            worktree,
-            observation,
-            &layout,
-            &seat_refs,
-            &trunk,
-            dirty,
-            local,
-        );
-        judged.push(Judged {
-            worktree: worktree.clone(),
-            tip: observation.map(|branch| branch.tip.clone()),
-            class,
-        });
     }
 
-    // The forge is asked only where a candidate exists to confirm.
-    if (verify || apply)
-        && judged
+    // The forge is asked only where a branch needs its answer.
+    if verify || apply {
+        let candidate = judged
             .iter()
-            .any(|row| matches!(row.class, WtClass::Candidate))
-    {
-        let resolved = crate::landing::resolve(target, forge_flag, repo_flag)?;
-        let forge = Forge::parse(&resolved.forge)
-            .ok_or_else(|| RkError::Usage(format!("unknown forge '{}'", resolved.forge)))?;
-        let repo = resolved.repo.ok_or_else(crate::landing::repo_unresolved)?;
-        let cli = resolve_cli(forge)?;
-        for row in &mut judged {
-            if matches!(row.class, WtClass::Candidate) {
-                let Some(tip) = row.tip.as_deref() else {
-                    continue;
-                };
-                row.class = WtClass::Judged(merged_request_for(
-                    &cli,
-                    target.as_std_path(),
-                    forge,
-                    &repo,
-                    tip,
-                ));
+            .any(|row| matches!(row.class, WtClass::Candidate));
+        let flags = (forge_flag, repo_flag);
+        let count = unlinked.len();
+        if let Some(forge) = ForgeProof::open(target, flags, candidate, count, quiet, out)? {
+            for row in &mut judged {
+                if matches!(row.class, WtClass::Candidate)
+                    && let Some(tip) = row.tip.as_deref()
+                {
+                    row.class = WtClass::Judged(forge.ask(target, tip));
+                }
+            }
+            for &(worktree, branch) in &unlinked {
+                match forge.ask(target, &branch.tip) {
+                    Class::Confirmed { proof } => {
+                        judged.push(judge(worktree, Some(branch), Some(proof)));
+                    }
+                    unknown @ Class::Unknown { .. } => judged.push(Judged {
+                        worktree: worktree.clone(),
+                        tip: Some(branch.tip.clone()),
+                        class: WtClass::Judged(unknown),
+                    }),
+                    // No merged request at this tip: work in progress.
+                    _ => {}
+                }
             }
         }
     }
@@ -1051,7 +1062,7 @@ fn prune(
     } else {
         "preview"
     };
-    let next = next_lines(mode);
+    let next = next_lines(mode, unlinked.len());
     render(out, &rows, &next, quiet);
     out.emit(&PruneReport {
         schema: "rk.worktree-prune/2",
@@ -1219,11 +1230,11 @@ fn sweep_stale(target: &Utf8Path, rows: &mut [PruneRow]) -> Result<usize, RkErro
 }
 
 /// What plausibly follows each mode; an apply is its own conclusion.
-fn next_lines(mode: &str) -> Vec<String> {
-    let verify = "rk worktree prune --verify confirms each candidate against the forge";
+fn next_lines(mode: &str, unlinked: usize) -> Vec<String> {
+    let verify = maintenance::verify_line("rk worktree prune", unlinked);
     let apply = "rk worktree prune --apply verifies, then removes each worktree before its branch";
     match mode {
-        "preview" => vec![verify.to_owned(), apply.to_owned()],
+        "preview" => vec![verify, apply.to_owned()],
         "verify" => vec![apply.to_owned()],
         _ => Vec::new(),
     }
@@ -1264,8 +1275,9 @@ fn render(out: Output, rows: &[PruneRow], next: &[String], quiet: bool) {
 /// The count-bearing first line.
 ///
 /// As on the branch side, the line names which signal reported each
-/// seat: a gone upstream is a candidate, and a recorded local
-/// integration and a tip the trunk reaches are proof.
+/// seat: no live upstream of the branch's own is a candidate until the
+/// forge names its request, and a recorded local integration and a tip the
+/// trunk reaches are proof.
 fn header(count: usize, local: usize, reachable: usize) -> String {
     let (noun, reports, carry) = if count == 1 {
         ("1 worktree".to_owned(), "reports", "carries")

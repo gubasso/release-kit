@@ -66,10 +66,12 @@ The work of the seat reaches the trunk through the authority that the record nam
 
 ```bash
 git fetch --prune origin                 # forge integration alone; a local integration reached no remote
-rk worktree prune                        # check: the retired worktree is reported
+rk worktree prune                        # check: the retired worktree is reported, or counted in the --verify line
 rk worktree prune --verify               # check: confirmed, and the row names which proof did it
 rk worktree prune --apply                # check: pruned; the branch and its configuration went with it
 ```
+
+The preview calls no forge. It only counts the branches with no upstream of their own, which includes a branch that tracks the trunk. The verify asks the forge about each one that moved since its creation. A branch with no merged request at its tip gets no row and stays.
 
 The verify names one of three proofs. Each removal rests on one of them:
 

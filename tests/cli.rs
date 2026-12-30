@@ -44361,6 +44361,373 @@ fn reachable_tip_keeps_a_branch_the_trunk_does_not_reach() {
     assert!(names.contains("feat/open-seat"), "{names}");
 }
 
+// ---------------------------------------------------------------------
+// the branches with no upstream of their own, which only the forge knows
+// ---------------------------------------------------------------------
+
+/// Both prune verbs, each with the name of its report's rows.
+const PRUNE_VERBS: [(&str, &str); 2] = [("branches", "branches"), ("worktree", "worktrees")];
+
+/// A branch one commit past its creation with no upstream, where the verb
+/// looks for it: in a linked worktree, or with no seat. Answers its tip.
+fn moved_branch(repo: &Path, verb: &str, name: &str) -> String {
+    if verb == "worktree" {
+        git_in(repo, &["branch", name]);
+        let file = format!("{}.txt", name.replace('/', "-"));
+        commit_one(&seat(repo, name), &file, "feat(hand): work");
+    } else {
+        unseated_branch(repo, name, 1);
+    }
+    tip_of(repo, name)
+}
+
+/// A `gh` that logs the path of each `api` call and then runs `answer`,
+/// a shell fragment that reads the path from `$2`.
+fn logging_gh(answer: &str) -> (tempfile::TempDir, PathBuf) {
+    mock_gh(&format!(
+        "#!/bin/sh\n[ \"$1\" = api ] || exit 1\nprintf '%s\\n' \"$2\" >> \"$0.log\"\n{answer}\n"
+    ))
+}
+
+/// The paths [`logging_gh`] was asked for.
+fn gh_calls(gh: &Path) -> Vec<String> {
+    let text = std::fs::read_to_string(gh.with_file_name("gh.log")).unwrap_or_default();
+    text.lines().map(str::to_owned).collect()
+}
+
+/// The answer that names request 8 with this head.
+fn request_answer(head: &str, merged_at: &str) -> String {
+    format!("printf '[{{\"number\":8,\"merged_at\":{merged_at},\"head\":{{\"sha\":\"{head}\"}}}}]'")
+}
+
+/// The answer that names request 8, merged with this head.
+fn merged_answer(head: &str) -> String {
+    request_answer(head, "\"2026-01-01T00:00:00Z\"")
+}
+
+/// One prune run against a stand-in forge: its rows and its report.
+fn prune_rows(
+    repo: &Path,
+    (verb, key): (&str, &str),
+    mode: &[&str],
+    gh: &Path,
+) -> (Vec<serde_json::Value>, serde_json::Value) {
+    let out = rk_scrubbed()
+        .args([verb, "prune", "--json"])
+        .args(mode)
+        .arg("--target")
+        .arg(repo)
+        .env("RK_GH_BIN", gh)
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let report: serde_json::Value = serde_json::from_slice(&out).expect("one JSON object");
+    let rows = report[key].as_array().expect("rows").clone();
+    (rows, report)
+}
+
+/// A squash merge whose branch has no upstream of its own, unset or the
+/// trunk itself: the preview counts it offline, the verify confirms it,
+/// and the apply removes it, with one call for each run.
+///
+/// SATISFIES maintenance:gone-is-a-candidate-not-proof
+/// SATISFIES maintenance:one-merge-proof-authorizes-both-removals
+#[test]
+fn no_upstream_of_its_own_retires_on_the_merged_request() {
+    for verb in PRUNE_VERBS {
+        for tracks_trunk in [false, true] {
+            let (_parent, repo) = worktree_fixture();
+            let tip = moved_branch(&repo, verb.0, "feat/merged");
+            if tracks_trunk {
+                git_in(
+                    &repo,
+                    &["update-ref", "refs/remotes/origin/master", "master"],
+                );
+                git_in(
+                    &repo,
+                    &["branch", "-q", "-u", "origin/master", "feat/merged"],
+                );
+            }
+            let (_mock, gh) = logging_gh(&merged_answer(&tip));
+
+            let (rows, report) = prune_rows(&repo, verb, &[], &gh);
+            assert!(rows.is_empty(), "{report}");
+            let line = report["next"][0].as_str().expect("a line");
+            assert!(
+                line.ends_with("also asks it about 1 branch with no upstream of its own"),
+                "{report}"
+            );
+            assert!(gh_calls(&gh).is_empty(), "the preview is offline");
+
+            let (rows, report) = prune_rows(&repo, verb, &["--verify"], &gh);
+            assert_eq!(rows.len(), 1, "{report}");
+            assert_eq!(rows[0]["status"], "confirmed", "{report}");
+            assert_eq!(rows[0]["proof"], "#8", "{report}");
+            assert_eq!(rows[0]["proof_kind"], "request", "{report}");
+            assert_eq!(
+                gh_calls(&gh),
+                [format!("repos/acme/widget/commits/{tip}/pulls")]
+            );
+            assert!(branch_names(&repo).contains("feat/merged"));
+
+            let out = rk_scrubbed()
+                .args([verb.0, "prune", "--apply", "--target"])
+                .arg(&repo)
+                .env("RK_GH_BIN", &gh)
+                .assert()
+                .success()
+                .stdout(predicate::str::contains("(#8)"))
+                .stderr(predicate::str::contains(
+                    "asking the forge about 1 branch with no upstream of its own",
+                ));
+            let text = String::from_utf8_lossy(&out.get_output().stdout).into_owned();
+            assert!(!text.contains("remote branch that is gone"), "{text}");
+            assert!(!branch_names(&repo).contains("feat/merged"));
+            assert!(!repo.with_file_name("widget@feat-merged").exists());
+        }
+    }
+}
+
+/// The preview counts exactly the branches a verify asks about, `--quiet`
+/// stays silent over them, and each asked branch costs one call. A fresh
+/// branch, a protected one, and one that tracks another live branch are
+/// not asked about, even where the forge would confirm each of them.
+///
+/// SATISFIES maintenance:a-prune-report-covers-cleanup-not-inventory
+#[test]
+fn no_upstream_of_its_own_is_counted_and_asked_once_each() {
+    for verb in PRUNE_VERBS {
+        let (_parent, repo) = worktree_fixture();
+        // The forge names every asked tip as a merged head.
+        let (_mock, gh) = logging_gh(
+            "sha=${2%/pulls}; sha=${sha##*/}\nprintf '[{\"number\":8,\"merged_at\":\"2026-01-01T00:00:00Z\",\"head\":{\"sha\":\"%s\"}}]' \"$sha\"",
+        );
+        git_in(&repo, &["branch", "feat/fresh"]);
+        moved_branch(&repo, verb.0, "release/1.2");
+        let live = moved_branch(&repo, verb.0, "feat/live");
+        // A name that ends in the trunk's is another branch, not the trunk.
+        git_in(
+            &repo,
+            &["update-ref", "refs/remotes/origin/feat/master", &live],
+        );
+        git_in(
+            &repo,
+            &["branch", "-q", "-u", "origin/feat/master", "feat/live"],
+        );
+        if verb.0 == "worktree" {
+            seat(&repo, "feat/fresh");
+            // The worktree verb leaves a branch with no seat alone.
+            unseated_branch(&repo, "feat/unseated", 1);
+        }
+        let (rows, report) = prune_rows(&repo, verb, &["--verify"], &gh);
+        assert!(rows.is_empty(), "{report}");
+        assert!(gh_calls(&gh).is_empty(), "{:?}", gh_calls(&gh));
+        let (_, report) = prune_rows(&repo, verb, &[], &gh);
+        assert_eq!(
+            report["next"][0],
+            format!(
+                "rk {} prune --verify confirms each candidate against the forge",
+                verb.0
+            )
+        );
+
+        let mut asked: Vec<String> = ["feat/one", "feat/two"]
+            .iter()
+            .map(|name| moved_branch(&repo, verb.0, name))
+            .map(|tip| format!("repos/acme/widget/commits/{tip}/pulls"))
+            .collect();
+        let preview = |quiet: &[&str]| {
+            let out = rk_scrubbed()
+                .args([verb.0, "prune"])
+                .args(quiet)
+                .arg("--target")
+                .arg(&repo)
+                .env("RK_GH_BIN", &gh)
+                .assert()
+                .success();
+            String::from_utf8_lossy(&out.get_output().stdout).into_owned()
+        };
+        let text = preview(&[]);
+        assert!(
+            text.contains("about 2 branches with no upstream of their own"),
+            "{text}"
+        );
+        assert_eq!(preview(&["--quiet"]), "");
+        assert!(gh_calls(&gh).is_empty(), "the preview is offline");
+
+        rk_scrubbed()
+            .args([verb.0, "prune", "--apply", "--quiet", "--target"])
+            .arg(&repo)
+            .env("RK_GH_BIN", &gh)
+            .assert()
+            .success()
+            .stderr(predicate::str::contains("asking the forge").not());
+        let mut calls = gh_calls(&gh);
+        calls.sort();
+        asked.sort();
+        assert_eq!(calls, asked);
+        let names = branch_names(&repo);
+        for kept in ["feat/fresh", "release/1.2", "feat/live"] {
+            assert!(names.contains(kept), "{names}");
+        }
+        assert!(!names.contains("feat/one") && !names.contains("feat/two"));
+    }
+}
+
+/// Only a merged request with this exact head retires the branch. An
+/// answer without one is work in progress and gives no row, and a forge
+/// that does not answer gives an unknown row.
+///
+/// SATISFIES maintenance:forge-unavailability-never-authorizes-deletion
+#[test]
+fn no_upstream_of_its_own_stays_without_a_merged_head() {
+    for verb in PRUNE_VERBS {
+        let (_parent, repo) = worktree_fixture();
+        let merged = moved_branch(&repo, verb.0, "feat/open");
+        // One commit past the merged head.
+        let seated = repo.with_file_name("widget@feat-open");
+        if verb.0 == "branches" {
+            seat(&repo, "feat/open");
+        }
+        commit_one(&seated, "later.txt", "feat(hand): later");
+        if verb.0 == "branches" {
+            git_in(
+                &repo,
+                &["worktree", "remove", seated.to_str().expect("utf-8")],
+            );
+        }
+        let tip = tip_of(&repo, "feat/open");
+        let progress = [
+            "printf '[]'".to_owned(),
+            "echo 'gh: Not Found (HTTP 404)' >&2; exit 1".to_owned(),
+            NO_COMMIT.to_owned(),
+            merged_answer(&merged),
+            request_answer(&tip, "null"),
+        ];
+        for answer in &progress {
+            let (_mock, gh) = logging_gh(answer);
+            let (rows, report) = prune_rows(&repo, verb, &["--apply"], &gh);
+            assert!(rows.is_empty(), "{answer}: {report}");
+            assert_eq!(gh_calls(&gh).len(), 1, "{answer}");
+        }
+        // An outage, and a 422 that says nothing about the commit.
+        for answer in [
+            "echo 'error connecting to api.github.com' >&2; exit 1",
+            "echo 'gh: Validation Failed (HTTP 422)' >&2; exit 1",
+        ] {
+            let (_mock, gh) = logging_gh(answer);
+            let (rows, report) = prune_rows(&repo, verb, &["--apply"], &gh);
+            assert_eq!(rows.len(), 1, "{answer}: {report}");
+            assert_eq!(rows[0]["status"], "unknown", "{answer}: {report}");
+        }
+        assert_eq!(tip_of(&repo, "feat/open"), tip);
+        assert_eq!(seated.exists(), verb.0 == "worktree");
+    }
+}
+
+/// The merged request of the exact head is the proof, so a remote branch
+/// that still stands does not keep the local one.
+#[test]
+fn no_upstream_of_its_own_retires_beside_a_standing_remote_branch() {
+    let (_parent, repo) = worktree_fixture();
+    let tip = moved_branch(&repo, "branches", "feat/merged");
+    git_in(
+        &repo,
+        &["update-ref", "refs/remotes/origin/feat/merged", &tip],
+    );
+    let (_mock, gh) = logging_gh(&merged_answer(&tip));
+    let (rows, report) = prune_rows(&repo, PRUNE_VERBS[0], &["--apply"], &gh);
+    assert_eq!(rows[0]["status"], "deleted", "{report}");
+    assert!(!branch_names(&repo).contains("feat/merged"));
+}
+
+/// The same squash merge at GitLab, read from the merge requests of the
+/// commit.
+#[test]
+fn no_upstream_of_its_own_retires_on_a_gitlab_merge_request() {
+    let (_parent, repo) = fixture_with_origin("https://gitlab.com/acme/widget.git");
+    let tip = moved_branch(&repo, "branches", "feat/merged");
+    let (mock, gh) = mock_gh(&format!(
+        "#!/bin/sh\n[ \"$1\" = --version ] && {{ echo 'glab 1.114.0 (abcdef0)'; exit 0; }}\ncase \"$*\" in\n'api projects/acme%2Fwidget/repository/commits/{tip}/merge_requests') printf '[{{\"iid\":4,\"state\":\"merged\",\"sha\":\"{tip}\"}}]' ;;\n*) echo 'glab: 404 Not Found (HTTP 404)' >&2; exit 1 ;;\nesac\n"
+    ));
+    let glab = mock.path().join("glab");
+    std::fs::rename(gh, &glab).expect("the stand-in takes its name");
+    rk_scrubbed()
+        .args(["branches", "prune", "--apply", "--target"])
+        .arg(&repo)
+        .env("RK_GLAB_BIN", &glab)
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("deleted (!4)"));
+    assert!(!branch_names(&repo).contains("feat/merged"));
+}
+
+/// What `gh` prints for a commit that was never pushed.
+const NO_COMMIT: &str = "echo 'gh: No commit found for SHA: 0 (HTTP 422)' >&2; exit 1";
+
+/// A merged request is a proof like any other, so the guards still hold:
+/// a dirty seat stays and names its dirt, and the branch verb leaves a
+/// seated branch to its worktree.
+///
+/// SATISFIES maintenance:a-dirty-or-locked-worktree-is-never-removed
+#[test]
+fn no_upstream_of_its_own_keeps_every_guard() {
+    let (_parent, repo) = worktree_fixture();
+    let tip = moved_branch(&repo, "worktree", "feat/merged");
+    let seated = repo.with_file_name("widget@feat-merged");
+    std::fs::write(seated.join("dirt"), "y\n").expect("the dirt writes");
+    let (_mock, gh) = logging_gh(&merged_answer(&tip));
+    let (rows, report) = prune_rows(&repo, PRUNE_VERBS[1], &["--apply"], &gh);
+    assert_eq!(rows[0]["status"], "kept", "{report}");
+    assert_eq!(rows[0]["detail"], "uncommitted changes", "{report}");
+    let (rows, report) = prune_rows(&repo, PRUNE_VERBS[0], &["--apply"], &gh);
+    assert_eq!(rows[0]["status"], "worktree-bound", "{report}");
+    assert!(seated.join("dirt").exists());
+    assert_eq!(tip_of(&repo, "feat/merged"), tip);
+}
+
+/// A clone whose forge cannot be resolved still prunes on its local
+/// proofs, with one warning about the branches it did not ask about.
+/// Where a gone candidate needs the forge, the run still refuses.
+///
+/// SATISFIES maintenance:forge-unavailability-never-authorizes-deletion
+#[test]
+fn no_upstream_of_its_own_needs_no_forge_to_prune_the_rest() {
+    for (verb, _) in PRUNE_VERBS {
+        // A bare origin on the filesystem names no forge.
+        let (_parent, repo) = seatable_fixture();
+        moved_branch(&repo, verb, "feat/hand");
+        git_in(&repo, &["merge", "--ff-only", "-q", "feat/hand"]);
+        moved_branch(&repo, verb, "feat/open");
+        let apply = || {
+            rk_scrubbed()
+                .args([verb, "prune", "--apply", "--target"])
+                .arg(&repo)
+                .assert()
+        };
+        let out = apply().success();
+        let stderr = String::from_utf8_lossy(&out.get_output().stderr).into_owned();
+        assert_eq!(stderr.matches("warning:").count(), 1, "{stderr}");
+        assert!(
+            stderr.contains("not asked about 1 branch with no upstream of its own: no forge"),
+            "{stderr}"
+        );
+        let names = branch_names(&repo);
+        assert!(!names.contains("feat/hand"), "{names}");
+        assert!(names.contains("feat/open"), "{names}");
+
+        gone_branch(&repo, "feat/gone");
+        if verb == "worktree" {
+            seat(&repo, "feat/gone");
+        }
+        apply()
+            .code(73)
+            .stderr(predicate::str::contains("no forge detected"));
+    }
+}
+
 // ---------------------------------------------------------------------------
 // The merge form at the forge: the protection policy and the forge gate
 

@@ -10,7 +10,14 @@
 //! parsing and classification only. The report-closing rule the two prune
 //! verbs share lives here too, so the pair cannot fork.
 
+use std::path::PathBuf;
+
 use camino::Utf8Path;
+
+use crate::branches::{Branch, Class};
+use crate::detect::Forge;
+use crate::error::RkError;
+use crate::output::Output;
 
 /// The outcome of deleting one branch at a verified tip.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -185,6 +192,116 @@ fn creation_of(target: &Utf8Path, branch: &str) -> Option<String> {
     let path = String::from_utf8_lossy(&answer.stdout).trim().to_owned();
     let text = std::fs::read_to_string(path).ok()?;
     crate::branches::creation_entry(&text)
+}
+
+/// Whether only a question to the forge can find this branch's merge: it
+/// has no upstream of its own, it is not protected, and it moved since
+/// its creation.
+///
+/// The caller asks only where no local proof covers the tip. A branch
+/// still at its creation commit is new, even where that commit is the
+/// head of a merged request, and one with no creation entry cannot be
+/// told from it, so neither is asked about.
+///
+/// SATISFIES maintenance:gone-is-a-candidate-not-proof
+#[must_use]
+pub fn needs_forge_answer(target: &Utf8Path, trunk: &str, branch: &Branch) -> bool {
+    branch.lacks_own_upstream(trunk)
+        && branch.name != trunk
+        && !branch.name.starts_with(crate::branches::PROTECTED_PREFIX)
+        && creation_of(target, &branch.name).is_some_and(|created| created != branch.tip)
+}
+
+/// The branches [`needs_forge_answer`] names, counted for a line of text.
+fn counted(count: usize) -> String {
+    if count == 1 {
+        "1 branch with no upstream of its own".to_owned()
+    } else {
+        format!("{count} branches with no upstream of their own")
+    }
+}
+
+/// The preview's `--verify` line for one prune verb, with the count of
+/// branches that the preview, which stays offline, did not ask about.
+#[must_use]
+pub fn verify_line(verb: &str, unlinked: usize) -> String {
+    let line = format!("{verb} --verify confirms each candidate against the forge");
+    if unlinked == 0 {
+        return line;
+    }
+    format!("{line}, and also asks it about {}", counted(unlinked))
+}
+
+/// The forge both prune verbs ask, resolved once for a run.
+#[derive(Debug)]
+pub struct ForgeProof {
+    cli: PathBuf,
+    forge: Forge,
+    repo: String,
+}
+
+impl ForgeProof {
+    fn resolve(
+        target: &Utf8Path,
+        forge_flag: Option<&str>,
+        repo_flag: Option<&str>,
+    ) -> Result<Self, RkError> {
+        let resolved = crate::landing::resolve(target, forge_flag, repo_flag)?;
+        let forge = Forge::parse(&resolved.forge)
+            .ok_or_else(|| RkError::Usage(format!("unknown forge '{}'", resolved.forge)))?;
+        let repo = resolved.repo.ok_or_else(crate::landing::repo_unresolved)?;
+        let cli = crate::setup::context::resolve_cli(forge)?;
+        Ok(Self { cli, forge, repo })
+    }
+
+    /// Resolve the forge where this run has a question for it.
+    ///
+    /// `candidate` says that a gone branch waits for its answer, and
+    /// `unlinked` counts the branches with no upstream of their own.
+    ///
+    /// # Errors
+    ///
+    /// The resolution failure, where a gone candidate needs the forge.
+    /// Without one it is a warning, because a clone with no forge still
+    /// prunes on its local proofs.
+    ///
+    /// SATISFIES maintenance:forge-unavailability-never-authorizes-deletion
+    pub fn open(
+        target: &Utf8Path,
+        (forge_flag, repo_flag): (Option<&str>, Option<&str>),
+        candidate: bool,
+        unlinked: usize,
+        quiet: bool,
+        out: Output,
+    ) -> Result<Option<Self>, RkError> {
+        if !candidate && unlinked == 0 {
+            return Ok(None);
+        }
+        match Self::resolve(target, forge_flag, repo_flag) {
+            Ok(forge) => {
+                if unlinked > 0 && !quiet {
+                    out.frame(format!("asking the forge about {}", counted(unlinked)));
+                }
+                Ok(Some(forge))
+            }
+            Err(err) if candidate => Err(err),
+            Err(err) => {
+                out.warn(format!(
+                    "the forge was not asked about {}: {}",
+                    counted(unlinked),
+                    err.diagnostic().message
+                ));
+                Ok(None)
+            }
+        }
+    }
+
+    /// Ask about one tip.
+    #[must_use]
+    pub fn ask(&self, target: &Utf8Path, tip: &str) -> Class {
+        let target = target.as_std_path();
+        crate::branches::merged_request_for(&self.cli, target, self.forge, &self.repo, tip)
+    }
 }
 
 /// Whether the trunk reaches one commit.

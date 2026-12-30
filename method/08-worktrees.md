@@ -53,6 +53,8 @@ Pruning rests on the same proof as branch pruning. Three proofs are admissible:
 - A locally recorded integration whose recorded branch tip equals it.
 - A trunk that reaches the current tip of the branch, after the branch moved from where it started.
 
+A gone upstream only points at a branch to ask about. A branch has no upstream of its own when none is set or when its upstream is the trunk. Such a branch gives no sign after a squash merge. So the preview counts those branches, and `--verify` and `--apply` ask the forge about each one by its tip. The merged request must record exactly that tip. Without one, the branch is work in progress and stays.
+
 The third proof needs no record and no forge answer. The branch's own reflog proves the creation: its entry with an all-zero old object ID names the commit where the branch started. A fresh branch still at that commit is not merged, only new. A branch whose creation entry expired gives no third proof. The third proof holds after each of these:
 
 - A local rebase integration.

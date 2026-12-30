@@ -15,8 +15,8 @@ pub struct BranchesArgs {
 #[derive(Debug, Subcommand)]
 pub enum BranchesAction {
     /// Report the local branches whose remote branch is gone, or that a
-    /// local integration or the trunk already carries; delete only the
-    /// proven ones, and only under --apply.
+    /// local integration, the trunk, or a merged request already carries;
+    /// delete only the proven ones, and only under --apply.
     Prune {
         /// The repository to read.
         #[arg(long, default_value = ".")]
@@ -32,12 +32,12 @@ pub enum BranchesAction {
         forge: Option<String>,
 
         /// Confirm each candidate against the forge's merged requests,
-        /// deleting nothing.
+        /// deleting nothing. It also asks about each moved branch with no
+        /// upstream of its own.
         #[arg(long)]
         verify: bool,
 
-        /// Confirm each candidate, then delete the confirmed branches
-        /// with git branch -D.
+        /// Ask as --verify does, then delete the confirmed branches.
         #[arg(long)]
         apply: bool,
 

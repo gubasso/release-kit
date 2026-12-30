@@ -54,9 +54,9 @@ pub enum WorktreeAction {
     },
 
     /// Report the worktrees a merge retired — stale records, gone
-    /// upstreams, and branches a local integration or the trunk already
-    /// carries, never healthy seats — and remove only the proven ones, and
-    /// only under --apply.
+    /// upstreams, and branches a local integration, the trunk, or a merged
+    /// request already carries, never healthy seats — and remove only the
+    /// proven ones, and only under --apply.
     Prune {
         /// The repository to read; any of its worktrees names it.
         #[arg(long, default_value = ".")]
@@ -72,11 +72,12 @@ pub enum WorktreeAction {
         forge: Option<String>,
 
         /// Confirm each candidate against the forge's merged requests,
-        /// removing nothing.
+        /// removing nothing. It also asks about each moved branch with no
+        /// upstream of its own.
         #[arg(long)]
         verify: bool,
 
-        /// Confirm each candidate, then remove the worktree before its
+        /// Ask as --verify does, then remove the worktree before its
         /// branch, and clear the stale records.
         #[arg(long)]
         apply: bool,
