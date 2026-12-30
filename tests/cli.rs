@@ -10301,6 +10301,47 @@ fn an_adoption_without_an_answer_records_no_workflow_guards() {
     );
 }
 
+/// A target that carries the guards and lost its record refuses with the
+/// flag it needs, and that flag adopts it. A target without the guards
+/// refuses with no such hint, also where an edited glossary stayed behind.
+///
+/// SATISFIES landing:an-adoption-writes-the-record-and-nothing-else
+#[test]
+fn a_refused_adoption_names_the_workflow_guards_flag() {
+    let hint = "rk adopt --workflow-guards";
+    let adopt = |target: &Path, flags: &[&str]| {
+        rk().args(PRODUCTION_ADOPT)
+            .args(flags)
+            .arg("--target")
+            .arg(target)
+            .assert()
+    };
+    let target = plan_target();
+    land_rust_guarded(target.path()).success();
+    std::fs::remove_dir_all(target.path().join(".release-kit")).expect("the record removes");
+    adopt(target.path(), &[])
+        .code(73)
+        .stderr(predicate::str::contains(hint));
+    adopt(target.path(), &["--workflow-guards", "--apply"]).success();
+    assert_eq!(
+        read_manifest(target.path())["capabilities"]["workflow_guards"],
+        true
+    );
+
+    let plain = plan_target();
+    land_rust_unguarded(plain.path()).success();
+    std::fs::remove_dir_all(plain.path().join(".release-kit")).expect("the record removes");
+    std::fs::copy(
+        target.path().join("GLOSSARY.md"),
+        plain.path().join("GLOSSARY.md"),
+    )
+    .expect("the glossary copies");
+    std::fs::remove_file(plain.path().join("AGENTS.md")).expect("the file removes");
+    adopt(plain.path(), &[])
+        .code(73)
+        .stderr(predicate::str::contains(hint).not());
+}
+
 /// A first landing answered `off` lands what the release process needs and
 /// none of the workflow guards: no glossary, no policy lines, no workflow
 /// hooks. The record and the configuration both state the answer.

@@ -182,7 +182,17 @@ pub fn run(args: &AdoptArgs) -> Result<(), RkError> {
     let checkout_mode = params.checkout_mode();
 
     let mut prepared = apply::prepare(&held, None, &params, config.as_ref())?;
-    let files = verify(&held, checkout_mode, &mut prepared, &args.replace)?;
+    let guards_unanswered = !params.workflow_guards()
+        && config
+            .as_ref()
+            .is_none_or(|config| config.capabilities.workflow_guards.is_none());
+    let files = verify(
+        &held,
+        checkout_mode,
+        &mut prepared,
+        &args.replace,
+        guards_unanswered,
+    )?;
     // Every destination verified, so what the decision pass read as an
     // unattributed whole file is a file the agent brought to the
     // projection: the adoption records it and writes nothing else.
@@ -322,11 +332,23 @@ fn report(
     })
 }
 
+/// Whether the release-kit hook block at the target carries the workflow
+/// guards, by a hook that belongs to them alone. `GLOSSARY.md` is no such
+/// evidence: an edited one stays behind when the guards are turned off.
+fn carries_the_guards(held: &apply::Held) -> bool {
+    landing::read_recorded(held.base(), crate::projection::HOOKS_DESTINATION)
+        .ok()
+        .flatten()
+        .is_some_and(|block| String::from_utf8_lossy(&block).contains("id: rk-branch-name"))
+}
+
 /// The verification pass: every candidate checked against the disk,
 /// every failure collected before the one refusal, so an operator
 /// resolves everything and re-runs once. A rendered mismatch or a missing
 /// expected file `replace` names is the operator's answered conflict: it
-/// joins the replacements instead of the refusal.
+/// joins the replacements instead of the refusal. Where no answer states
+/// the workflow guards and the target carries them, the refusal names the
+/// flag that adopts them.
 ///
 /// SATISFIES landing:an-adoption-writes-the-record-and-nothing-else
 #[allow(
@@ -338,6 +360,7 @@ fn verify(
     checkout_mode: CheckoutMode,
     prepared: &mut Prepared,
     replace: &[String],
+    guards_unanswered: bool,
 ) -> Result<Vec<FileEntry>, RkError> {
     let named = |destination: &str| replace.iter().any(|path| path == destination);
     let mut answered: Vec<String> = Vec::new();
@@ -453,8 +476,13 @@ fn verify(
             checkout_mode.as_str()
         ))
         .action(format!(
-            "align first: rk stage --target {} stages the candidate for a byte comparison, and the rk-setup skill carries the migration that brings each destination to it; then re-run, or select the other candidate with --checkout-mode, --integration, or --release-style{}",
+            "align first: rk stage --target {} stages the candidate for a byte comparison, and the rk-setup skill carries the migration that brings each destination to it; then re-run, or select the other candidate with --checkout-mode, --integration, or --release-style{}{}",
             target,
+            if guards_unanswered && carries_the_guards(held) {
+                ". This target carries the workflow guards: rk adopt --workflow-guards adopts them, or rk stage --workflow-guards where the adoption reads a stage"
+            } else {
+                ""
+            },
             // A policy the target wrote its own contact into is the one
             // mismatch a committed answer resolves rather than an edit:
             // naming the keys turns a dead end into the next step.

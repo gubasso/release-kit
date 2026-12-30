@@ -206,7 +206,7 @@ Verify: `cargo nextest run -E 'test(/^assess_/) or test(status_reports_each_of_t
 
 ### `landing:an-adoption-writes-the-record-and-nothing-else` — An adoption writes the record and the absent skills alone
 
-`rk adopt` MUST verify every `rendered` destination byte for byte against this binary's projection, refuse listing every mismatch and every missing expected file the operator did not name with `--replace` in one run, create each skill file whose package folder is absent, because no operator content can sit in a folder that does not exist, save each named file's bytes before it writes the candidate there, and end a successful pass with the config and then the receipt, last, inside `.release-kit/`, with its origin stating the adoption, leaving every destination the operator did not name untouched.
+`rk adopt` MUST verify every `rendered` destination byte for byte against this binary's projection, refuse listing every mismatch and every missing expected file the operator did not name with `--replace` in one run, name `--workflow-guards` in that refusal where the target carries the workflow guards and no flag and no configuration answers for them, create each skill file whose package folder is absent, because no operator content can sit in a folder that does not exist, save each named file's bytes before it writes the candidate there, and end a successful pass with the config and then the receipt, last, inside `.release-kit/`, with its origin stating the adoption, leaving every destination the operator did not name untouched.
 
 #### Scenario: A target an older release landed is adopted
 
@@ -214,7 +214,7 @@ Verify: `cargo nextest run -E 'test(/^assess_/) or test(status_reports_each_of_t
 - WHEN `rk adopt --stage <root> --apply` runs, then runs again with `--replace` naming the workflow
 - THEN the first run refuses naming the workflow, and the second saves its bytes, writes the candidate there, writes the manifest with `origin` set to `adopt`, and leaves every other destination unchanged
 
-Verify: `cargo nextest run -E 'test(an_adoption_replaces_only_the_named_file_and_the_copy_outlives_the_stage) or test(a_missing_receipt_routes_init_adopt_and_upgrade_by_classification) or test(adoption_of_a_pre_skill_target_brings_the_skills)'`
+Verify: `cargo nextest run -E 'test(an_adoption_replaces_only_the_named_file_and_the_copy_outlives_the_stage) or test(a_refused_adoption_names_the_workflow_guards_flag) or test(a_missing_receipt_routes_init_adopt_and_upgrade_by_classification) or test(adoption_of_a_pre_skill_target_brings_the_skills)'`
 
 ### `landing:a-block-destination-owns-its-marked-lines-alone` — A block destination owns its marked lines alone
 

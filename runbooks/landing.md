@@ -140,7 +140,7 @@ rk adopt --stage <stage> --target . --apply       # adding --replace <path> for 
 - exit 73 naming collisions: nothing was written. Return to step 3 with the named conflicts.
 - exit 64 naming `--replace <path>`: the path is no conflict this landing has. Read the row in step 2b again.
 - exit 73 naming the stage's version or target: the stage came from another binary or another target. Stage again with this binary, then compare.
-- exit 73 from `rk adopt` naming a destination as `expected and missing` or differing: the operator has not named it. Return to step 3, or land through `rk init` where the target holds no release mechanism.
+- exit 73 from `rk adopt` naming a destination as `expected and missing` or differing: the operator has not named it. Where the refusal names `--workflow-guards`, the target carries the workflow guards: stage again with that flag. Else return to step 3, or land through `rk init` where the target holds no release mechanism.
 - exit 64 naming the style: a pre-style record. Pass `--release-style <style>`, asked of the operator where the config is silent.
 - exit 73 naming the release automation: the profile asks for a release this binary does not carry at its driver and forge. The refusal names the tuples it does carry; the answer is an available pair or another release mode, never a flag that forces past it.
 - exit 73 naming a newer `rk_version`: the target is ahead of this binary, and the operator installs the named version.

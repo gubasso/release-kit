@@ -120,7 +120,7 @@ A landing always lands what the release process needs. The rules that only shape
 - The merge cleanup.
 - The reminder of step 1.
 
-A first landing takes them unless the answer is no, for each release mode. A project that has its own rules for this answers no with `rk init --workflow-guards off`. Step 1 runs before the landing and reads the same answer, so `capabilities.workflow_guards = false` in the configuration states it for both. `rk upgrade --workflow-guards on` or `off` changes the answer later, and an upgrade never changes a recorded one. A target that landed before the capability existed keeps the guards until its operator answers. An adoption records them only where the target already carries them.
+A first landing takes them unless the answer is no, for each release mode. A project that has its own rules for this answers no with `rk init --workflow-guards off`. Step 1 runs before the landing and reads the same answer, so `capabilities.workflow_guards = false` in the configuration states it for both. `rk upgrade --workflow-guards on` or `off` changes the answer later, and an upgrade never changes a recorded one. A target that landed before the capability existed keeps the guards until its operator answers. An adoption records them only with `--workflow-guards`, so pass that flag where the target already carries them.
 
 The landing records three more values without a question, each with a default:
 
