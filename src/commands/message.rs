@@ -29,6 +29,8 @@
 //! releasing type, `feat`, `fix`, or `perf`, or mark a breaking change,
 //! because a security update always releases. The classifier is
 //! [`crate::integrate::release_intent`], the one the release engine reads.
+//! A `fixup!`, `squash!`, or `amend!` commit takes no such judgment,
+//! because it folds into the commit that carries the type.
 
 use std::io::Read as _;
 use std::io::Write as _;
@@ -223,7 +225,10 @@ pub(crate) fn judge(
         });
     }
     // SATISFIES release-engine:an-advisory-takes-a-releasing-type
+    // A marked commit folds into the commit that carries the type.
+    let marked = matches!(kind, MessageKind::Commit) && is_fold_marker(title);
     if !exempt
+        && !marked
         && judgment.scope_required
         && let Some((line, id)) = advisory(text, kind, title)
     {
@@ -275,6 +280,14 @@ pub(crate) fn judge(
     );
     findings.sort_by_key(|finding| finding.line);
     (findings, no_repo)
+}
+
+/// Whether a commit subject marks a correction that
+/// `git rebase --autosquash` folds into the commit it corrects.
+pub(crate) fn is_fold_marker(subject: &str) -> bool {
+    ["fixup! ", "squash! ", "amend! "]
+        .iter()
+        .any(|marker| subject.starts_with(marker))
 }
 
 /// Whether the release bot's exemption applies to one title.

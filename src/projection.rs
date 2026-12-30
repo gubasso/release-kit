@@ -2380,12 +2380,14 @@ pub const PRE_COMMIT_LOCAL_TRUNK_COMMIT_GUARD: &str =
 pub const PRE_COMMIT_LOCAL_TRUNK_PUSH_GUARDS: &str =
     "blocks/pre-commit-local-trunk-push-guards.yaml.in";
 
-/// The argument that makes the landed `conventional-pre-commit` hook
-/// require a scope, as the authored message guards carry it.
+/// The line that makes the landed `conventional-pre-commit` hook require a
+/// scope, as the authored message guards carry it.
 ///
 /// A target whose release mode is `none` prefers a scope and does not
-/// require one, so its hook block renders without it.
-pub const FORCE_SCOPE_ARG: &str = ", --force-scope";
+/// require one, so its hook block renders without the line. The hook takes
+/// no `--strict`, which refuses the `fixup!`, `squash!`, and `amend!`
+/// subjects that `git commit --fixup` writes.
+pub const FORCE_SCOPE_ARG: &str = "        args: [--force-scope]\n";
 
 /// One authored block this binary embeds, as text, by its embedded path.
 ///

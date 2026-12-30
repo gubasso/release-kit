@@ -647,7 +647,7 @@ fn rebase_path(args: &IntegrateArgs, out: Output, run: &LocalRun<'_>) -> Result<
     // publication all rest on; it is re-observed after the gate.
     let branch_tip = rev_parse(run.seat, &args.branch)?;
     let commits = branch_commits(run.seat, &trunk_before, &branch_tip, &args.branch)?;
-    refuse_commit_messages(run.seat, &commits, run.scope_required)?;
+    refuse_commit_messages(run.seat, run.trunk, &commits, run.scope_required)?;
     steps.push(format!(
         "judged the message of each of {} commit{}",
         commits.len(),
@@ -731,7 +731,7 @@ fn rebase_preview(args: &IntegrateArgs, out: Output, run: &LocalRun<'_>) -> Resu
     let trunk_before = rev_parse(run.seat, run.trunk)?;
     let branch_tip = rev_parse(run.seat, &args.branch)?;
     let commits = branch_commits(run.seat, &trunk_before, &branch_tip, &args.branch)?;
-    refuse_commit_messages(run.seat, &commits, run.scope_required)?;
+    refuse_commit_messages(run.seat, run.trunk, &commits, run.scope_required)?;
     let steps = vec![
         "no fetch and no lock: a preview refreshes nothing".to_owned(),
         format!(
@@ -855,8 +855,13 @@ fn branch_commits(
 /// `rk message --check` reports. `at` is the seat, for the same reason as
 /// the squash form's: the ignore rules a message is judged against are
 /// the branch's.
+///
+/// The landed stage accepts a `fixup!`, `squash!`, or `amend!` subject
+/// while the branch is open. The trunk takes none, so one refuses here,
+/// and the refusal names the command that folds it.
 fn refuse_commit_messages(
     at: &Utf8Path,
+    trunk: &str,
     commits: &[BranchCommit],
     scope_required: bool,
 ) -> Result<(), RkError> {
@@ -868,6 +873,14 @@ fn refuse_commit_messages(
                 Reason::Usage,
                 format!(
                     "{named} carries no message, and every commit reaches the trunk with its own"
+                ),
+            ));
+        }
+        if crate::commands::message::is_fold_marker(subject) {
+            return Err(refuse(
+                Reason::Usage,
+                format!(
+                    "{named} '{subject}' marks a correction that the branch did not fold; git rebase --autosquash {trunk} folds it into the commit it corrects"
                 ),
             ));
         }
@@ -2448,6 +2461,7 @@ mod tests {
         };
         refuse_commit_messages(
             target,
+            "master",
             &[
                 commit("1111111aaaa", "feat(greeting): add it\n"),
                 commit("2222222bbbb", "fix(greeting): mend it\n\nThe context.\n"),
@@ -2457,6 +2471,7 @@ mod tests {
         .expect("clean messages pass");
         let error = refuse_commit_messages(
             target,
+            "master",
             &[
                 commit("1111111aaaa", "feat(greeting): add it\n"),
                 commit(
@@ -2470,15 +2485,40 @@ mod tests {
         .to_string();
         assert!(error.contains("commit 2222222"), "{error}");
         assert!(error.contains("attribution"), "{error}");
-        let error = refuse_commit_messages(target, &[commit("3333333cccc", "mend it\n")], true)
-            .expect_err("an unscoped subject refuses")
-            .to_string();
+        let error = refuse_commit_messages(
+            target,
+            "master",
+            &[commit("3333333cccc", "mend it\n")],
+            true,
+        )
+        .expect_err("an unscoped subject refuses")
+        .to_string();
         assert!(error.contains("commit 3333333"), "{error}");
         assert!(error.contains("Conventional Commit"), "{error}");
-        let error = refuse_commit_messages(target, &[commit("4444444dddd", "\n")], true)
+        let error = refuse_commit_messages(target, "master", &[commit("4444444dddd", "\n")], true)
             .expect_err("an empty message refuses")
             .to_string();
         assert!(error.contains("carries no message"), "{error}");
+        for marker in ["fixup!", "squash!", "amend!"] {
+            for scope_required in [true, false] {
+                let error = refuse_commit_messages(
+                    target,
+                    "main",
+                    &[commit(
+                        "5555555eeee",
+                        &format!("{marker} feat(a): add it\n"),
+                    )],
+                    scope_required,
+                )
+                .expect_err("a marker left in the branch refuses")
+                .to_string();
+                assert!(error.contains("commit 5555555"), "{error}");
+                assert!(
+                    error.contains("git rebase --autosquash main folds it"),
+                    "{error}"
+                );
+            }
+        }
     }
 
     /// Where the record names no release, a scope is preferred and not
@@ -2517,6 +2557,7 @@ mod tests {
             .expect("a release-less trunk message names no scope");
         refuse_commit_messages(
             target,
+            "master",
             &[BranchCommit {
                 id: "5555555eeee".to_owned(),
                 message: "fix: drop the stale path\n".to_owned(),

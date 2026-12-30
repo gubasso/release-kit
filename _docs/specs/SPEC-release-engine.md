@@ -136,7 +136,7 @@ Verify: `cargo nextest run -E 'test(a_lock_only_fix_deps_opens_a_request) or tes
 
 ### `release-engine:an-advisory-takes-a-releasing-type` — An advisory takes a releasing type
 
-Where the target names a release, `rk message --check`, and with it the landed `rk-message` commit-msg hook and `rk integrate`, MUST report the class `advisory-type` for a message that names a security advisory, `RUSTSEC-<year>-<serial>`, `GHSA-` and three groups of four, or `CVE-<year>-<serial>`, under a type that is not a releasing commit per `release-engine:a-request-needs-a-releasing-commit`. The landed title check on each forge MUST refuse the same title and body, and under the rebase merge form the landed commit check MUST refuse such a commit of the request, because there the commit check is the one every commit reaches the trunk through. Both MUST exempt the release bot's own request. A security update always releases, so its type is `fix(deps)`, also for an update that changes only a shipped lock file.
+Where the target names a release, `rk message --check`, and with it the landed `rk-message` commit-msg hook and `rk integrate`, MUST report the class `advisory-type` for a message that names a security advisory, `RUSTSEC-<year>-<serial>`, `GHSA-` and three groups of four, or `CVE-<year>-<serial>`, under a type that is not a releasing commit per `release-engine:a-request-needs-a-releasing-commit`. The landed title check on each forge MUST refuse the same title and body, and under the rebase merge form the landed commit check MUST refuse such a commit of the request, because there the commit check is the one every commit reaches the trunk through. Both MUST exempt the release bot's own request. A commit whose subject starts with `fixup!`, `squash!`, or `amend!` MUST take no such finding from `rk message`, because it folds into the commit that carries the type. A security update always releases, so its type is `fix(deps)`, also for an update that changes only a shipped lock file.
 
 #### Scenario: A security update typed as a chore
 
@@ -144,7 +144,7 @@ Where the target names a release, `rk message --check`, and with it the landed `
 - WHEN a commit message reads `chore(deps): bump foo` and names `RUSTSEC-2026-0001` in its body
 - THEN `rk message --check` exits 1 with an `advisory-type` finding, and the same message typed `fix(deps):` passes
 
-Verify: `cargo nextest run -E 'test(rk_message_refuses_an_advisory_without_a_releasing_type) or test(the_title_check_refuses_an_advisory_without_a_releasing_type) or test(the_github_commit_gate_refuses_an_advisory_without_a_releasing_type) or test(the_gitlab_commit_gate_refuses_an_advisory_without_a_releasing_type)'`
+Verify: `cargo nextest run -E 'test(rk_message_refuses_an_advisory_without_a_releasing_type) or test(rk_message_accepts_a_fold_marker) or test(the_title_check_refuses_an_advisory_without_a_releasing_type) or test(the_github_commit_gate_refuses_an_advisory_without_a_releasing_type) or test(the_gitlab_commit_gate_refuses_an_advisory_without_a_releasing_type)'`
 
 ### `release-engine:the-bash-release-packs-its-declaration` — The bash release packs its declaration
 

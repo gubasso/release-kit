@@ -4,7 +4,8 @@
 
 - This repository runs the release-kit workflow. `rk method invariants` states what must stay true.
 RK_GLOSSARY_ROUTE- Every commit that reaches the trunk MUST be a Conventional Commit.
-RK_COMMIT_POLICY- Run `rk status` before changing any file `.release-kit/manifest.json` names. Before reading a gap in `rk setup check` as a setup defect, run `rk setup status`. A credential this runtime cannot reach leaves a step unknown, which is an observation boundary and not drift.
+RK_COMMIT_POLICY- It is good practice to fold a correction into the commit of the same branch that it corrects. `git commit --fixup=<commit>` marks it, and `git rebase --autosquash <trunk>` folds it before the integration. A fold rewrites the branch, so it belongs only on a feature branch that nobody else uses. The trunk, a release branch, and every other permanent branch keep their history.
+- Run `rk status` before changing any file `.release-kit/manifest.json` names. Before reading a gap in `rk setup check` as a setup defect, run `rk setup status`. A credential this runtime cannot reach leaves a step unknown, which is an observation boundary and not drift.
 - After an rk pin move, run the upgrade through the rk-setup skill of the rk in the devshell (`rk skill show rk-setup` before `rk upgrade`), never a host copy.
 - The full method is `rk method --list`.
 

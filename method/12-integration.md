@@ -27,6 +27,10 @@ The landing verbs resolve the form by the same precedence as `git.integration`. 
 
 The form decides which messages the trunk keeps, so it decides which messages a gate judges. Under `squash`, the gate judges the one message of the squash commit. Under `rebase`, it judges every commit of the branch, because each one becomes a trunk commit.
 
+Under either form, fold a correction into the commit of the same branch that it corrects, before the integration. `git commit --fixup=<commit>` marks the correction, and `git rebase --autosquash <trunk>` folds it. Under `rebase`, the fold keeps a correction of unreleased work out of the trunk and the changelog. Under `squash`, the trunk is the same either way, and the branch is easier to review. The landed `commit-msg` hook accepts the marked commit. rk folds nothing itself.
+
+A fold rewrites the branch. After it, push your own feature branch again with `git push --force-with-lease`. That push refuses when another person pushed to the branch since your last fetch. Never rewrite the trunk, a release branch, a version branch, another permanent branch, or a branch that another person uses.
+
 `rk integrate` reads the record alone, never the committed configuration. The record is what landed. The hook block that admits or refuses its writes renders from it. So do the routing block that an agent reads and the forge protections that the setup installed. An edited configuration is pending input to the next landing. Taking it at execution time would integrate locally in a target whose installed controls still say forge.
 
 ## The invariant split
@@ -121,17 +125,13 @@ Git offers no compare-and-swap for a checked-out branch that also moves its work
 
 A refresh of a held trunk before the gate can complete and stay unconfirmed. That refuses the integration, and the command says that it refreshed the trunk to its remote tip.
 
-Under `rebase`, the command builds no commit. Its rebase flattens every merge and moves no other branch, whatever the Git configuration asks. The published range holds no merge commit, and the command reads it back before it publishes. It judges the message of every commit between the trunk and the branch tip, and runs no `commit-msg` hook on them. Each commit passed the hooks of its seat when it was made, and a rule that the project added later binds no earlier commit. It stages evidence that names the branch tip, and moves the trunk to that tip by the same publication. The trunk then carries the same commits as the branch, in order. The command refuses `-m` under `rebase`, because every commit keeps its own message.
+Under `rebase`, the command builds no commit. Its rebase flattens every merge and moves no other branch, whatever the Git configuration asks. The published range holds no merge commit, and the command reads it back before it publishes. It judges the message of every commit between the trunk and the branch tip, and runs no `commit-msg` hook on them. Each commit passed the hooks of its seat when it was made, and a rule that the project added later binds no earlier commit. A `fixup!`, `squash!`, or `amend!` commit that is still in the branch refuses, and the refusal names the fold command. It stages evidence that names the branch tip, and moves the trunk to that tip by the same publication. The trunk then carries the same commits as the branch, in order. The command refuses `-m` under `rebase`, because every commit keeps its own message.
 
 The command undoes nothing, because nothing is published early. A trunk that moved under the gate refuses with no ref touched. So does a trunk whose holder changed. Evidence that names a commit the trunk does not reach proves nothing. So a refusal at the last step leaves inert residue, not a false proof.
 
 The command holds two things that a forge would hold for it. First, every message it publishes passes the whole landed `commit-msg` judgment here, because the command that moves the trunk fires no hook. So a message with agent attribution, or with a reference to an ignored path, refuses at the desk before it reaches a permanent history. The squash message is the one trunk message that no `commit-msg` hook saw. So under `squash` the command also writes it to a file and asks git to run the clone's own `commit-msg` hook on it, before it refreshes the trunk. A project that holds its length limits in that hook gets them judged on the squash title too. A clone with no such hook passes. A hook that refuses or rewrites the message refuses the integration, and nothing moves. Second, the command observes the branch before the gate and again after it. The integrated tree and the tip that the evidence certifies are the one object that the gate judged. So a commit that lands in the seat during the transaction refuses. It neither rides in ungated nor leaves evidence for work that the trunk does not carry. A hook that commits or stages a change in the seat also refuses, and the seat stays as the hook left it. [Recovery](./04-recovery.md) gives the repair.
 
-The command never pushes. A preview refreshes nothing, and it runs no hook. It does none of these:
-
-- It takes a lock.
-- It runs a fetch.
-- It moves a ref.
+The command never pushes. A preview refreshes nothing, and it runs no hook. It takes no lock, runs no fetch, and moves no ref.
 
 The trunk push is a separate operator action, and it takes the fast-forward form alone. Where another writer wins the push, the loser does these things in order:
 

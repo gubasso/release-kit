@@ -128,6 +128,9 @@ Verified 2026-09-08, by a read of `conventional_pre_commit/format.py` in the hoo
 
 The tool takes no scope pattern of its own, so the landed hook holds that a scope is present. Two other checks hold the shape beside it: the title check on the forge, and `rk message --check` at the desk.
 
+Verified 2026-12-30, by a read of `hook.py` and `format.py` at v4.5.0 and by a run of the landed hook. `--strict` refuses a subject that starts with `fixup!`, `squash!`, or `amend!`, and one that starts with the word `merge`. Without it, the hook accepts both kinds before it reads the type or the scope. So the landed hook passes no `--strict`, and a correction can carry the marker that `git rebase --autosquash` folds. Git folds in a rebase that is not interactive from 2.44 ([release notes](https://github.com/git/git/blob/v2.44.0/Documentation/RelNotes/2.44.0.txt)).
+
+- <https://github.com/compilerla/conventional-pre-commit/blob/v4.5.0/conventional_pre_commit/hook.py>
 - <https://pre-commit.com/#pre-commit-configyaml---top-level>
 - <https://pre-commit.com/#pre-push>
 - <https://pre-commit.com/#temporarily-disabling-hooks>

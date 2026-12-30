@@ -228,7 +228,7 @@ Verify: `cargo nextest run -E 'test(integrate)'`
 
 ### `git:a-rebase-integration-publishes-the-branch-tip` — A rebase integration publishes the branch tip
 
-Where the recorded merge form is `rebase`, a local integration MUST rebase the branch on the trunk tip, run the gate of `git:the-pre-merge-commit-hook-is-the-pre-integrate-contract`, refuse when the branch moved during the gate, judge the message of every commit between the trunk and the branch tip with the whole landed `commit-msg` judgment and run no `commit-msg` hook on them, because each passed the hooks of its seat when it was made, and move the trunk to the branch tip by the publication of `git:a-local-integration-is-a-transaction`, writing no new commit. Its rebase MUST flatten every merge and move no other ref, whatever the Git configuration asks, and the published range MUST hold no merge commit, whatever the Git configuration: the range is read back before the publication, and a merge commit in it refuses with the trunk unmoved. Its ledger entry MUST name the branch tip as the integrated commit, and it MUST refuse a trunk message given with `-m`, because every commit keeps its own message.
+Where the recorded merge form is `rebase`, a local integration MUST rebase the branch on the trunk tip, run the gate of `git:the-pre-merge-commit-hook-is-the-pre-integrate-contract`, refuse when the branch moved during the gate, judge the message of every commit between the trunk and the branch tip with the whole landed `commit-msg` judgment and run no `commit-msg` hook on them, because each passed the hooks of its seat when it was made, refuse a commit whose subject starts with `fixup!`, `squash!`, or `amend!` with the `git rebase --autosquash` command that folds it, and move the trunk to the branch tip by the publication of `git:a-local-integration-is-a-transaction`, writing no new commit. Its rebase MUST flatten every merge and move no other ref, whatever the Git configuration asks, and the published range MUST hold no merge commit, whatever the Git configuration: the range is read back before the publication, and a merge commit in it refuses with the trunk unmoved. Its ledger entry MUST name the branch tip as the integrated commit, and it MUST refuse a trunk message given with `-m`, because every commit keeps its own message.
 
 #### Scenario: A branch of three commits integrates by rebase
 
@@ -244,9 +244,9 @@ Where the recorded merge form is `rebase`, a local integration MUST rebase the b
 
 #### Scenario: One commit of the branch fails the judgment
 
-- GIVEN the same target, and a branch whose second commit carries agent attribution
+- GIVEN the same target, and a branch whose second commit carries agent attribution or a `fixup!` subject
 - WHEN `rk integrate <branch> --apply` runs, or runs with `-m`
-- THEN it refuses naming that commit, or naming `-m`, and the trunk does not move
+- THEN it refuses naming that commit, with the fold command for a `fixup!` subject, or naming `-m`, and the trunk does not move
 
 Verify: `cargo nextest run -E 'test(rebase_integrate)'`
 

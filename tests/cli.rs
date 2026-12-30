@@ -4114,9 +4114,46 @@ fn the_setup_skill_restates_no_projection_or_manager_matrix() {
 /// The landed block states no agent policy, per
 /// `landing:the-routing-block-states-no-agent-policy`: in every variant
 /// it names no actor and no action an agent or the operator may take,
-/// and carries no sentence ordering one to branch, commit, or merge.
+/// and carries no sentence ordering one to branch, commit, or merge. The
+/// one line on folding a correction is the rule's exception: it stands
+/// word for word in every shape, and no other line names a git command
+/// that writes history.
 #[test]
 fn the_routing_block_states_no_agent_policy() {
+    const FOLD_LINE: &str = "- It is good practice to fold a correction into the commit of the same branch that it corrects. `git commit --fixup=<commit>` marks it, and `git rebase --autosquash <trunk>` folds it before the integration. A fold rewrites the branch, so it belongs only on a feature branch that nobody else uses. The trunk, a release branch, and every other permanent branch keep their history.";
+    for workflow_guards in [true, false] {
+        for merge_form in [
+            release_kit::landing::MergeForm::Squash,
+            release_kit::landing::MergeForm::Rebase,
+        ] {
+            for release in [true, false] {
+                let shape = release_kit::projection::BlockShape {
+                    checkout_mode: release_kit::landing::CheckoutMode::LinkedWorktree,
+                    integration: release_kit::landing::Integration::Local,
+                    merge_form,
+                    workflow_guards,
+                    release,
+                };
+                let block = release_kit::projection::routing_block_of(&shape)
+                    .expect("the binary embeds the block");
+                assert_eq!(
+                    block.lines().filter(|line| *line == FOLD_LINE).count(),
+                    1,
+                    "{shape:?}: {block}"
+                );
+                let rest = block.replace(FOLD_LINE, "");
+                for phrase in [
+                    "git commit",
+                    "git rebase",
+                    "git merge",
+                    "integration",
+                    "rk integrate",
+                ] {
+                    assert!(!rest.contains(phrase), "{shape:?}: '{phrase}': {rest}");
+                }
+            }
+        }
+    }
     for guards in [true, false] {
         let block =
             release_kit::projection::routing_block(guards).expect("the binary embeds the block");
@@ -10584,7 +10621,7 @@ fn the_hook_block_splices_and_lands_whole_and_refuses_reposless() {
         "the target's hooks survive"
     );
     assert!(
-        config.contains("args: [--strict, --force-scope]"),
+        config.contains("        args: [--force-scope]\n"),
         "{config}"
     );
     assert!(!config.contains("--scopes"), "{config}");
@@ -17888,7 +17925,7 @@ fn an_upgrade_drops_the_recorded_scope_vocabulary() {
         ),
         (
             ".pre-commit-config.yaml",
-            "args: [--strict, --force-scope]",
+            "args: [--force-scope]",
             "args: [--strict, --force-scope, --scopes, 'api,cli,guides/release']",
         ),
         (
@@ -17940,7 +17977,7 @@ fn an_upgrade_drops_the_recorded_scope_vocabulary() {
     assert!(!title.contains("api|cli"), "{title}");
     let hooks = std::fs::read_to_string(target.path().join(".pre-commit-config.yaml"))
         .expect("the hook file reads");
-    assert!(hooks.contains("args: [--strict, --force-scope]"), "{hooks}");
+    assert!(hooks.contains("args: [--force-scope]\n"), "{hooks}");
     assert!(!hooks.contains("--scopes"), "{hooks}");
     let agents = std::fs::read_to_string(target.path().join("AGENTS.md")).expect("AGENTS.md reads");
     assert!(
@@ -43940,6 +43977,76 @@ fn rebase_integrate_refuses_a_commit_message_the_judgment_refuses() {
     assert_eq!(rev_parse(&repo, "master"), before);
 }
 
+/// A correction that the branch still holds as a `fixup!` commit refuses,
+/// in the preview and in the apply. The refusal names the fold command and
+/// the trunk does not move. After that command, the same branch
+/// integrates with the same files and no marker.
+///
+/// SATISFIES git:a-rebase-integration-publishes-the-branch-tip
+#[test]
+fn rebase_integrate_refuses_a_marker_and_takes_the_folded_branch() {
+    let (_parent, repo) = rebase_fixture(&[
+        "feat(greeting): add it",
+        "docs(greeting): explain it",
+        "fixup! feat(greeting): add it",
+    ]);
+    let before = rev_parse(&repo, "master");
+    let marker = rev_parse(&repo, "feat/greeting");
+    for flags in [&[][..], &["--apply"][..]] {
+        rk_scrubbed()
+            .args(["integrate", "feat/greeting", "--target"])
+            .arg(&repo)
+            .args(flags)
+            .assert()
+            .code(73)
+            .stderr(predicate::str::contains(format!("commit {}", &marker[..7])))
+            .stderr(predicate::str::contains("git rebase --autosquash master"));
+        assert_eq!(rev_parse(&repo, "master"), before, "{flags:?}");
+    }
+    let tree = git_out(&repo, &["rev-parse", "feat/greeting:"]);
+    git_in(
+        &greeting_seat(&repo),
+        &["rebase", "-q", "--autosquash", "master"],
+    );
+    rebase_integrate_apply(&repo);
+    assert_eq!(
+        git_out(
+            &repo,
+            &[
+                "log",
+                "--reverse",
+                "--format=%s",
+                &format!("{before}..master")
+            ]
+        ),
+        "feat(greeting): add it\ndocs(greeting): explain it"
+    );
+    assert_eq!(git_out(&repo, &["rev-parse", "master:"]), tree);
+}
+
+/// Under `squash` a marker in the branch is no obstacle: the trunk takes
+/// the one squash message and nothing of the marker.
+#[test]
+fn squash_integrate_takes_a_branch_that_holds_a_marker() {
+    let (_parent, repo) = integrate_fixture_shaped(
+        &serde_json::json!({ "mode": "none" }),
+        false,
+        Some("squash"),
+        &["feat(greeting): add it", "fixup! feat(greeting): add it"],
+    );
+    let before = rev_parse(&repo, "master");
+    rk_scrubbed()
+        .args(["integrate", "feat/greeting", "--apply"])
+        .args(["-m", "feat(greeting): add the greeting", "--target"])
+        .arg(&repo)
+        .assert()
+        .success();
+    assert_eq!(
+        git_out(&repo, &["log", "--format=%B", &format!("{before}..master")]).trim(),
+        "feat(greeting): add the greeting"
+    );
+}
+
 /// The rebase form runs no commit-msg hook on its branch commits: each
 /// already passed the hooks of its seat, and a rule that a project added
 /// later binds no commit made before it.
@@ -46101,7 +46208,7 @@ fn assert_workflow_only_landing(repo: &Path) {
     assert_eq!(manifest["capabilities"]["workflow_guards"], true);
     let hooks =
         std::fs::read_to_string(repo.join(".pre-commit-config.yaml")).expect("the hooks read");
-    assert!(hooks.contains("args: [--strict]\n"), "{hooks}");
+    assert!(!hooks.contains("--strict"), "{hooks}");
     assert!(!hooks.contains("--force-scope"), "{hooks}");
     // The status check watches no file only a release lands.
     assert!(!hooks.contains("release-plz"), "{hooks}");
@@ -46318,7 +46425,7 @@ fn workflow_only_message_check_accepts_a_header_with_no_scope() {
     // The landed commit hook of a release keeps the forced scope.
     let hooks = std::fs::read_to_string(releasing.path().join(".pre-commit-config.yaml"))
         .expect("the hooks read");
-    assert!(!hooks.contains("args: [--strict]\n"), "{hooks}");
+    assert!(hooks.contains("args: [--force-scope]\n"), "{hooks}");
 }
 
 /// SATISFIES project-profile:a-release-less-landing-carries-no-release-text
@@ -55410,6 +55517,40 @@ fn rk_message_refuses_an_advisory_without_a_releasing_type() {
     let (ok, classes) =
         message_classes(release_less.path(), &format!("chore(deps): bump foo{body}"));
     assert!(ok, "{classes:?}");
+}
+
+/// SATISFIES landing:the-landed-guards-hold-the-message-content
+///
+/// The `rk-message` hook accepts a correction marked for a fold, with and
+/// without a release, also where it names an advisory, because the commit
+/// it folds into carries the type. The content guards still judge it.
+#[test]
+fn rk_message_accepts_a_fold_marker() {
+    let releasing = message_fixture();
+    write_release_config(
+        releasing.path(),
+        "mode = \"automatic\"\ndriver = \"rust\"\n",
+    );
+    rewrite_gate_record(releasing.path(), |record| {
+        record["profile"] = serde_json::json!({
+            "technologies": ["rust"],
+            "release": { "mode": "automatic", "driver": "rust", "style": "trunk", "line_prefix": "release/" },
+        });
+    });
+    let release_less = message_fixture();
+    for target in [releasing.path(), release_less.path()] {
+        for marker in ["fixup!", "squash!", "amend!"] {
+            for subject in ["feat(greeting): add it", "fix(deps): leave CVE-2026-12345"] {
+                let (ok, classes) = message_classes(target, &format!("{marker} {subject}\n"));
+                assert!(ok, "{marker} {subject}: {classes:?}");
+            }
+            let (ok, classes) = message_classes(
+                target,
+                &format!("{marker} feat(a): add it\n\nCo-Authored-By: Claude <a@b.c>\n"),
+            );
+            assert!(!ok && classes == ["attribution"], "{marker}: {classes:?}");
+        }
+    }
 }
 
 /// SATISFIES release-engine:an-advisory-takes-a-releasing-type

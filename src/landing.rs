@@ -1209,7 +1209,8 @@ mod tests {
     /// The routing block carries what the release process needs in every
     /// capability state, and the workflow guards add only their two
     /// fragments: the glossary route and the commit policy. No state carries a line that tells the project
-    /// how to integrate, start work, or lay out its working copies.
+    /// how to integrate, start work, or lay out its working copies, except
+    /// the one line on folding a correction, which every state carries.
     #[test]
     fn the_routing_block_adds_only_the_policy_lines_under_the_guards() {
         let guarded = routing_block(true);
@@ -1221,6 +1222,7 @@ mod tests {
             for kept in [
                 "runs the release-kit convention",
                 "MUST be a scoped Conventional Commit",
+                "It is good practice to fold a correction",
                 "Never author a tag",
                 "Run `rk status` before changing",
                 "`rk method --list`",
@@ -1469,7 +1471,12 @@ mod tests {
                 );
                 assert_eq!(release_words(&release_less), Vec::<String>::new(), "{at}");
                 if guards {
-                    assert!(release_less.contains("args: [--strict]\n"), "{at}");
+                    assert!(
+                        release_less.contains(
+                            "- id: conventional-pre-commit\n        stages: [commit-msg]\n  - repo: local\n"
+                        ),
+                        "{at}: the hook takes no argument: {release_less}"
+                    );
                 }
                 let releasing = if guards {
                     hooks_block_for(mode, integration)
@@ -1481,7 +1488,17 @@ mod tests {
                     releasing.contains(r"\.pre-commit-config\.yaml$|release-plz\.toml$|dist-workspace\.toml$|cliff\.toml$|VERSION$)'"),
                     "{at}: the release-bearing pattern names the release files a landing writes: {releasing}"
                 );
-                assert_eq!(releasing.contains("--force-scope"), guards, "{at}");
+                assert_eq!(
+                    releasing.contains("        args: [--force-scope]\n"),
+                    guards,
+                    "{at}"
+                );
+                for block in [&release_less, &releasing] {
+                    assert!(
+                        !block.contains("--strict"),
+                        "{at}: --strict refuses the subject of a fixup commit: {block}"
+                    );
+                }
             }
         }
     }

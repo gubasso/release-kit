@@ -7,7 +7,7 @@ The recorded merge form, `git.merge_form`, decides what reaches the trunk under 
 - `squash`, the default, writes one commit for the branch, with the message you give it.
 - `rebase` rebases the branch on the trunk tip and fast-forwards the trunk to it. Every commit of the branch arrives with its own message, and the rebase writes no new commit.
 
-Choose `squash` where one implementation reads best as one trunk commit. Choose `rebase` where every commit of the branch is already a conventional step worth keeping on the trunk. `rk init --merge-form <form>` records the answer. `rk upgrade --merge-form <form> --apply` changes it. A project that never answered keeps `squash`. [Integration](../method/12-integration.md) owns the choice.
+Choose `squash` where one implementation reads best as one trunk commit. Choose `rebase` where every commit of the branch is a conventional step worth keeping on the trunk, once section 1a folded the corrections. `rk init --merge-form <form>` records the answer. `rk upgrade --merge-form <form> --apply` changes it. A project that never answered keeps `squash`. [Integration](../method/12-integration.md) owns the choice.
 
 ## 1. Ready the branch in its seat
 
@@ -17,6 +17,26 @@ You committed the implementation on its short-lived branch, in the seat that [th
 cd ../<project>@<type>-<slug>
 git status --porcelain                   # check: empty; a dirty seat refuses at step 3
 ```
+
+### 1a. Fold the corrections
+
+Do this when a commit of the branch corrects an earlier commit of the same branch. It is good practice under both merge forms. Under `rebase`, the correction otherwise reaches the trunk, and under a release the changelog, as a commit of its own. Stage the correction, then mark it and fold it:
+
+```bash
+git commit --fixup=<commit>              # check: the subject starts with fixup!
+git rebase --autosquash master           # check: git log master.. shows no fixup! subject
+```
+
+On git older than 2.44, add `-i` to the rebase, because that git folds only in an interactive rebase.
+
+If the branch is already on the forge, push it again:
+
+```bash
+git push --force-with-lease              # check: a forced update of your own branch
+# a refusal with "stale info": the branch at the forge moved since your last fetch; fetch and read it first
+```
+
+Fold only on a feature branch that nobody else uses. Never rewrite the trunk, a release branch, a version branch, or another permanent branch.
 
 ## 2. Run the gate the boundary needs
 
@@ -92,6 +112,7 @@ Where the move started elsewhere, the range runs from the observed tip to that s
 | another run holding the lock | wait for it. Two integrations in one clone write one trunk ref     |
 | `-m` under the rebase form   | drop `-m`. Every commit of the branch keeps its own message        |
 | a branch commit's message    | reword that commit in the seat, then re-run                        |
+| a correction left unfolded   | run the `git rebase --autosquash` it names, then re-run            |
 
 The repair is `git -C <seat> symbolic-ref HEAD refs/heads/<branch>`. It leaves a commit that a hook made on no ref, so keep that commit first with `git branch <name> HEAD`. Re-run only when `git status --porcelain` prints nothing. [Recovery](../method/04-recovery.md) gives each case in full.
 
@@ -106,7 +127,7 @@ rk integrate <type>/<slug> --target ../<project> --apply
 # exit 73 with the reason merge-form-mismatch: a -m was given; drop it
 ```
 
-Every commit between the trunk and the branch tip becomes a trunk commit. So `rk integrate` judges each message by the landed `commit-msg` judgment before it moves anything. It names the first commit it refuses. It runs no `commit-msg` hook on these commits, because each one passed the hooks of its seat when it was made. Its rebase flattens every merge and moves no other branch, whatever the clone's Git configuration asks. A range that still holds a merge commit refuses, with the trunk unmoved. The trunk then carries the same commits as the branch, in order. At the forge, the request command asks for no squash. A commit gate judges every commit of the request on each push, in place of the title gate.
+Every commit between the trunk and the branch tip becomes a trunk commit. So `rk integrate` judges each message by the landed `commit-msg` judgment before it moves anything. It names the first commit it refuses. A `fixup!`, `squash!`, or `amend!` commit refuses here, and section 1a folds it. It runs no `commit-msg` hook on these commits, because each one passed the hooks of its seat when it was made. Its rebase flattens every merge and moves no other branch, whatever the clone's Git configuration asks. A range that still holds a merge commit refuses, with the trunk unmoved. The trunk then carries the same commits as the branch, in order. At the forge, the request command asks for no squash. A commit gate judges every commit of the request on each push, in place of the title gate.
 
 ## 4. Push the trunk and prune
 
@@ -129,7 +150,7 @@ Where another writer won the push:
 3. Run the gates again.
 4. Push again.
 
-Nothing here force-pushes.
+Never force-push the trunk.
 
 On forge:
 

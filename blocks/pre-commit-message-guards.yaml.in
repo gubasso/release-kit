@@ -3,7 +3,7 @@
     hooks:
       - id: conventional-pre-commit
         stages: [commit-msg]
-        args: [--strict, --force-scope]
+        args: [--force-scope]
   - repo: local
     hooks:
       - id: rk-message
