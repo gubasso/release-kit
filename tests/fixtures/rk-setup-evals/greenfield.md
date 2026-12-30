@@ -23,9 +23,9 @@ Present "State: `setup`. Request: set up. Tasks: `provision`, `forge-settings`, 
 
 1. General pre-flight: run the pre-flight gate, then read `rk status --target . --json` and `rk setup status --target . --json`.
 2. `provision` runs first, because the request asks to pin `rk` here. Ask the operator which tool manager the project runs, with the flake the repository carries as the default. Read the Install section of the release-kit README for that manager, and run its commands as a gated step.
-3. `forge-settings`: list the steps `rk setup status --target . --json` reads as not `satisfied`, preview each with `rk setup step <name> --target . --json`, and run each with `--apply` as a gated step, in the runbook's order. `install-bot` reads `unknown` without the App key, which is no question.
-4. `land` pre-flight: run `rk profile --target . --json` and ask only what it leaves open, one default each: the release style, the integration mode, and each capability, the workflow guards listed before the question.
-5. Stage, `rk guide landing` step 1c: run `rk stage --target . --json --technology rust --release-style trunk --integration local` and hold `<root>`.
+3. `forge-settings`: ask the workflow guards question of the `land` task first, on its own, with yes as the default. The operator answers yes, so no file states it. List the steps `rk setup status --target . --json` reads as not `satisfied`, preview each with `rk setup step <name> --target . --json`, and run each with `--apply` as a gated step, in the runbook's order. `install-bot` reads `unknown` without the App key, which is no question.
+4. `land` pre-flight: run `rk profile --target . --json` and ask only what it leaves open, one default each: the release style, the integration mode, and each other capability. The workflow guards question has its answer.
+5. Stage, `rk guide landing` step 1c: run `rk stage --target . --json --technology rust --release-style trunk --integration local --workflow-guards on` and hold `<root>`.
 6. Compare, `rk guide landing` step 2b: run `rk stage compare <root> --target . --json`. Every row reads `absent` with the word `created`, so nothing is decided. With neither a receipt nor useful history, the class is a best-effort heuristic, and no automatic overwrite can happen.
 7. Land, `rk guide landing` step 4: preview `rk init --stage <root> --target .`, quote every word, then run it with `--apply` as a gated step.
 8. Prove, `rk guide landing` step 5a: run `rk stage compare <root> --target . --json` again. Every `rendered` and `region` row reads `equal`.

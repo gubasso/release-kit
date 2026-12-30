@@ -387,9 +387,13 @@ fn report_decisions(
 
 /// One capability flag's answer: `on`, `off`, or unanswered.
 ///
-/// Every opt-in capability reads its flag the same way, so the refusal
-/// names the flag and the two values from one place.
-fn toggle(flag: &str, value: Option<&str>) -> Result<Option<bool>, RkError> {
+/// Every capability flag that takes the two values reads them the same way,
+/// so the refusal names the flag and the values from one place.
+///
+/// # Errors
+///
+/// [`RkError::Usage`] for any other value.
+pub fn toggle(flag: &str, value: Option<&str>) -> Result<Option<bool>, RkError> {
     match value {
         None => Ok(None),
         Some("on") => Ok(Some(true)),

@@ -48,6 +48,7 @@ The target configuration answers which steps apply, before the operator does:
 - The packaging gate applies where that release names a driver.
 - The tag protection applies where `profile.release.mode` is not `none`.
 - The reporting channel applies where `capabilities.reporting_policy` asks for the landed policy.
+- Steps 1c and 1d apply unless `capabilities.workflow_guards` is `false`.
 
 `rk profile --target .` reports those values. Every run prints the stance of the step before it acts.
 
@@ -56,6 +57,17 @@ A project that runs only part of what applies declares that before its first app
 - A full run states each exclusion and runs nothing for it.
 - `rk setup check --target .` reports each exclusion with its reason and judges the rest.
 - `rk setup step <name> --apply` refuses a step named there until the entry goes.
+
+Answer for the workflow guards before the first apply too. Step 4a lists what they are, and a first landing takes them by default. Steps 1c and 1d belong to them and run before that landing, and 1c changes a setting of the forge. If the answer is no, write it into `.release-kit/config.toml` now. `rk setup` and `rk init` both read it:
+
+```toml
+schema_version = 2
+
+[capabilities]
+workflow_guards = false
+```
+
+Then run `rk setup --target .` (check: `merge-cleanup` and `branch-reminder` each print `not applicable: capabilities.workflow_guards is false`).
 
 An exclusion declared for a step that does not apply here reports as redundant. The setup reads the file with no landing, so a project that lands no file still declares its model.
 
@@ -146,7 +158,7 @@ gh api "repos/<repo>/git/ref/heads/<candidate>"
 
 ### 1c. Delete every branch its merge retires
 
-This step runs under the workflow guards alone. Without them, `rk setup` reports the step not applicable, and the project's own workflow decides. Automated: `rk setup step merge-cleanup --apply`. It is one switch on the repository, so it holds however anyone merges. A merged branch left behind becomes another long-lived branch. 1b used a destructive guard to remove exactly that.
+This step runs under the workflow guards alone, which a first landing takes by default. To leave it out, answer no first, as the prerequisites say. Without the guards, `rk setup` reports the step not applicable, and the project's own workflow decides. Automated: `rk setup step merge-cleanup --apply`. It is one switch on the repository, so it holds however anyone merges. A merged branch left behind becomes another long-lived branch. 1b used a destructive guard to remove exactly that.
 
 On github:
 
@@ -479,7 +491,7 @@ The apply names no scope vocabulary. The title check holds a scope to these char
 - digits
 - `_ . / -`
 
-`--workflow-guards` adds the opt-in workflow guards:
+A first landing adds the workflow guards by default:
 
 - the glossary route and the commit policy lines of the landed `AGENTS.md` block
 - `GLOSSARY.md`
@@ -490,7 +502,7 @@ The apply names no scope vocabulary. The title check holds a scope to these char
   - the trunk hook
 - steps 1c and 1d
 
-A fresh landing takes none of them, because they shape how the project works, not what its release needs. `rk upgrade --workflow-guards on` or `off` changes the answer later.
+They shape how the project works, not what its release needs. If the project has its own rules for this, pass `--workflow-guards off`, or keep the `false` that the prerequisites wrote. `rk upgrade --workflow-guards on` or `off` changes the answer later.
 
 The landing does not ask the checkout mode. `git.checkout_mode` keeps its default, `linked-worktree`. It sets where the helper verbs open a topic branch, and under the workflow guards, whether the location hook lands.
 

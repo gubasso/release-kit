@@ -484,18 +484,25 @@ fn land_rust(target: &Path) -> assert_cmd::assert::Assert {
         .assert()
 }
 
-/// The same landing with the workflow guards, for the tests that read
-/// what the guards land.
+/// The same landing with the workflow guards stated, for the tests that
+/// read what the guards land.
 fn land_rust_guarded(target: &Path) -> assert_cmd::assert::Assert {
+    land_rust_answering(target, &["--workflow-guards"])
+}
+
+/// The same landing without the workflow guards, for the tests that read
+/// what the release process alone lands, and the ones that adopt it: an
+/// adoption with no answer takes no guards.
+fn land_rust_unguarded(target: &Path) -> assert_cmd::assert::Assert {
+    land_rust_answering(target, &["--workflow-guards", "off"])
+}
+
+/// The same landing with these flags beside the standard ones.
+fn land_rust_answering(target: &Path, flags: &[&str]) -> assert_cmd::assert::Assert {
     rk().args(["init", "--tech", "rust", "--forge", "github"])
-        .args([
-            "--repo",
-            "acme/widget",
-            "--integration",
-            "forge",
-            "--workflow-guards",
-            "--target",
-        ])
+        .args(["--repo", "acme/widget", "--integration", "forge"])
+        .args(flags)
+        .arg("--target")
         .arg(target)
         .arg("--apply")
         .assert()
@@ -1062,9 +1069,9 @@ fn init_preview_human_lines_are_snapshot_held() {
     );
     let expected = format!(
         "DRY RUN: rk init writes these files into {path}; re-run with --apply\n\
-         profile: technologies rust; forge github; repo unresolved; release automatic (driver rust, style trunk, line prefix release/); trunk master; checkout mode linked-worktree; integration local; merge form squash; requests reporting_policy\n\
+         profile: technologies rust; forge github; repo unresolved; release automatic (driver rust, style trunk, line prefix release/); trunk master; checkout mode linked-worktree; integration local; merge form squash; requests reporting_policy, workflow_guards\n\
          capability git.guards: selected\n\
-         capability git.workflow-guards: not-requested (capabilities.workflow_guards is false)\n\
+         capability git.workflow-guards: selected\n\
          capability git.title-check: selected\n\
          capability git.commit-check: not-requested (git.merge_form is squash, so the title gate judges the request)\n\
          capability security.reporting-policy: selected\n\
@@ -1077,10 +1084,12 @@ fn init_preview_human_lines_are_snapshot_held() {
          created .github/workflows/release-plz.yml\n\
          created .pre-commit-config.yaml\n\
          created AGENTS.md\n\
+         created GLOSSARY.md\n\
          created SECURITY.md\n\
          created dist-workspace.toml\n\
          created release-plz.toml\n\
-         Next:\n  rk init --technology rust --forge github --release-mode automatic --release-driver rust --release-style trunk --trunk master --checkout-mode linked-worktree --integration local --merge-form squash --required-check gate --repo <owner/name> --reporting-policy --code-scanning off --target {path} --apply\n\
+         Next:\n  rk init --technology rust --forge github --release-mode automatic --release-driver rust --release-style trunk --trunk master --checkout-mode linked-worktree --integration local --merge-form squash --required-check gate --repo <owner/name> --reporting-policy --code-scanning off --workflow-guards on --target {path} --apply\n\
+         \x20 the workflow guards land, the default of a first landing: say --workflow-guards off in place of --workflow-guards on in that command to leave them out\n\
          \x20 rk stage --target {path} stages the complete candidate for a byte comparison\n"
     );
     let output = rk()
@@ -2688,9 +2697,7 @@ fn the_binary_carries_the_shared_plan_gate() {
         "the plan gate does not open after the task pre-flights"
     );
     assert!(
-        plan.contains(
-            "Only a target that opted into the workflow guards carries the workflow terms"
-        ),
+        plan.contains("Only a target that selects the workflow guards carries the workflow terms"),
         "the plan gate reads the glossary where the target never opted into it"
     );
 }
@@ -9951,13 +9958,319 @@ fn a_landing_with_the_workflow_guards_lands_the_glossary() {
     assert!(agents.contains("full-implement"), "{agents}");
 }
 
-/// A fresh landing lands what the release process needs and none of the
-/// workflow guards: no glossary, no policy lines, no workflow hooks. The
-/// record and the configuration both state the answer.
+/// SATISFIES project-profile:the-workflow-rules-are-one-capability
+/// A first landing with no answer takes the workflow guards, records the
+/// answer, and names the flag that takes them out. The flag with no value
+/// and the flag with `on` land the same bytes.
 #[test]
-fn a_fresh_landing_lands_none_of_the_workflow_guards() {
+fn a_first_landing_takes_the_workflow_guards_by_default() {
     let target = tempfile::tempdir().expect("a scratch dir exists");
+    land_rust(target.path())
+        .success()
+        .stdout(predicate::str::contains(
+            "capability git.workflow-guards: selected",
+        ))
+        .stdout(predicate::str::contains(format!(
+            "rk upgrade --workflow-guards off --target {} --apply",
+            target.path().display()
+        )));
+    assert!(target.path().join("GLOSSARY.md").is_file());
+    let agents = std::fs::read_to_string(target.path().join("AGENTS.md")).expect("AGENTS.md reads");
+    assert!(
+        agents.contains("Every commit follows the same scoped convention"),
+        "{agents}"
+    );
+    let hooks = std::fs::read_to_string(target.path().join(".pre-commit-config.yaml"))
+        .expect("the hook file reads");
+    for hook in ["conventional-pre-commit", "rk-message", "rk-branch-name"] {
+        assert!(hooks.contains(hook), "{hook}: {hooks}");
+    }
+    assert_eq!(
+        read_manifest(target.path())["capabilities"]["workflow_guards"],
+        true
+    );
+    let config = std::fs::read_to_string(target.path().join(".release-kit/config.toml"))
+        .expect("the config reads");
+    assert!(config.contains("workflow_guards = true"), "{config}");
+
+    // The record states the time of its landing, so it is read by its
+    // answer above and left out of the byte comparison.
+    let landed = |target: &Path| {
+        let mut files = tree_digests(target);
+        files.retain(|(path, _)| !path.ends_with("manifest.json"));
+        files
+    };
+    let expected = landed(target.path());
+    for flags in [&["--workflow-guards"][..], &["--workflow-guards", "on"][..]] {
+        let stated = tempfile::tempdir().expect("a scratch dir exists");
+        land_rust_answering(stated.path(), flags).success();
+        assert_eq!(landed(stated.path()), expected, "{flags:?}");
+        assert_eq!(
+            read_manifest(stated.path())["capabilities"]["workflow_guards"],
+            true
+        );
+    }
+}
+
+/// A preview with the guards off prints a command that replays the answer:
+/// running it lands no guard file and records `false`. Another value
+/// refuses by the flag and the two values, in every verb that takes it.
+#[test]
+fn an_off_answer_survives_the_printed_command() {
+    let target = tempfile::tempdir().expect("a scratch dir exists");
+    let out = rk()
+        .args(["init", "--tech", "rust", "--forge", "github"])
+        .args(["--repo", "acme/widget", "--workflow-guards", "off"])
+        .arg("--target")
+        .arg(target.path())
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("the workflow guards land").not())
+        .get_output()
+        .stdout
+        .clone();
+    let printed = String::from_utf8_lossy(&out);
+    let follow = printed
+        .lines()
+        .map(str::trim)
+        .find(|line| line.starts_with("rk init"))
+        .expect("the preview prints a follow-up command");
+    let arguments: Vec<&str> = follow.split_whitespace().skip(1).collect();
+    rk().args(&arguments)
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("the workflow guards landed").not());
+    assert!(!target.path().join("GLOSSARY.md").exists());
+    let hooks = std::fs::read_to_string(target.path().join(".pre-commit-config.yaml"))
+        .expect("the hook file reads");
+    assert!(!hooks.contains("conventional-pre-commit"), "{hooks}");
+    assert_eq!(
+        read_manifest(target.path())["capabilities"]["workflow_guards"],
+        false
+    );
+
+    for verb in ["init", "stage", "profile"] {
+        rk().args([verb, "--workflow-guards", "maybe", "--target"])
+            .arg(target.path())
+            .assert()
+            .code(64)
+            .stderr(predicate::str::contains(
+                "unknown --workflow-guards value 'maybe'; the values are: on, off",
+            ));
+    }
+}
+
+/// A stage of a first landing takes the guards by default, carries an
+/// `off` answer to the landing, and refuses the flag beside `--stage`.
+#[test]
+fn a_stage_carries_the_answer_for_the_workflow_guards() {
+    let target = plan_target();
+    let scratch = tempfile::tempdir().expect("a scratch dir exists");
+    let stage = |name: &str, flags: &[&str]| {
+        let root = scratch.path().join(name);
+        rk().args(["stage", "--forge", "github", "--repo", "acme/widget"])
+            .args(flags)
+            .arg("--target")
+            .arg(target.path())
+            .arg("--output")
+            .arg(&root)
+            .assert()
+            .success();
+        root
+    };
+    let default = stage("default", &[]);
+    assert!(default.join("artifacts/GLOSSARY.md").is_file());
+    let off = stage("off", &["--workflow-guards", "off"]);
+    assert!(!off.join("artifacts/GLOSSARY.md").exists());
+    let init = |flags: &[&str]| {
+        rk().arg("init")
+            .args(flags)
+            .arg("--stage")
+            .arg(&off)
+            .args(["--apply", "--target"])
+            .arg(target.path())
+            .assert()
+    };
+    init(&["--workflow-guards", "on"]).failure();
+    assert!(!target.path().join(".release-kit").exists());
+    init(&[]).success();
+    assert!(!target.path().join("GLOSSARY.md").exists());
+    assert_eq!(
+        read_manifest(target.path())["capabilities"]["workflow_guards"],
+        false
+    );
+}
+
+/// Whether the setup preview leaves both workflow steps out. It names each
+/// step either way, and gives the value that left it out.
+fn workflow_steps_are_out(target: &Path) -> bool {
+    let home = tempfile::tempdir().expect("a scratch home exists");
+    let (_mock, gh) = mock_gh("#!/bin/sh\nexit 0\n");
+    let out = rk_scrubbed()
+        .env("HOME", home.path())
+        .env("XDG_STATE_HOME", home.path())
+        .env("RK_GH_BIN", &gh)
+        .args(["setup", "--forge", "github", "--repo", "acme/widget"])
+        .arg("--target")
+        .arg(target)
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let text = String::from_utf8_lossy(&out);
+    let lines: Vec<&str> = text.lines().collect();
+    let answers = [" merge-cleanup ", " branch-reminder "].map(|step| {
+        let at = lines
+            .iter()
+            .position(|line| line.starts_with("step ") && line.contains(step))
+            .unwrap_or_else(|| panic!("the preview names{step}: {text}"));
+        let stance = lines[at + 1].trim();
+        let out = stance.starts_with("not applicable: capabilities.workflow_guards is false");
+        assert!(out || stance.starts_with("would "), "{step}: {stance}");
+        out
+    });
+    assert_eq!(answers[0], answers[1], "the two steps agree: {text}");
+    answers[0]
+}
+
+/// The setup runs before the first landing, so one answer in the
+/// configuration reaches both: with the key at `false` neither workflow
+/// step applies, and `rk init` with no flag lands no guard and records
+/// `false`. With no answer both steps apply.
+#[test]
+fn one_configured_answer_reaches_the_setup_and_the_first_landing() {
+    let target = plan_target();
+    assert!(!workflow_steps_are_out(target.path()));
+
+    std::fs::create_dir_all(target.path().join(".release-kit")).expect("the config dir creates");
+    std::fs::write(
+        target.path().join(".release-kit/config.toml"),
+        "schema_version = 2\n\n[capabilities]\nworkflow_guards = false\n",
+    )
+    .expect("the config writes");
+    assert!(workflow_steps_are_out(target.path()));
+
     land_rust(target.path()).success();
+    assert!(!target.path().join("GLOSSARY.md").exists());
+    let hooks = std::fs::read_to_string(target.path().join(".pre-commit-config.yaml"))
+        .expect("the hook file reads");
+    assert!(!hooks.contains("conventional-pre-commit"), "{hooks}");
+    assert_eq!(
+        read_manifest(target.path())["capabilities"]["workflow_guards"],
+        false
+    );
+}
+
+/// The setup skill asks about the guards in one file, states the default,
+/// and names the key an `off` answer goes into. The forge task, which runs
+/// first on a first landing, sends the reader to that question.
+#[test]
+fn the_setup_skill_asks_about_the_workflow_guards_before_the_forge_steps() {
+    let read = |name: &str| {
+        std::fs::read_to_string(repo_path("skills/rk-setup/references").join(name))
+            .expect("the task file reads")
+    };
+    let question = "Do you want the workflow guards?";
+    let land = read("land.md");
+    for needle in [
+        question,
+        "The default is yes.",
+        "on every first landing",
+        "`workflow_guards = false` under `[capabilities]`",
+    ] {
+        assert!(land.contains(needle), "{needle}: {land}");
+    }
+    let forge = read("forge-settings.md");
+    assert!(!forge.contains(question), "the question has one owner");
+    let asks = forge
+        .find("ask the workflow guards question of the `land` task first")
+        .expect("the forge task asks first");
+    let previews = forge
+        .find("Run `rk setup --target . --json`")
+        .expect("the forge task previews its steps");
+    assert!(asks < previews, "the question precedes the preview");
+}
+
+/// A recorded `false` outlives the default: an upgrade keeps it, adds no
+/// file of the guards, and leaves the two workflow steps out. The record
+/// answers alone too, where the configuration carries no key.
+#[test]
+fn an_upgrade_keeps_a_recorded_off_answer() {
+    let target = plan_target();
+    land_rust_unguarded(target.path()).success();
+    let config = target.path().join(".release-kit/config.toml");
+    let stated = std::fs::read_to_string(&config).expect("the config reads");
+    let silent: String = stated
+        .lines()
+        .filter(|line| !line.starts_with("workflow_guards ="))
+        .flat_map(|line| [line, "\n"])
+        .collect();
+    assert_ne!(silent, stated, "the key is removed");
+    for text in [stated, silent] {
+        std::fs::write(&config, text).expect("the config writes");
+        assert!(workflow_steps_are_out(target.path()));
+        rk().args(["upgrade", "--apply", "--target"])
+            .arg(target.path())
+            .assert()
+            .success();
+        assert!(!target.path().join("GLOSSARY.md").exists());
+        let hooks = std::fs::read_to_string(target.path().join(".pre-commit-config.yaml"))
+            .expect("the hook file reads");
+        assert!(!hooks.contains("conventional-pre-commit"), "{hooks}");
+        assert_eq!(
+            read_manifest(target.path())["capabilities"]["workflow_guards"],
+            false
+        );
+        assert!(workflow_steps_are_out(target.path()));
+    }
+}
+
+/// A target that `rk adopt` takes is promised no guards: the adoption
+/// records `false` with no answer, and `rk profile` and `rk setup` say the
+/// same before it. A stated answer still wins.
+#[test]
+fn an_adoption_without_an_answer_records_no_workflow_guards() {
+    let target = plan_target();
+    land_rust_unguarded(target.path()).success();
+    std::fs::remove_dir_all(target.path().join(".release-kit")).expect("the record removes");
+
+    let guards = |flags: &[&str]| {
+        let out = rk()
+            .args(["profile", "--forge", "github", "--repo", "acme/widget"])
+            .args(flags)
+            .args(["--json", "--target"])
+            .arg(target.path())
+            .assert()
+            .success()
+            .get_output()
+            .stdout
+            .clone();
+        let report: serde_json::Value = serde_json::from_slice(&out).expect("one JSON object");
+        report["capabilities"]["workflow_guards"].clone()
+    };
+    assert_eq!(guards(&[]), false);
+    assert_eq!(guards(&["--workflow-guards"]), true);
+    assert!(workflow_steps_are_out(target.path()));
+
+    rk().args(PRODUCTION_ADOPT)
+        .args(["--apply", "--target"])
+        .arg(target.path())
+        .assert()
+        .success();
+    assert_eq!(
+        read_manifest(target.path())["capabilities"]["workflow_guards"],
+        false
+    );
+}
+
+/// A first landing answered `off` lands what the release process needs and
+/// none of the workflow guards: no glossary, no policy lines, no workflow
+/// hooks. The record and the configuration both state the answer.
+#[test]
+fn a_first_landing_answered_off_lands_none_of_the_workflow_guards() {
+    let target = tempfile::tempdir().expect("a scratch dir exists");
+    land_rust_unguarded(target.path()).success();
     assert!(!target.path().join("GLOSSARY.md").exists());
     let agents = std::fs::read_to_string(target.path().join("AGENTS.md")).expect("AGENTS.md reads");
     for gone in [
@@ -11903,7 +12216,7 @@ fn status_check_faults_a_predecessor_workflow_beside_the_engine() {
 #[test]
 fn a_matching_target_adopts_writing_only_the_manifest() {
     let target = tempfile::tempdir().expect("a scratch dir exists");
-    land_rust(target.path()).success();
+    land_rust_unguarded(target.path()).success();
     std::fs::remove_dir_all(target.path().join(".release-kit")).expect("the record removes");
     let before = tree_digests(target.path());
 
@@ -11997,7 +12310,7 @@ fn an_edited_rendered_file_refuses_adoption_listing_every_mismatch() {
 #[test]
 fn a_differing_seeded_file_adopts_with_both_digests() {
     let target = tempfile::tempdir().expect("a scratch dir exists");
-    land_rust(target.path()).success();
+    land_rust_unguarded(target.path()).success();
     std::fs::remove_dir_all(target.path().join(".release-kit")).expect("the record removes");
     std::fs::write(
         target.path().join("release-plz.toml"),
@@ -12618,6 +12931,12 @@ fn guarded_branch_fixture() -> tempfile::TempDir {
 fn branch_reminder_does_not_apply_without_the_workflow_guards() {
     let repo = branch_fixture();
     forget_gate_record(repo.path());
+    std::fs::create_dir_all(repo.path().join(".release-kit")).expect("the config dir creates");
+    std::fs::write(
+        repo.path().join(".release-kit/config.toml"),
+        "schema_version = 2\n\n[capabilities]\nworkflow_guards = false\n",
+    )
+    .expect("the config writes");
     let home = tempfile::tempdir().expect("a scratch home exists");
     let (_mock, gh) = mock_gh("#!/bin/sh\nexit 0\n");
     rk_scrubbed()
@@ -19605,7 +19924,7 @@ fn a_preview_follow_up_keeps_the_previewed_decision() {
     // configured value and apply a decision the preview did not show.
     assert!(
         String::from_utf8_lossy(&out).contains(
-            "rk upgrade --checkout-mode main-worktree --nix-packaging off --reporting-policy on --scorecard off --code-scanning off --workflow-guards off --target"
+            "rk upgrade --checkout-mode main-worktree --nix-packaging off --reporting-policy on --scorecard off --code-scanning off --workflow-guards on --target"
         ),
         "the upgrade follow-up carries the mode change and every capability: {}",
         String::from_utf8_lossy(&out)
@@ -19644,8 +19963,8 @@ fn a_preview_follow_up_keeps_the_previewed_decision() {
         "the printed command applied the previewed decision"
     );
 
-    // The init and adopt form: the presence flags, where off is the default
-    // and an unwanted capability renders nothing.
+    // The init form: the presence flags, where off is the default and an
+    // unwanted capability renders nothing, and the workflow guards stated.
     let fresh = tempfile::tempdir().expect("a scratch dir exists");
     seed_licensed_crate(fresh.path(), "MIT");
     let out = rk()
@@ -19667,6 +19986,7 @@ fn a_preview_follow_up_keeps_the_previewed_decision() {
         .to_owned();
     assert!(follow.contains(" --scorecard"), "{follow}");
     assert!(follow.contains(" --code-scanning codeql"), "{follow}");
+    assert!(follow.contains(" --workflow-guards on"), "{follow}");
     assert!(
         !follow.contains(" --nix"),
         "an unwanted capability is absent: {follow}"
@@ -21886,7 +22206,7 @@ fn the_mint_report_holds_its_schema() {
 #[test]
 fn adopt_preview_replays_a_complete_apply_command() {
     let target = tempfile::tempdir().expect("a scratch dir exists");
-    land_rust(target.path()).success();
+    land_rust_unguarded(target.path()).success();
     std::fs::remove_dir_all(target.path().join(".release-kit")).expect("the record removes");
     rk().args([
         "adopt", "--tech", "rust", "--forge", "github", "--style", "trunk",
@@ -26668,7 +26988,7 @@ fn private_reporting_policy_owned_drift_is_replaced_by_the_upgrade() {
 fn private_reporting_policy_adoption_and_parameter_replay() {
     for mode in ["matching", "missing", "edited"] {
         let target = tempfile::tempdir().unwrap();
-        land_rust(target.path()).success();
+        land_rust_unguarded(target.path()).success();
         std::fs::remove_dir_all(target.path().join(".release-kit")).unwrap();
         if mode == "missing" {
             std::fs::remove_file(target.path().join("SECURITY.md")).unwrap();
@@ -29164,7 +29484,7 @@ fn an_excluded_step_named_by_hand_refuses_to_apply() {
 #[test]
 fn adoption_writes_no_pin() {
     let target = tempfile::tempdir().expect("a scratch dir exists");
-    land_rust(target.path()).success();
+    land_rust_unguarded(target.path()).success();
     std::fs::remove_dir_all(target.path().join(".release-kit")).expect("the record removes");
     // A mise pin naming an older release-kit than this engine.
     let mise = target.path().join("mise.toml");
@@ -29552,7 +29872,7 @@ fn front_reports() -> (String, String, String, String) {
     };
     let target = tempfile::tempdir().expect("a target exists");
     std::fs::create_dir_all(target.path().join(".git")).expect("a repository");
-    let init = text(land_rust(target.path()).success());
+    let init = text(land_rust_unguarded(target.path()).success());
     let upgrade = text(
         rk().args(["upgrade", "--target"])
             .arg(target.path())
@@ -30485,14 +30805,14 @@ fn release_less_signature_lines() -> Vec<String> {
     out
 }
 
-/// The signature lines of a fresh landing without the workflow guards.
+/// The signature lines of a first landing without the workflow guards.
 fn unguarded_signature_lines() -> Vec<String> {
     use release_kit::landing::{CheckoutMode, Style};
     use release_kit::profile::CapabilityRequests;
     use release_kit::projection::{Projection, ProjectionInput};
 
     let mut out = Vec::new();
-    // A fresh landing takes no workflow guards: its routing and hook
+    // A landing answered off takes no workflow guards: its routing and hook
     // blocks carry the release lines alone, and no glossary lands. Each
     // integration mode signs its own hook block, because the integrate
     // note is the one part of it that mode still decides.
@@ -34224,10 +34544,14 @@ fn production_outputs_carry_no_plan_bundle_or_release_selection_field() {
     collect("upgrade preview", &["upgrade"], 0);
     collect("upgrade apply", &["upgrade", "--apply"], 0);
     std::fs::remove_dir_all(target.path().join(".release-kit")).expect("the receipt removes");
-    collect("adopt preview", &PRODUCTION_ADOPT, 0);
+    collect(
+        "adopt preview",
+        &[&PRODUCTION_ADOPT[..], &["--workflow-guards"]].concat(),
+        0,
+    );
     collect(
         "adopt apply",
-        &[&PRODUCTION_ADOPT[..], &["--apply"]].concat(),
+        &[&PRODUCTION_ADOPT[..], &["--workflow-guards", "--apply"]].concat(),
         0,
     );
     for (label, document) in &documents {
@@ -34795,7 +35119,7 @@ fn a_component_swapped_to_a_symlink_after_validation_cannot_redirect_a_write() {
 fn a_missing_receipt_routes_init_adopt_and_upgrade_by_classification() {
     let curl = OfflineCurl::new();
     let target = plan_target();
-    land_rust(target.path()).success();
+    land_rust_unguarded(target.path()).success();
     std::fs::remove_dir_all(target.path().join(".release-kit")).expect("the receipt removes");
     // A seeded file the target tuned: with no receipt and bytes differing
     // from the candidate, nothing attributes it, so the init refuses it.
@@ -34912,6 +35236,8 @@ fn stage_and_landing_need_no_release_resolution_network_access() {
             "forge",
             "--repo",
             "acme/widget",
+            "--workflow-guards",
+            "off",
         ])
         .args(["--apply", "--target"])
         .arg(target.path())
@@ -35242,7 +35568,7 @@ fn a_seeded_file_deleted_after_validation_refuses_with_the_old_receipt_intact() 
 #[test]
 fn a_rendered_file_edited_after_adopt_verification_refuses() {
     let target = plan_target();
-    land_rust(target.path()).success();
+    land_rust_unguarded(target.path()).success();
     std::fs::remove_dir_all(target.path().join(".release-kit")).expect("the receipt removes");
     let paused = PausedLanding::start(
         target.path(),
@@ -36988,18 +37314,17 @@ fn a_target_with_no_technology_and_no_forge_lands_the_guards() {
         .success()
         .stdout(predicate::str::contains("capability git.guards: selected"))
         .stdout(predicate::str::contains(
+            "capability git.workflow-guards: selected",
+        ))
+        .stdout(predicate::str::contains(
             "capability git.title-check: not-applicable",
         ));
-    for destination in ["AGENTS.md", ".pre-commit-config.yaml"] {
+    for destination in ["AGENTS.md", "GLOSSARY.md", ".pre-commit-config.yaml"] {
         assert!(
             target.path().join(destination).is_file(),
             "{destination}: the guards land without a forge"
         );
     }
-    assert!(
-        !target.path().join("GLOSSARY.md").exists(),
-        "the glossary is the workflow guards', and this landing took none"
-    );
     for destination in ["SECURITY.md", ".github/workflows/pr-title.yml"] {
         assert!(
             !target.path().join(destination).exists(),
@@ -37019,8 +37344,8 @@ fn a_target_with_no_technology_and_no_forge_lands_the_guards() {
             .keys()
             .map(String::as_str)
             .collect::<Vec<&str>>(),
-        Vec::<&str>::new(),
-        "the release guards pin no tool, and the workflow guards' hook pins land with them alone"
+        ["conventional-pre-commit", "pre-commit-hooks"],
+        "the release guards pin no tool, and the workflow guards bring their hook pins"
     );
     rk().args(["status", "--check", "--target"])
         .arg(target.path())
@@ -45848,6 +46173,7 @@ fn workflow_only_refuses_a_contradicting_flag_before_any_write() {
         &["--checkout-mode", "main-worktree"][..],
         &["--release-driver", "bash"][..],
         &["--release-style", "trunk"][..],
+        &["--workflow-guards", "off"][..],
     ] {
         let out = land_workflow_only(&repo, flags)
             .code(73)

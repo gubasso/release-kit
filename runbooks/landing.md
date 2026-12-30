@@ -53,7 +53,8 @@ Remove nothing here. Step 5b owns the removal, and only under explicit cleanup a
 rk stage --target .
 # check: prints stage: <stage>, the parameters, the landing record's schema, one candidate line per destination, and the omitted, collision, retired, dropped, seeded present, and state present lines
 # a first landing: pass --technology, --release-mode, and the checkout-mode, release-style, merge-form, and capability flags the request answers, so the stage renders the candidate the landing will render
-# the Git workflow with no release: pass --release-mode none --integration local --checkout-mode linked-worktree --workflow-guards, the four answers rk init --workflow-only sets (4a)
+# a first landing takes the workflow guards by default: pass --workflow-guards off where the answer is no
+# the Git workflow with no release: pass --release-mode none --integration local --checkout-mode linked-worktree --workflow-guards on, the four answers rk init --workflow-only sets (4a)
 # an exact directory wanted: pass --output <dir>. It must be absent or empty, and RK_STAGE_ROOT is the base otherwise
 # exit 73 naming an existing nonempty output: choose another directory, or clean the old stage through the close first
 ```

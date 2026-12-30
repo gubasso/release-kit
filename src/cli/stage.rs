@@ -44,9 +44,11 @@ pub struct StageArgs {
     #[arg(long)]
     pub scorecard: bool,
 
-    /// Stage the workflow guards too.
-    #[arg(long)]
-    pub workflow_guards: bool,
+    /// Answer for the workflow guards, as the landing verb that follows
+    /// reads it: `off` stages the candidate without them. The flag with no
+    /// value means `on`.
+    #[arg(long, value_name = "on|off", num_args = 0..=1, default_missing_value = "on")]
+    pub workflow_guards: Option<String>,
 
     /// Stage the code scanning capability under this provider: codeql or
     /// semgrep.

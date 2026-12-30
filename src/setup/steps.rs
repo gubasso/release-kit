@@ -36,7 +36,7 @@ pub enum Mutates {
 pub type Applies = fn(&Ctx) -> Option<String>;
 
 /// A step that only shapes how the project works applies only where the
-/// target opted into the workflow guards.
+/// target selects the workflow guards.
 fn needs_workflow_guards(ctx: &Ctx) -> Option<String> {
     (!ctx.capabilities.workflow_guards()).then(|| {
         "capabilities.workflow_guards is false, so the workflow guards are not selected".to_owned()

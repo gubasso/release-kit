@@ -247,6 +247,28 @@ pub fn standing(
     Ok(Standing::Unrecorded(classify_unrecorded(&facts, &own)))
 }
 
+/// The purpose a report resolves its answers under: the preview of a first
+/// landing, or of the adoption where `rk status` classifies the target so.
+///
+/// # Errors
+///
+/// [`RkError::Io`] for a read of the target that fails for a reason
+/// other than absence.
+pub fn report_purpose(
+    target: &Utf8Path,
+    config: Option<&crate::config::Config>,
+    recorded: bool,
+) -> Result<landing::Purpose, RkError> {
+    let migrating = config.is_some_and(|config| config.migration.is_some());
+    Ok(
+        if !recorded && !migrating && own_landing(target, config)?.present() {
+            landing::Purpose::AdoptPreview
+        } else {
+            landing::Purpose::Preview
+        },
+    )
+}
+
 /// Find release-kit's own landing at `target`, reading and never
 /// writing.
 ///

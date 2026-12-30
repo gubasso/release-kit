@@ -3281,8 +3281,8 @@ mod tests {
             .expect("the destination projects")
     }
 
-    /// A fresh landing lands none of the workflow guards: no glossary, no
-    /// policy lines, and no workflow hooks. A landing that requests them
+    /// A landing without the workflow guards has no glossary, no policy
+    /// lines, and no workflow hooks. A landing that requests them
     /// lands all of them, with the glossary under the guards' own
     /// capability.
     #[test]

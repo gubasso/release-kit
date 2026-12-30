@@ -433,6 +433,10 @@ pub enum Purpose {
     Upgrade,
     /// A pre-record target requires an explicit release style.
     Adopt,
+    /// A report on a target that `rk adopt` takes: as lenient as
+    /// [`Purpose::Preview`], and it promises no workflow guards, because
+    /// the adoption records them only where its flag states them.
+    AdoptPreview,
 }
 
 /// The resolved target configuration, with the source of every value.
@@ -801,13 +805,12 @@ impl Params {
         out
     }
 
-    /// Every opt-in capability's flag, as `rk init` and `rk adopt` take it.
+    /// The capability flags that `rk init` and `rk adopt` spell alike.
     ///
     /// The resolved answers, not the flags the caller typed: a follow-up
     /// command a preview prints must apply the decision that was previewed,
     /// and the preview's decision is what resolution produced.
-    #[must_use]
-    pub fn capability_flags(&self) -> String {
+    fn capability_flags(&self) -> String {
         let mut out = String::new();
         if self.capabilities.nix_packaging {
             out.push_str(" --nix-packaging");
@@ -818,15 +821,11 @@ impl Params {
         if self.capabilities.scorecard {
             out.push_str(" --scorecard");
         }
-        if self.workflow_guards() {
-            out.push_str(" --workflow-guards");
-        }
         // The provider flag takes a value, so `off` is a statable answer and
         // is stated: a committed `capabilities.code_scanning` would
         // otherwise re-enable on replay exactly what this preview turned
         // off. The boolean flags above have no off form, so absence is
-        // their only honest rendering and no committed value can
-        // contradict it.
+        // their only honest rendering.
         out.push_str(" --code-scanning ");
         out.push_str(
             self.capabilities
@@ -834,6 +833,27 @@ impl Params {
                 .map_or("off", Provider::as_str),
         );
         out
+    }
+
+    /// Every capability's flag, as `rk adopt` takes it. Its guards flag has
+    /// no off form, and an adoption with no answer records none.
+    #[must_use]
+    pub fn adoption_flags(&self) -> String {
+        let mut out = self.capability_flags();
+        if self.workflow_guards() {
+            out.push_str(" --workflow-guards");
+        }
+        out
+    }
+
+    /// Every capability's flag, as `rk init` takes it.
+    ///
+    /// A first landing takes the workflow guards by default, so its command
+    /// states the answer either way: a silent `off` would replay as `on`.
+    #[must_use]
+    pub fn landing_flags(&self) -> String {
+        let word = if self.workflow_guards() { "on" } else { "off" };
+        format!("{} --workflow-guards {word}", self.capability_flags())
     }
 
     /// The same answers as `rk upgrade` takes them, every one stated.
@@ -1218,8 +1238,12 @@ pub fn resolve(
         (record.and_then(|r| r.profile.release.style), Source::Record),
         (None, Source::Observation),
         (
-            (mode == ReleaseMode::Automatic && matches!(purpose, Purpose::Init | Purpose::Preview))
-                .then_some(Style::Trunk),
+            (mode == ReleaseMode::Automatic
+                && matches!(
+                    purpose,
+                    Purpose::Init | Purpose::Preview | Purpose::AdoptPreview
+                ))
+            .then_some(Style::Trunk),
             Source::Default,
         ),
     ])
@@ -1345,7 +1369,7 @@ pub fn resolve(
     // and every preview report an intent the target cannot yet take, and
     // the capability catalog says why. A purpose that writes refuses,
     // because a record must not claim a release nothing can land.
-    let reporting = purpose == Purpose::Preview;
+    let reporting = matches!(purpose, Purpose::Preview | Purpose::AdoptPreview);
     let release = match mode {
         ReleaseMode::Automatic => {
             if let Some(Proposal::Ambiguous { drivers }) = &proposal
@@ -1509,9 +1533,7 @@ pub fn resolve(
         (false, _, _) => String::new(),
         (true, false, repo) => repo.unwrap_or_default(),
         (true, true, Some(repo)) => repo,
-        (true, true, None) if purpose == Purpose::Preview => {
-            crate::projection::REPO_PLACEHOLDER.to_owned()
-        }
+        (true, true, None) if reporting => crate::projection::REPO_PLACEHOLDER.to_owned(),
         (true, true, None) => return Err(crate::landing::repo_unresolved()),
     };
 
@@ -1639,10 +1661,11 @@ pub fn resolve(
     ])
     .unwrap_or((None, Source::Default));
     sources.insert("capabilities.code_scanning", source);
-    // The workflow guards are off for a fresh landing. A record that
-    // predates the capability carries the pending answer, which keeps
-    // them: no record is stripped of guards it landed without a question.
-    // An adoption states them with its flag where the target carries them.
+    // A first landing takes the workflow guards. A record that predates
+    // the capability carries the pending answer, which keeps them: no
+    // record is stripped of guards it landed without a question. An
+    // adoption describes a target that already exists, so it states them
+    // with its flag where the target carries them.
     let (workflow_guards, source) = answered([
         (flags.workflow_guards, Source::Flag),
         (
@@ -1654,7 +1677,10 @@ pub fn resolve(
             Source::Record,
         ),
         (None, Source::Observation),
-        (Some(false), Source::Default),
+        (
+            Some(!matches!(purpose, Purpose::Adopt | Purpose::AdoptPreview)),
+            Source::Default,
+        ),
     ])
     .unwrap_or((false, Source::Default));
     sources.insert("capabilities.workflow_guards", source);

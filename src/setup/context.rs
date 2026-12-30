@@ -513,7 +513,7 @@ impl Ctx {
             },
             config.as_ref(),
             record.as_ref(),
-            crate::profile::Purpose::Preview,
+            crate::assess::report_purpose(target, config.as_ref(), record.is_some())?,
         )?;
         let declared_forge = resolved.forge().map(str::to_owned);
         let forge = declared_forge.as_deref().and_then(Forge::parse);

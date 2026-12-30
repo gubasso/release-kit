@@ -112,7 +112,7 @@ The landing records no scope vocabulary. The title check holds a scope to one sh
 
 A project's areas grow without a re-landing. A new scope is a decision at the desk, not a round trip through release-kit.
 
-A landing lands what the release process needs and nothing that tells the project how to work. The rules that only shape the project's workflow are one opt-in, the workflow guards. They are these:
+A landing always lands what the release process needs. The rules that only shape the project's workflow are one capability of their own, the workflow guards. They are these:
 
 - The glossary route and the commit policy lines of the routing block.
 - The glossary.
@@ -120,7 +120,7 @@ A landing lands what the release process needs and nothing that tells the projec
 - The merge cleanup.
 - The reminder of step 1.
 
-A fresh landing takes none of them. `rk upgrade --workflow-guards on` or `off` changes the answer later. A target that landed before the opt-in existed keeps them until its operator answers.
+A first landing takes them unless the answer is no, for each release mode. A project that has its own rules for this answers no with `rk init --workflow-guards off`. Step 1 runs before the landing and reads the same answer, so `capabilities.workflow_guards = false` in the configuration states it for both. `rk upgrade --workflow-guards on` or `off` changes the answer later, and an upgrade never changes a recorded one. A target that landed before the capability existed keeps the guards until its operator answers. An adoption records them only where the target already carries them.
 
 The landing records three more values without a question, each with a default:
 

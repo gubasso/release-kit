@@ -16,6 +16,7 @@ use std::collections::BTreeMap;
 use serde::Serialize;
 
 use crate::cli::profile::ProfileArgs;
+use crate::commands::upgrade::toggle;
 use crate::diagnostic::{Diagnostic, Reason};
 use crate::error::RkError;
 use crate::landing::manifest::{self, Provider};
@@ -192,7 +193,7 @@ pub fn run(args: &ProfileArgs) -> Result<(), RkError> {
             nix: args.nix_packaging.then_some(true),
             reporting_policy: args.reporting_policy.then_some(true),
             scorecard: args.scorecard.then_some(true),
-            workflow_guards: args.workflow_guards.then_some(true),
+            workflow_guards: toggle("workflow-guards", args.workflow_guards.as_deref())?,
             code_scanning: args
                 .code_scanning
                 .as_deref()
@@ -202,7 +203,7 @@ pub fn run(args: &ProfileArgs) -> Result<(), RkError> {
         },
         config.as_ref(),
         record.as_ref(),
-        landing::Purpose::Preview,
+        crate::assess::report_purpose(&args.target, config.as_ref(), record.is_some())?,
     )?;
     let params: &Params = &resolved.params;
     let evidence = TargetEvidence::gather(&args.target, record.as_ref())?;
@@ -319,12 +320,12 @@ pub fn run(args: &ProfileArgs) -> Result<(), RkError> {
         out.result_line(format!("collision {}: {}", note.destination, note.reason));
     }
     // `rk upgrade` takes each capability as `on|off`, and `rk init` takes
-    // the boolean ones as bare flags. The follow-up command must parse, so
-    // it renders the verb's own spelling rather than one of them twice.
+    // most of them as bare flags. The follow-up command must parse, so it
+    // renders the verb's own spelling rather than one of them twice.
     let (verb, capabilities) = if record.is_some() {
         ("upgrade", params.capability_toggles())
     } else {
-        ("init", params.capability_flags())
+        ("init", params.landing_flags())
     };
     let mut next = vec![format!(
         "rk {verb}{}{capabilities} --target {} previews the landing under these answers",

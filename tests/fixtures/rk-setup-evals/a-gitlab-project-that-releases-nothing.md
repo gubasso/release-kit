@@ -22,7 +22,7 @@ Present "State: `setup`. Request: land the convention with these answers. Tasks:
 ## Route
 
 1. General pre-flight: run the pre-flight gate, then read `rk status --target . --json` and `rk setup status --target . --json`.
-2. `land` pre-flight: run `rk profile --target . --json`, and ask only what it leaves open, one default each, with its consequence stated.
+2. `land` pre-flight: run `rk profile --target . --json`, and ask only what it leaves open, one default each, with its consequence stated. Then ask the workflow guards question on its own, with yes as the default.
 3. Stage, `rk guide landing` step 1c: run `rk stage --target . --json --release-mode none --reporting-policy --workflow-guards` and hold `<root>`.
 4. Compare, `rk guide landing` step 2b: run `rk stage compare <root> --target . --json`. Every row reads `absent` with the word `created`: the hooks, the routing block, and the policy. No release workflow appears. With neither a receipt nor useful history, the class is a best-effort heuristic, and no automatic overwrite can happen.
 5. Land, `rk guide landing` step 4: preview `rk init --stage <root> --target .`, quote every word, then run it with `--apply` as a gated step.

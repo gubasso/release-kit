@@ -5,7 +5,7 @@ Record a target whose release-kit landing is present and whose record is missing
 ## Pre-flight
 
 1. Run `rk profile --target . --json`. It reports what detection resolves.
-2. Ask only what it leaves open, with the questions and the defaults of the `land` task. An adoption asks for the release style explicitly, and lands the workflow guards only where the target already carries them.
+2. Ask only what it leaves open, with the questions and the defaults of the `land` task. An adoption asks for the release style explicitly. It does not ask the workflow guards question, because it records them only where the target already carries them.
 
 ## Execution
 

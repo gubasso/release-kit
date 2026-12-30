@@ -40,12 +40,12 @@ pub struct InitArgs {
     #[arg(long)]
     pub scorecard: bool,
 
-    /// Opt the landing into the workflow guards: the glossary route and
-    /// the commit policy lines, the glossary, the workflow hooks, and the two workflow
-    /// setup steps. Off by default, because they shape how a project works
-    /// rather than what its release needs.
-    #[arg(long)]
-    pub workflow_guards: bool,
+    /// Answer for the workflow guards: the glossary route and the commit
+    /// policy lines, the glossary, the workflow hooks, and the two workflow
+    /// setup steps. A first landing takes them by default, and `off` leaves
+    /// them out. The flag with no value means `on`.
+    #[arg(long, value_name = "on|off", num_args = 0..=1, default_missing_value = "on")]
+    pub workflow_guards: Option<String>,
 
     /// Land the Git workflow and nothing of a release: a preset that sets
     /// `profile.release.mode = "none"`, `git.integration = "local"`,

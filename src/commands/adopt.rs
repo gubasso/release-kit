@@ -258,7 +258,7 @@ fn report(
         vec![format!(
             "rk adopt{}{} --target {} --apply writes the config and the receipt inside .release-kit/",
             params.canonical_flags(),
-            params.capability_flags(),
+            params.adoption_flags(),
             args.target
         )]
     };

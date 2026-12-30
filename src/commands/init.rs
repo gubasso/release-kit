@@ -19,6 +19,7 @@ use camino::Utf8Path;
 use serde::Serialize;
 
 use crate::cli::init::InitArgs;
+use crate::commands::upgrade::toggle;
 use crate::diagnostic::{Diagnostic, Reason};
 use crate::embedded;
 use crate::error::RkError;
@@ -186,7 +187,7 @@ pub fn run(args: &InitArgs) -> Result<(), RkError> {
             nix: args.nix_packaging.then_some(true),
             reporting_policy: args.reporting_policy.then_some(true),
             scorecard: args.scorecard.then_some(true),
-            workflow_guards: args.workflow_guards.then_some(true),
+            workflow_guards: toggle("workflow-guards", args.workflow_guards.as_deref())?,
             code_scanning: args
                 .code_scanning
                 .as_deref()
@@ -252,7 +253,7 @@ const fn answered(args: &InitArgs) -> bool {
         || args.nix_packaging
         || args.reporting_policy
         || args.scorecard
-        || args.workflow_guards
+        || args.workflow_guards.is_some()
         || args.workflow_only
         || args.code_scanning.is_some()
 }
@@ -302,11 +303,17 @@ fn preview(
     } else {
         flags
     };
-    let capabilities = params.capability_flags();
+    let capabilities = params.landing_flags();
     let mut next = vec![format!(
         "rk init{flags}{capabilities} --target {} --apply",
         args.target
     )];
+    if params.workflow_guards() {
+        next.push(
+            "the workflow guards land, the default of a first landing: say --workflow-guards off in place of --workflow-guards on in that command to leave them out"
+                .to_owned(),
+        );
+    }
     if let Some(reason) = prepared.projection.release_unavailable() {
         next.insert(
             0,
@@ -529,6 +536,12 @@ fn report_apply(
         },
         format!("rk status --target {} reports this landing", args.target),
     ];
+    if params.workflow_guards() {
+        next.push(format!(
+            "the workflow guards landed, the default of a first landing: rk upgrade --workflow-guards off --target {} --apply takes them out",
+            args.target
+        ));
+    }
     // Only an automatic release routes to the bot-operate chapter; an
     // external or none release has no bot to operate.
     if params.release_mode() == crate::profile::ReleaseMode::Automatic {

@@ -28,9 +28,10 @@ use crate::projection::{CODE_SCANNING_DESTINATIONS, NIX_DESTINATIONS};
 /// block and the hook block, with the release lines and the hooks that
 /// guard the tags and the files release-kit owns.
 pub const GUARDS: &str = "git.guards";
-/// The opt-in workflow guards: the glossary route and the commit policy lines of the
-/// routing block, the glossary, the workflow hooks, and the two workflow
-/// setup steps. Off for a fresh landing.
+/// The workflow guards, which a first landing takes unless answered off.
+///
+/// The glossary route and the commit policy lines of the routing block, the
+/// glossary, the workflow hooks, and the two workflow setup steps.
 pub const WORKFLOW_GUARDS: &str = "git.workflow-guards";
 /// The complete, active title gate at the forge: the forge gate of the
 /// `squash` merge form, which judges the request's title because it

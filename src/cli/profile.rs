@@ -36,9 +36,10 @@ pub struct ProfileArgs {
     #[arg(long)]
     pub scorecard: bool,
 
-    /// Resolve with the workflow guards requested.
-    #[arg(long)]
-    pub workflow_guards: bool,
+    /// Resolve with this answer for the workflow guards. The flag with no
+    /// value means `on`.
+    #[arg(long, value_name = "on|off", num_args = 0..=1, default_missing_value = "on")]
+    pub workflow_guards: Option<String>,
 
     /// Resolve with code scanning requested under this provider.
     #[arg(long, value_name = "PROVIDER")]

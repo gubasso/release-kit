@@ -15,6 +15,7 @@ use camino::{Utf8Path, Utf8PathBuf};
 use serde::Serialize;
 
 use crate::cli::stage::{StageAction, StageArgs};
+use crate::commands::upgrade::toggle;
 use crate::diagnostic::{Diagnostic, Reason};
 use crate::error::RkError;
 use crate::landing::manifest::{self, Provider};
@@ -173,7 +174,7 @@ fn create(args: &StageArgs) -> Result<(), RkError> {
             nix: args.nix_packaging.then_some(true),
             reporting_policy: args.reporting_policy.then_some(true),
             scorecard: args.scorecard.then_some(true),
-            workflow_guards: args.workflow_guards.then_some(true),
+            workflow_guards: toggle("workflow-guards", args.workflow_guards.as_deref())?,
             code_scanning: args
                 .code_scanning
                 .as_deref()

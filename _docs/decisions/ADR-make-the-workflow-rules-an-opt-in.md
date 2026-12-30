@@ -25,4 +25,4 @@ Enforced by `project-profile:the-workflow-rules-are-one-opt-in` and `landing:the
 
 ## Status
 
-Implemented: `src/profile/catalog.rs`, `src/projection.rs`, `src/commands/upgrade.rs`, `src/setup/steps.rs`, `blocks/`.
+Superseded by [taking the workflow guards by default](./ADR-take-the-workflow-guards-by-default.md), which keeps the one capability and changes the default of a first landing.
