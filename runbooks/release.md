@@ -257,8 +257,8 @@ git rev-parse "v<version>^{commit}" origin/master
 On rust:
 
 ```bash
-cargo info <crate> | grep -m1 -i '^version'
-# check: prints <version>
+cargo info <crate>@<version> --registry crates-io | grep -m1 -i '^version'
+# check: prints <version>; without --registry, cargo reads the local version here
 ```
 
 On python:
@@ -378,7 +378,7 @@ The pair declares no provenance surface — crates.io stores none, and the pair 
 
 ### 6f. Repair a failed tag push
 
-Anything but 6a's two identical SHAs means the tag never reached the forge: rerun the publish workflow on the merge commit — on rust never the artifact workflow, which only builds from a tag that already exists. On bash and python the release job is the publish workflow, and a rerun at the same commit resumes where it stopped. A rerun runs the configuration of its own commit, so it recovers a transient failure and never a defect a later commit fixed. Where the fix landed after the bump and no tag and no release exist, take the un-bump of [recovery](../method/04-recovery.md#the-release-request-merged-and-nothing-published) instead.
+Anything but 6a's two identical SHAs means the tag never reached the forge: rerun the publish workflow on the merge commit — on rust never the artifact workflow, which only builds from a tag that already exists. On rust, the rerun makes the tag only where crates.io does not serve the version yet. Where 6b shows that it does, no rerun makes the tag: take the next version, as [recovery](../method/04-recovery.md#a-version-went-up-with-no-tag) says. On bash and python the release job is the publish workflow, and a rerun at the same commit resumes where it stopped. A rerun runs the configuration of its own commit, so it recovers a transient failure and never a defect a later commit fixed. Where the fix landed after the bump and no tag and no release exist, take the un-bump of [recovery](../method/04-recovery.md#the-release-request-merged-and-nothing-published) instead.
 
 On github:
 

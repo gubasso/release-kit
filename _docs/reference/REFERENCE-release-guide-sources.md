@@ -35,11 +35,12 @@ Bearing: the bootstrap-token walkthrough in `bindings/rust.md`, every field the 
 
 ## The Cargo book, on the token's life around the publish
 
-Publishing requires a crates.io account with a verified email. `cargo login` prompts for the token on standard input and stores it in `$CARGO_HOME/credentials.toml`; the book marks the token a secret to revoke immediately if it leaks, and `cargo logout` removes the stored copy.
+Publishing requires a crates.io account with a verified email. `cargo login` prompts for the token on standard input and stores it in `$CARGO_HOME/credentials.toml`; the book marks the token a secret to revoke immediately if it leaks, and `cargo logout` removes the stored copy. Cargo also reads the token from `CARGO_REGISTRY_TOKEN`, with no stored copy.
 
 - <https://doc.rust-lang.org/cargo/reference/publishing.html>
+- <https://doc.rust-lang.org/cargo/reference/environment-variables.html>
 
-Bearing: the setup runbook's verified-email prerequisite, `cargo login` on stdin in the binding's bootstrap-token walkthrough, and the host-side half of its token revocation.
+Bearing: the setup runbook's verified-email prerequisite, the one-command token of the binding's bootstrap-token walkthrough, which avoids the stored copy, and the `cargo logout` line for a user who ran `cargo login`.
 
 ## The auto-merge verbs on the release request
 

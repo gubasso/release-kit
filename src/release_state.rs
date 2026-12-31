@@ -617,8 +617,9 @@ pub fn symptoms(
         let missing = match (merged.tagged, merged.published) {
             // The registry answers here, because an untagged version on a
             // pair with no registry reads unpublished: the version is out,
-            // so the un-bump is closed and the rerun at the same commit
-            // stays the path.
+            // so the un-bump is closed. On python the rerun at the same
+            // commit stays the path. On rust release-plz tags no version
+            // crates.io serves, so the next version is the path.
             (Answer::No, Answer::Yes) => Some(format!(
                 "no tag v{0} exists, and the registry already holds {0}, so the version cannot return to its previous value",
                 merged.version

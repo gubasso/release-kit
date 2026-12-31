@@ -168,7 +168,7 @@ A commit scope is preferred there and not required, because no changelog reads i
 
 ## 5. Publish the first version by hand
 
-Trusted publishing attaches to an existing package, so the first version goes up with a token. Scope the token to publishing new versions of exactly this package. Give it the shortest expiry. Create it for this step.
+Trusted publishing attaches to an existing package, so the first version goes up with a token. On crates.io, that version is a placeholder, 0.0.1, with no code of the project. The release workflow then publishes the first real version and tags it, as [the Rust binding](../bindings/rust.md#the-first-version) says. It makes no tag for a version that crates.io already serves, so a real version uploaded by hand keeps no tag and no binaries. Scope the token to publishing new versions of exactly this package. Give it the shortest expiry. Create it for this step.
 
 ## 6. Register the trusted publisher
 
@@ -177,6 +177,7 @@ Register these with the registry:
 - The owner.
 - The repository.
 - The publish workflow's filename.
+- The environment that the publishing job runs in, where the binding names one.
 
 Then revoke the bootstrap token, so that the package has exactly one publishing path.
 

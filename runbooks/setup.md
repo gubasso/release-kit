@@ -39,7 +39,7 @@ On github:
 
 On rust:
 
-The registry account is signed in at crates.io with a verified email. `cargo info <crate>` answers 404 unless the account already owns the crate. [The binding](../bindings/rust.md) says why the email gates the first publish.
+The registry account is signed in at crates.io with a verified email. `cargo info <crate> --registry crates-io` finds no such crate unless the account already owns the crate. [The binding](../bindings/rust.md) says why the email gates the first publish.
 
 The target configuration answers which steps apply, before the operator does:
 
@@ -650,9 +650,30 @@ prek install --hook-type pre-commit --hook-type commit-msg --hook-type pre-push 
 
 ## 5. Publish the first version by hand
 
-The upload is permanent. The registry never lets anyone overwrite a version, and the name stays claimed for good. A rust or python project whose `profile.release.registry` is `none` skips steps 5, 6, and 8. Like bash, it publishes to no registry, and step 7 proves its first release. A python project whose name PyPI does not hold yet also skips step 5. Step 6 registers a pending trusted publisher, and the first engine release uploads with no token.
+The upload is permanent and public. The registry never lets anyone overwrite a version, and the name stays claimed for good.
 
-### 5a. Gate the tree and read the version
+On rust, the upload is a placeholder, version 0.0.1. It holds a manifest and one comment line, and no code of the project. The release workflow then publishes the first real version, with its tag. [The Rust binding](../bindings/rust.md#the-first-version) says what that rests on. Keep this order:
+
+1. Upload the placeholder in this step.
+2. Register the trusted publisher in step 6.
+3. Merge the first release request in step 7d. A request that is open already stays open, and the workflow updates it.
+
+A rust or python project whose `profile.release.registry` is `none` skips steps 5, 6, and 8. Like bash, it publishes to no registry, and step 7 proves its first release. A python project whose name PyPI does not hold yet also skips step 5. Step 6 registers a pending trusted publisher, and the first engine release uploads with no token.
+
+### 5a. Gate the version
+
+On rust:
+
+```bash
+cargo metadata --no-deps --format-version 1 -q | jq -r '.packages[0].version'
+# check: a version above 0.0.1; it is the first one that the workflow publishes
+# 0.0.1 or lower: raise it on the trunk through the project's own change path and rerun
+awk '/^## \[[0-9]/ { print; exit }' CHANGELOG.md
+# check: prints nothing, or a version other than that one; no such file is fine
+# it prints that version: remove its section on the trunk, because release-plz opens no request for a version that the changelog already heads
+```
+
+On python:
 
 ```bash
 git fetch origin
@@ -661,18 +682,6 @@ git status --porcelain
 git rev-parse HEAD origin/master
 # check: two identical SHAs; HEAD is what the publish packages
 # they differ: the trunk takes no direct push, so land the commits through the project's own change path and rerun
-```
-
-On rust:
-
-```bash
-cargo metadata --no-deps --format-version 1 -q | jq -r '.packages[0].version'
-# check: note it; 5c asserts against it
-```
-
-On python:
-
-```bash
 uv version --short
 # check: note it; 5c asserts against it
 ```
@@ -685,12 +694,41 @@ This step is manual, in the registry web UI, which has no API. Do it once per pa
 
 On rust:
 
+Create the placeholder outside the repository, with no git. An upload from the trunk records its commit, and release-plz then skips every commit up to it, so it can open no request.
+
 ```bash
-cargo login
-cargo publish --locked
-cargo info <crate> | grep -m1 -i '^version'
-# check: prints the version 5a reported; cargo login prompts for the token on stdin
+tmp="$(mktemp -d)"
+cargo new --lib --vcs none --name <crate> "$tmp/<crate>"
+cd "$tmp/<crate>"
+cat > Cargo.toml <<'TOML'
+[package]
+name = "<crate>"
+version = "0.0.1"
+edition = "2021"
+description = "Placeholder for the first release of <crate>"
+license = "<license of the project>"
+repository = "<URL of the project>"
+TOML
+echo '//! Placeholder. The first release replaces it.' > src/lib.rs
+cargo publish --dry-run
+# check: packages 4 files, and ends with: aborting upload due to dry run
+```
+
+Upload it. The token of 5b goes to this one command, from a hidden prompt, and nothing stores it. Paste the line alone:
+
+```bash
+( printf 'crates.io token: '; read -rs CARGO_REGISTRY_TOKEN && echo && export CARGO_REGISTRY_TOKEN && cargo publish )
+# check: prompts, then ends with: Published <crate> v0.0.1 at registry `crates-io`
+```
+
+Read it back:
+
+```bash
+cargo info <crate>@0.0.1 --registry crates-io | grep -m1 -i '^version'
+# check: prints 0.0.1; without --registry, cargo inside a project reads the local version
 # already published: the registry refuses a version it already serves; go to step 6
+cd -
+# check: back in the repository
 ```
 
 On python:
@@ -709,13 +747,14 @@ There is no registry. The automated path in step 7 proves the first release, and
 
 ## 6. Register the trusted publisher
 
-Skip this step for a project that publishes to no registry. This step is manual, in the registry web UI, which has no API. Do it once per package. The binding walks the form and its read-back check. Register these three values:
+Skip this step for a project that publishes to no registry. This step is manual, in the registry web UI, which has no API. Do it once per package. The binding walks the form and its read-back check. Register these values:
 
 - the owner
 - the repository
 - the filename of the publish workflow
+- the environment, where the binding names one
 
-The filename must be the one that stays true. Then revoke the bootstrap token, both halves: the registry-side revoke and the host-side logout that the binding carries. The package then has exactly one publishing path.
+The filename must be the one that stays true. Then revoke the bootstrap token at the registry, as the binding says. The package then has exactly one publishing path.
 
 ## 7. Prove the automated path
 
@@ -764,15 +803,18 @@ On github:
 
 ```bash
 gh pr list --repo <repo> --state open --json number,title,headRefName
-# check: a release request from the bot is open, proposing the next version, from release-plz-<suffix> on rust or rk-release/master on bash and python
-# none open: the trunk matches the version step 5 published, so there is nothing to propose; land one change through 7a and rerun
+# check: a release request from the bot is open, from release-plz-<suffix> on rust or rk-release/master on bash and python
+# check: it proposes the version of Cargo.toml after the placeholder of step 5, and the next version otherwise
+# none open: no feat, fix, perf, or breaking commit changed a packed file; land one through 7a and rerun
+# none open on rust: CHANGELOG.md already heads the version of Cargo.toml; take the route of 5a
+# the real first version went up by hand on rust: it never gets a tag, and the next version gets the first one
 ```
 
 On gitlab:
 
 ```bash
 glab mr list
-# check: a release request from the bot is open, proposing the next version, from release-plz-<suffix> on rust or rk-release/master on bash and python
+# check: a release request from the bot is open, as on github, with the same version and the same routes where none is
 ```
 
 ### 7d. Cut one release end to end

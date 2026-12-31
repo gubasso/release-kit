@@ -18,7 +18,7 @@ The tag stays. It names what was published. Release-tag immutability exists so t
 
 ## The release request merged and nothing published
 
-The release job fires on the push that lands the version bump. A transient failure, such as a rate limit or a network error, can leave the bump merged with no tag pushed and nothing published. In that case, re-run the release job from the CI interface on that same trunk commit. The job is idempotent. It checks whether the tag and the published version already exist, and it does only what is missing.
+The release job fires on the push that lands the version bump. A transient failure, such as a rate limit or a network error, can leave the bump merged with no tag pushed and nothing published. In that case, re-run the release job from the CI interface on that same trunk commit. The job is idempotent. It checks whether the tag and the published version already exist, and it does only what is missing. On the rust pair, one case is outside that: where crates.io already serves the version and the tag is missing, the rerun makes no tag. [A version went up with no tag](#a-version-went-up-with-no-tag) applies.
 
 This applies to a target whose release intent is `automatic`. A rerun runs the configuration of its own commit. So a rerun recovers a transient failure, and never a defect that a later commit fixed.
 
@@ -131,13 +131,21 @@ Then fix it on the trunk first. Cherry-pick the one commit onto the branch. [Bra
 Publish by hand only for a version whose release request already merged. Follow these steps:
 
 1. Turn off the registry's require-trusted-publishing enforcement. While it is on, the registry rejects every token publish, so the manual path cannot succeed. Its failure message points at credentials, not at the switch.
-2. Publish with a token scoped like the bootstrap one: new versions of exactly this package, and the shortest expiry.
+2. Publish with a token scoped like the bootstrap one: new versions of exactly this package, and the shortest expiry. Give it to the one publish command, and store it nowhere. On rust, [the binding](../bindings/rust.md#the-bootstrap-token) has the form, and the real crate goes up with `cargo publish --locked` in it.
 3. Revoke the token immediately after.
 4. Turn enforcement back on. The next automated release then proves that the OIDC path still works.
 
-A hand-published artifact carries no provenance. The run that builds mints the signature. So a file uploaded by hand, even the exact file CI built, leaves the attestation lookup with no answer. A consumer that verifies before it installs refuses that one version, while the releases on either side of it install. Treat the manual upload as temporary. Once CI returns, re-run the artifact workflow on the same tag. The normal path then rebuilds and attests the artifacts.
+A hand-published artifact carries no provenance. The run that builds mints the signature. So a file uploaded by hand, even the exact file CI built, leaves the attestation lookup with no answer. A consumer that verifies before it installs refuses that one version, while the releases on either side of it install. Treat the manual upload as temporary. The next section gives what a rerun repairs once CI returns.
 
-The tag still comes from automation once CI returns. To repair a hand-published version with no tag, re-run the release workflow on `master`. Never tag it by hand.
+## A version went up with no tag
+
+This is a version that the registry serves and that no tag names. A hand publish leaves one, and so does a release job that stopped between the upload and the tag. Never tag it by hand. What repairs it depends on the technology:
+
+- Rust: nothing does. release-plz [skips a version that crates.io already serves](https://github.com/release-plz/release-plz/blob/release-plz-v0.4.3/crates/release_plz_core/src/command/release.rs#L701-L704) before it reaches the tag. The version stays with no tag and no binaries. Release the next version, which gets both.
+- Python: re-run the release job at the commit that merged the release request. The build compares its files with the files that PyPI serves. Where they are the same, the publish creates the page and the tag. Where they differ, the build refuses, and the next version is the way out.
+- Bash: the pair publishes to no registry, so the case does not exist.
+
+A rust project whose `profile.release.registry` is `none` also has no such case. release-plz asks no registry there, and a rerun makes the missing tag.
 
 ## The artifact build failed
 

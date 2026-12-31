@@ -293,9 +293,13 @@ The proof above and a hand-hardened workflow cannot both hold, because only carg
 
 The second path carries an obligation that the first one automates. At every `cargo-dist-version` bump the operator regenerates into a scratch copy, reads the whole diff, and ports every change except the hardening. The project records that duty where its operator meets it. A project that takes this path silently keeps the hardening for one release and loses it at the next bump.
 
+### The first version
+
+The first publish is manual: the placeholder 0.0.1 of `rk guide setup` step 5, with no code of the project. The release workflow then publishes the first real version and tags it. That rests on the [source of release-plz 0.4.3](https://github.com/release-plz/release-plz/blob/release-plz-v0.4.3/crates/release_plz_core/src/command/release.rs#L701-L704) and on one local run of `release-plz update`, not on a live first release.
+
 ### The bootstrap token
 
-The first publish is manual, and the registry exposes token creation in the browser only: the New API Token form at `crates.io/settings/tokens`. Mint the narrowest token that can do the job.
+The registry exposes token creation in the browser only: the New API Token form at `crates.io/settings/tokens`. Mint the narrowest token that can do the job.
 
 1. Click New Token.
 2. Name: the crate and the job, `<crate> bootstrap publish`.
@@ -314,7 +318,12 @@ The first publish is manual, and the registry exposes token creation in the brow
    - the value is shown this once; a token left uncopied is revoked and reminted, never guessed
    - check: the row reads Scopes: publish-new, Crates: the crate's name, and Expires in 7 days
 
-`cargo login` then takes the value on stdin, and `cargo publish --locked` spends it.
+One command then takes the value from a hidden prompt, in bash and in zsh. The variable lives in that subshell alone, and nothing writes the token to the disk, as `cargo login` does:
+
+```bash
+( printf 'crates.io token: '; read -rs CARGO_REGISTRY_TOKEN && echo && export CARGO_REGISTRY_TOKEN && cargo publish )
+# check: prompts, then cargo reports the upload
+```
 
 ### The trusted publisher
 
@@ -326,10 +335,14 @@ crates.io exposes this in the browser only, once per package.
    - Repository owner: the account or organization
    - Repository name: the repository
    - Workflow filename: `release-plz.yml`
-   - Environment: leave empty
+   - Environment: the name that `protection.release_environment` gives, `release` by default
+     - leave it empty where the publishing jobs of `release-plz.yml` name no environment
+     - on GitLab, leave it empty, because the rendered jobs name none
 4. Choose Add.
 5. Read the Trusted Publishing table back on that page.
-   - check: it lists the owner, the repository, and `release-plz.yml`
+   - check: it lists the owner, the repository, `release-plz.yml`, and the environment where you named one
+
+With the environment named, no job outside it can publish. Both jobs that publish, `release-plz-release` and `release-candidate`, run in it. A publisher registered with an empty field keeps working and needs no step.
 
 The filename is the invariant: `release-plz.yml` publishes, `release.yml` builds installers and is never registered. The `release-candidate` job runs in `release-plz.yml` for the same reason: the publisher names that file, so a second workflow file could not publish. Its second release-plz config, with `release_always = true`, is a config the job derives from `release-plz.toml` at run time, not a second workflow and not a landed file. That one key releases the candidate's commit, which no release request carries. The workflow needs nothing added — `release-plz.yml` already carries `id-token: write` on its release job and sets no `CARGO_REGISTRY_TOKEN`, which is the trusted-publishing form release-plz documents; `rust-lang/crates-io-auth-action` belongs to hand-written publish workflows, not to this one.
 
@@ -337,14 +350,10 @@ Enforcement is the separate "Require trusted publishing for all new versions" ch
 
 ### Revoking the bootstrap token
 
-Two halves, and the second is the one people skip. Server side: open `crates.io/settings/tokens`, then click Revoke next to the bootstrap token. Host side: clear the local copy `cargo login` wrote.
+Open `crates.io/settings/tokens`, then click Revoke next to the bootstrap token.
 
-```bash
-cargo logout
-grep -c crates-io "${CARGO_HOME:-$HOME/.cargo}/credentials.toml" 2>/dev/null || echo 0
-# check: prints 0, or the file is gone
-# already revoked: cargo logout says there is nothing to remove, and the count is still 0
-```
+- check: the list shows the token as revoked, or no longer shows it
+- only where you ran `cargo login`: run `cargo logout`, which clears the copy on this host
 
 The package then has exactly one publishing path.
 

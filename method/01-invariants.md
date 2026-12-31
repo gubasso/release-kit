@@ -10,7 +10,7 @@ Under semantic versioning before 1.0.0, the minor position is the breaking posit
 
 ## The first publish is manual
 
-Trusted publishing attaches to a package that already exists in the registry, so the first version is published by hand with a token scoped to publishing new versions of exactly this package, on the shortest expiry offered, and revoked as soon as the automated path is proven.
+Trusted publishing attaches to a package that already exists in the registry, so the first version is published by hand with a token scoped to publishing new versions of exactly this package, on the shortest expiry offered, and revoked as soon as the automated path is proven. On crates.io, that version is the placeholder 0.0.1, so that automation publishes and tags the first real one.
 
 ## The publish workflow is named once
 

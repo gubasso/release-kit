@@ -115,6 +115,22 @@ git-cliff as a library. The workspace `Cargo.toml` declares `git-cliff-core = { 
 
 Bearing: release-plz is the model a uv engine copies. A tag that exists means released. A registry decides only when publishing is on. The lock moves only for the workspace's own packages. git-cliff runs in-process. Its GitLab release request is recreated, not force-pushed.
 
+## release-plz, on a version that crates.io already serves
+
+Read on 2026-12-30 in the source of 0.4.3, the pin. The same logic stands in 0.5.0. This is a reading of the source, not a live release.
+
+- `release` skips a version that the registry serves before it reaches the tag: `if pkg_is_published { info!("{} {}: already published", package.name, package.version); continue; }`. With `release_always = false`, it also skips a commit that no release request carries. With `publish = false`, it asks no registry and creates the tag.
+- `release-pr` compares the version of `Cargo.toml` with the newest version of the registry. Where the local one is higher, it keeps that version and updates the changelog alone.
+- `release-pr` excludes the history up to the commit that `.cargo_vcs_info.json` of the published crate records, and ignores a commit that the repository does not hold.
+- Where the newest version in the changelog is already the proposed one, the changelog does not change, so no request opens.
+
+- https://github.com/release-plz/release-plz/blob/release-plz-v0.4.3/crates/release_plz_core/src/command/release.rs#L701-L704
+- https://github.com/release-plz/release-plz/blob/release-plz-v0.4.3/crates/release_plz_core/src/command/release.rs#L780-L787
+- https://github.com/release-plz/release-plz/blob/release-plz-v0.4.3/crates/release_plz_core/src/command/update/updater.rs#L717-L738
+- https://github.com/release-plz/release-plz/blob/release-plz-v0.4.3/crates/release_plz_core/src/command/update/updater.rs#L1157-L1167
+
+Bearing: the placeholder of `runbooks/setup.md` step 5, and the section on a version with no tag in `method/04-recovery.md`.
+
 ## uv, on `uv version`, `uv build`, `uv publish`, `SOURCE_DATE_EPOCH`, and the `uv_build` refusal of a dynamic version
 
 Verified: 2026-11-12

@@ -51834,7 +51834,7 @@ fn the_recovery_chapter_carries_the_gitlab_routes_and_the_unbump_precondition() 
     );
     // The skill's table holds the same precondition: the un-bump only where
     // nothing is published, and a version the registry holds takes the
-    // rerun at the same commit.
+    // rerun at the same commit on python and the next version on rust.
     let recover = release_skill("references/recover.md");
     let row = recover
         .lines()
