@@ -9,13 +9,13 @@ Bring `rk` to this host at the version the repository records, through the tool 
 
 ## Execution
 
-1. Ask the operator with `AskUserQuestion` which tool manager the project runs. The default is the manager whose file the repository already carries: `flake.nix`, `mise.toml`, or `devbox.json`. No `rk` verb installs or moves `rk`. State the cost of each option:
+1. Ask the operator which tool manager the project runs. The default is the manager whose file the repository already carries: `flake.nix`, `mise.toml`, or `devbox.json`. No `rk` verb installs or moves `rk`. State the cost of each option:
    - a Nix flake devshell, mise, or devbox: the manager file and its lock record the version for every contributor;
    - asdf: no asdf plugin for release-kit exists, so an asdf user installs the binary from the GitHub release, as a host install;
    - a native host install: no file records the version, so each host installs `rk` itself.
 2. Read the Install section of the release-kit `README.md` for that manager. The crate's page, <https://crates.io/crates/release-kit>, carries that file. Take the commands from that section alone.
 3. For a manager, placing the install lines of that section in the manager file is a gated edit you make. A host answer records nothing, because no file records a host install.
-4. Run the install, or the move of the version the manager file pins, by that manager's own commands, as a gated step on the operator's host.
+4. Run the install, or the move of the version the manager file pins, by that manager's own commands, as a gated step.
 5. After the pin move, load the devshell and run the upgrade through the rk-setup skill of the rk in that devshell, and do every migration it names. Before `rk upgrade`, read it with `rk skill show rk-setup`. After it, the project's .claude/skills/rk-setup is that skill. Never use a host copy or an older skill. Then route to the `upgrade` task.
 
 ## Post-flight

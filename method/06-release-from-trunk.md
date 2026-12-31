@@ -121,7 +121,7 @@ The bot has been maintaining the release request all along, and the fix's merge 
 
 1. Read the open release request and its changelog section.
 2. If the changelog needs a correction, push it as the last commit on the request's branch, because the bot regenerates the request on every trunk push.
-3. Run `rk release merge --apply`. It reads the request, the trunk tip, and the request's head, then dispatches the merge job with exactly those values. The job runs as the release App, which no ruleset bypasses, proves that the operator ordered it and that nothing moved, and merges with the head pinned.
+3. Run `rk release merge --apply`. It reads the request, the trunk tip, and the request's head, then dispatches the merge job with exactly those values. The job runs as the release App, which bypasses the update rule of the trunk alone. The request rule and the required checks still bind it. The job proves that the operator ordered the merge and that nothing moved, and it merges with the head pinned.
 4. Read the release state, and make sure that the tag, the release page, and the assets exist.
 
 That merge is the release: automation tags the push that lands the bump and publishes. The merge runs as the App rather than as the operator because under local integration the operator's own credential bypasses the trunk ruleset, and the strict check must hold at the write. A release line keeps the merge by a person.

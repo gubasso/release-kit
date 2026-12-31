@@ -4048,7 +4048,7 @@ fn the_provision_task_obtains_rk_before_it_runs_rk() {
         .and_then(|rest| rest.split("## Post-flight").next())
         .expect("the execution precedes the post-flight");
     for phrase in [
-        "AskUserQuestion",
+        "Ask the operator which tool manager the project runs",
         "<https://crates.io/crates/release-kit>",
         "by that manager's own commands",
         "as a gated step",
@@ -4071,6 +4071,43 @@ fn the_provision_task_obtains_rk_before_it_runs_rk() {
         provision.contains("Run the general pre-flight again, now with the binary"),
         "the task hands back to the general pre-flight"
     );
+}
+
+/// The setup text states the requirements of rk alone: it names no secret
+/// store, no tool of one agent runtime, and no host of one user.
+#[test]
+fn shipped_setup_text_names_no_host_tool() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut files: Vec<PathBuf> = [
+        "runbooks/setup.md",
+        "forges/github.md",
+        "forges/gitlab.md",
+        "skills/rk-setup/SKILL.md",
+    ]
+    .iter()
+    .map(|file| root.join(file))
+    .collect();
+    let references = root.join("skills/rk-setup/references");
+    for entry in std::fs::read_dir(&references).expect("the references read") {
+        files.push(entry.expect("an entry").path());
+    }
+    let mut named = Vec::new();
+    for file in &files {
+        let text = std::fs::read_to_string(file).expect("the text reads");
+        for (index, line) in text.lines().enumerate() {
+            for word in [
+                "secret-tool",
+                "keyring",
+                "AskUserQuestion",
+                "operator's host",
+            ] {
+                if line.contains(word) {
+                    named.push(format!("{}:{}: {word}", file.display(), index + 1));
+                }
+            }
+        }
+    }
+    assert!(named.is_empty(), "{named:#?}");
 }
 
 /// The skill restates no projection or manager matrix the CLI owns: the

@@ -23,7 +23,6 @@ Every step below assumes these prerequisites. Each one is a probe, not a change.
   Before the landing, `rk skill show rk-setup` prints the setup skill, and `rk skill show rk-setup --file <path>` prints each file it names. A copy that an earlier release installed under the home shadows the project's, and `rk skill uninstall --apply` is the repair.
 - The forge CLI: `rk doctor` reports it ok. `rk` sends its own web requests and signs the App token itself, so it needs neither `curl` nor `openssl`.
 - A hook manager that reads `.pre-commit-config.yaml`, such as prek or pre-commit, which the host installs: its own version call answers. Step 4d installs its hooks in the clone, and the `pre-merge-commit` gate of `rk integrate` is one of them.
-- An OS keyring where the forge bootstrap needs one: `secret-tool --version`, on a host shell and never in a container.
 - A clean trunk: `git status --porcelain` is empty, and `HEAD` equals the remote trunk.
 
 Decide how the project obtains `rk` before the first landing closes, with an agent or without one. Two answers close it:

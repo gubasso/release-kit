@@ -203,21 +203,17 @@ One caveat remains, on the write alone. GitHub documents that only a classic per
    - a token with no scope reaches public information only, and the grant fails
 7. Click Generate token. Copy the value, because GitHub shows it this once.
 8. If the owner is an organization that uses SAML single sign-on, click Configure SSO next to the token. Then click Authorize.
-9. Store it in the OS keyring. The value then reaches `rk` as an environment assignment and never as a process argument, per `forge-setup:a-secret-never-reaches-argv`.
+9. Put the token in `GH_TOKEN` for the commands of this step and the next one alone. `rk` reads it from the environment and never from an argument, per `forge-setup:a-secret-never-reaches-argv`. How you keep the token until then is your own setup.
 
    ```bash
-   secret-tool store --label='GitHub classic PAT (repo scope)' service github account gh-classic-pat
-   # it prompts "Password:" for the value to store; paste the ghp_ token there
-   secret-tool lookup service github account gh-classic-pat | cut -c1-4
-   # check: prints ghp_, so a mistyped store surfaces here and not four commands later
-   GH_TOKEN="$(secret-tool lookup service github account gh-classic-pat)" gh api user -q .login
+   gh api user -q .login
    # check: prints the account's login; GH_TOKEN overrides the gh login, so a wrong value 401s here
    ```
 
-10. Run the grant with the token, where the App key is readable. `rk` reads the installation id as the App, and the grant uses the token.
+10. With `GH_TOKEN` set, run the grant where the App key is readable. `rk` reads the installation id as the App, and the grant uses the token.
 
     ```bash
-    GH_TOKEN="$(secret-tool lookup service github account gh-classic-pat)" rk setup step install-bot --target . --apply
+    rk setup step install-bot --target . --apply
     # check: reports the installation id covering the repository
     ```
 
