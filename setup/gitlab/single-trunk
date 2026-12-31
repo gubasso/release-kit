@@ -1,38 +1,40 @@
 #!/usr/bin/env sh
-# Retire every long-lived branch besides the trunk, now that the trunk is the
-# default, so exactly one permanent branch remains. Idempotent: an absent
+# Retire every branch that RK_RETIRED_BRANCHES names, now that the trunk is the
+# default, so exactly one permanent branch remains. The list is separated by
+# spaces, and an empty one retires nothing. Idempotent: an absent
 # candidate is the desired state. Refuses when a candidate is not an ancestor
 # of the trunk, so a repository whose work still sits on an old branch cannot
 # lose it to a mistyped setup.
 set -eu
+set -f # a name in the list never expands to file names
 : "${RK_REPO:?rk sets this; run this script through rk setup}"
 : "${RK_TRUNK_BRANCH:?rk sets this; run this script through rk setup}"
+: "${RK_RETIRED_BRANCHES?rk sets this; run this script through rk setup}"
 
 project="$(printf '%s' "$RK_REPO" | sed 's|/|%2F|g')"
+encode() { printf '%s' "$1" | sed 's|/|%2F|g'; }
 
 # The forge CLI may pretty-print JSON; stripping whitespace makes every
 # pattern below hold for the compact and the pretty form alike, and no
 # value a pattern touches can carry whitespace of its own.
 compact() { tr -d ' \t\r\n'; }
 
-for candidate in main develop; do
-  if [ "$candidate" = "$RK_TRUNK_BRANCH" ]; then
-    continue
-  fi
-  if glab api "projects/$project/repository/branches/$candidate" >/dev/null 2>&1; then
+for candidate in $RK_RETIRED_BRANCHES; do
+  branch="$(encode "$candidate")"
+  if glab api "projects/$project/repository/branches/$branch" >/dev/null 2>&1; then
     # Commits reachable from the candidate and not from the trunk; an empty
     # list means the candidate is an ancestor and holds nothing of its own.
     # The comparison is captured first and fails closed: a comparison that
     # cannot be read must never read as an empty one, because the next line
     # deletes.
-    if ! compare="$(glab api "projects/$project/repository/compare?from=$RK_TRUNK_BRANCH&to=$candidate")"; then
+    if ! compare="$(glab api "projects/$project/repository/compare?from=$RK_TRUNK_BRANCH&to=$branch")"; then
       echo "FAIL the comparison of $candidate and $RK_TRUNK_BRANCH could not be read" >&2
       echo 'remediation: check authentication and rerun' >&2
       exit 1
     fi
     ahead="$(printf '%s' "$compare" | grep -c '"short_id"' || true)"
     if [ "$ahead" = "0" ]; then
-      glab api -X DELETE "projects/$project/repository/branches/$candidate" >/dev/null
+      glab api -X DELETE "projects/$project/repository/branches/$branch" >/dev/null
       echo "ok $candidate deleted"
     else
       echo "FAIL $candidate is not an ancestor of $RK_TRUNK_BRANCH; deleting it would lose work" >&2
@@ -43,13 +45,11 @@ for candidate in main develop; do
 done
 
 echo 'check: prints nothing for the retired branches'
-for candidate in main develop; do
-  if [ "$candidate" = "$RK_TRUNK_BRANCH" ]; then
-    continue
-  fi
+for candidate in $RK_RETIRED_BRANCHES; do
+  branch="$(encode "$candidate")"
   # Both streams are suppressed and the exit status decides, so the forge's
   # 404 body never reaches this script's output.
-  if glab api "projects/$project/repository/branches/$candidate" >/dev/null 2>&1; then
+  if glab api "projects/$project/repository/branches/$branch" >/dev/null 2>&1; then
     echo "FAIL $candidate survived the retirement" >&2
     echo 'remediation: delete it at the forge, then rerun' >&2
     exit 1

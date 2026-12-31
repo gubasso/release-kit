@@ -147,13 +147,13 @@ gh repo view <repo> --json defaultBranchRef -q .defaultBranchRef.name
 
 ### 1b. Retire every other long-lived branch
 
-Automated: `rk setup step single-trunk --apply`. This is the one destructive step. Its guard deletes a candidate only when it is an ancestor of the trunk. It fails closed on anything else.
+Automated: `rk setup step single-trunk --apply`. This is the one destructive step. It deletes only the branches that `setup.retired_branches` names, and with none left it changes nothing. Its guard deletes a candidate only when it is an ancestor of the trunk. It fails closed on anything else.
 
 On github:
 
 ```bash
 gh api "repos/<repo>/git/ref/heads/<candidate>"
-# check: 404s for each retired candidate; the script names the candidates it retires
+# check: 404s for each retired candidate; setup.retired_branches in .release-kit/config.toml names them
 ```
 
 ### 1c. Delete every branch its merge retires

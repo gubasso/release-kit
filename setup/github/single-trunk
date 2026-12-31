@@ -1,17 +1,17 @@
 #!/usr/bin/env sh
-# Retire every long-lived branch besides the trunk, now that the trunk is the
-# default, so exactly one permanent branch remains. Idempotent: an absent
+# Retire every branch that RK_RETIRED_BRANCHES names, now that the trunk is the
+# default, so exactly one permanent branch remains. The list is separated by
+# spaces, and an empty one retires nothing. Idempotent: an absent
 # candidate is the desired state. Refuses when a candidate is not an ancestor
 # of the trunk, so a repository whose work still sits on an old branch cannot
 # lose it to a mistyped setup.
 set -eu
+set -f # a name in the list never expands to file names
 : "${RK_REPO:?rk sets this; run this script through rk setup}"
 : "${RK_TRUNK_BRANCH:?rk sets this; run this script through rk setup}"
+: "${RK_RETIRED_BRANCHES?rk sets this; run this script through rk setup}"
 
-for candidate in main develop; do
-  if [ "$candidate" = "$RK_TRUNK_BRANCH" ]; then
-    continue
-  fi
+for candidate in $RK_RETIRED_BRANCHES; do
   if gh api "repos/$RK_REPO/git/ref/heads/$candidate" >/dev/null 2>&1; then
     status="$(gh api "repos/$RK_REPO/compare/$candidate...$RK_TRUNK_BRANCH" -q .status)"
     case "$status" in
@@ -29,10 +29,7 @@ for candidate in main develop; do
 done
 
 echo 'check: prints nothing for the retired branches'
-for candidate in main develop; do
-  if [ "$candidate" = "$RK_TRUNK_BRANCH" ]; then
-    continue
-  fi
+for candidate in $RK_RETIRED_BRANCHES; do
   # Both streams are suppressed and the exit status decides, so the forge's
   # 404 body never reaches this script's output.
   if gh api "repos/$RK_REPO/git/ref/heads/$candidate" >/dev/null 2>&1; then

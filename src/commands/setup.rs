@@ -1182,6 +1182,11 @@ fn apply_step(engine: &mut Engine, step: &StepSpec) -> Result<Done, RkError> {
             }
         }
         "single-trunk" => {
+            // Nothing to delete is nothing to run: a rerun reports the step
+            // satisfied and saves no snapshot.
+            if let StepState::Satisfied { detail, .. } = observe_with(engine, step.name)? {
+                return Ok(Done::Satisfied(detail));
+            }
             let guard = {
                 let ctx = clone_ctx(&engine.ctx);
                 let mut runner = |exec: &Exec| engine.exec(exec, false);

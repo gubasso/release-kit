@@ -26,7 +26,7 @@ const BRANCH_TYPES: [&str; 11] = [
 /// regular expression, hand-rolled here because the convention admits no
 /// regex dependency for one pattern. Necessary, not sufficient: it admits
 /// names git itself refuses, so `rk worktree add` follows it with
-/// `git check-ref-format --branch`.
+/// [`git_accepts`].
 #[must_use]
 pub fn matches_grammar(branch: &str) -> bool {
     // release[-/].+ — any non-empty remainder, as the regex dot admits.
@@ -54,6 +54,31 @@ pub fn matches_grammar(branch: &str) -> bool {
         return true;
     }
     issue_form(branch)
+}
+
+/// Whether git accepts a name for a branch, by the rules of
+/// `git check-ref-format --branch`.
+///
+/// Stated here so that a reader of the configuration judges a name with no
+/// process, and so that a name such as `@{-1}` is never expanded.
+#[must_use]
+#[allow(
+    clippy::case_sensitive_file_extension_comparisons,
+    reason = "git refuses `.lock` in lower case alone"
+)]
+pub fn git_accepts(branch: &str) -> bool {
+    let refused = |c: char| {
+        c.is_ascii_control() || matches!(c, ' ' | '~' | '^' | ':' | '?' | '*' | '[' | '\\')
+    };
+    branch != "HEAD"
+        && !branch.starts_with('-')
+        && !branch.ends_with('.')
+        && !branch.contains("..")
+        && !branch.contains("@{")
+        && !branch.contains(refused)
+        && branch
+            .split('/')
+            .all(|part| !part.is_empty() && !part.starts_with('.') && !part.ends_with(".lock"))
 }
 
 /// The issue-linked form: `([0-9]+|[A-Z][A-Z0-9]+-[0-9]+)-<slug>` with
@@ -441,8 +466,65 @@ pub fn classify(
 mod tests {
     use camino::{Utf8Path, Utf8PathBuf};
 
-    use super::{Layout, Worktree, WtClass, classify, derived_path, flatten, parse_worktrees};
+    use super::{
+        Layout, Worktree, WtClass, classify, derived_path, flatten, git_accepts, parse_worktrees,
+    };
     use crate::branches::Branch;
+
+    /// The branch name rules agree with git on each rule it documents, so
+    /// the two cannot drift apart silently.
+    #[test]
+    fn the_branch_name_rules_agree_with_git() {
+        let names = [
+            "main",
+            "feature/old",
+            "a@b",
+            "a./b",
+            "a/-b",
+            "a]",
+            "a#b",
+            "a%b",
+            "foo/HEAD",
+            "é",
+            "",
+            "HEAD",
+            "-x",
+            "a..b",
+            "a.lock",
+            "a.lock/b",
+            "a.LOCK",
+            ".a",
+            "a/.b",
+            "a/",
+            "/a",
+            "a//b",
+            "a.",
+            "a@{b",
+            "@{-1}",
+            "a b",
+            "a\tb",
+            "a\u{7f}",
+            "a*",
+            "a[",
+            "a\\b",
+            "a~",
+            "a^",
+            "a:",
+            "a?",
+        ];
+        for name in names {
+            let mut git = std::process::Command::new(crate::probes::git_bin());
+            for var in crate::maintenance::GIT_HOOK_VARS {
+                git.env_remove(var);
+            }
+            let judged = git
+                .args(["check-ref-format", "--branch", name])
+                .current_dir(std::env::temp_dir())
+                .output()
+                .expect("git runs");
+            assert_eq!(git_accepts(name), judged.status.success(), "{name:?}");
+        }
+    }
 
     /// The hand-rolled matcher speaks the one grammar: on a spread of
     /// admitted and refused names it agrees with `grep -E` over

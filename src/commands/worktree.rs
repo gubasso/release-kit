@@ -407,17 +407,15 @@ pub(crate) fn plan_seat(
 
     // The convention's grammar first — necessary, not sufficient — then
     // git's own ref rules, so a name that would fail at `git worktree
-    // add` fails at the preview instead, with git's reason.
+    // add` fails at the preview instead.
     if !matches_grammar(branch) {
         return Err(RkError::Usage(format!(
             "branch '{branch}' is none of the three forms — <type>/<slug>, <issue-id>-<slug>, or release/<line> — the landed grammar admits"
         )));
     }
-    let checked = git(target, &["check-ref-format", "--branch", branch])?;
-    if !checked.status.success() {
+    if !crate::worktree::git_accepts(branch) {
         return Err(RkError::Usage(format!(
-            "git refuses the branch name '{branch}': {}",
-            last_line(&checked.stderr)
+            "git refuses the branch name '{branch}'"
         )));
     }
     if branch == trunk {

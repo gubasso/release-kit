@@ -333,6 +333,26 @@ pub fn merge_apps_shape(ids: &[String]) -> Result<(), String> {
         })
 }
 
+/// Whether every retired branch is a name the setup can retire, or why not.
+///
+/// Git accepts the name for a branch, so it holds no whitespace and no glob
+/// character, and the setup scripts can carry it in a list. The name also
+/// goes into an address of the forge, where `#`, `%`, `&`, or `+` would name
+/// another branch, so a name with one of them refuses too.
+///
+/// # Errors
+/// The refusal text, naming the key and the value.
+pub fn retired_branches_shape(names: &[String]) -> Result<(), String> {
+    names
+        .iter()
+        .find(|name| !crate::worktree::git_accepts(name) || name.contains(['#', '%', '&', '+']))
+        .map_or(Ok(()), |name| {
+            Err(format!(
+                "setup.retired_branches takes names that git accepts for a branch, without # % & or +, because rk puts the name into an address of the forge; delete a branch with such a name at the forge by hand; found {name:?}"
+            ))
+        })
+}
+
 /// Whether a release environment name has the shape the setup scripts
 /// carry in a list, or why not: a letter or a digit, then letters,
 /// digits, `.`, `_`, or `-`, at most 255 characters.
@@ -911,6 +931,7 @@ fn parse(text: &str) -> Result<Config, RkError> {
     }
     bot_name_shape(&config.setup.bot.name).map_err(invalid)?;
     merge_apps_shape(&config.setup.merge_apps).map_err(invalid)?;
+    retired_branches_shape(&config.setup.retired_branches).map_err(invalid)?;
     release_environment_shape(&config.protection.release_environment).map_err(invalid)?;
     exclusions(&config.setup.excluded_steps)?;
     accepted_drift(&config.landing.accepted_drift)?;

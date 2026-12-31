@@ -44,7 +44,7 @@ Verify: `cargo nextest run -E 'binary(cli)'`
 
 ### `forge-setup:a-step-is-idempotent` — A step is idempotent
 
-Every mutating setup step MUST be safe to rerun, `rk setup check` MUST mutate nothing, and a step that removes or replaces forge state, `default-branch`, `single-trunk`, `merge-cleanup`, the three protection steps, and `merge-on-order`, MUST first save the state it changes to `forge/<step>.json` under `$XDG_STATE_HOME/release-kit/snapshots/<repo>/<timestamp>/`, with every branch `single-trunk` deletes by name and commit and a bundle where the clone holds the commit, name the path in a `snapshot` event, and refuse before any change where it cannot read that state.
+Every mutating setup step MUST be safe to rerun, `rk setup check` MUST mutate nothing, and a step that removes or replaces forge state, `default-branch`, `single-trunk`, `merge-cleanup`, the three protection steps, and `merge-on-order`, MUST first save the state it changes to `forge/<step>.json` under `$XDG_STATE_HOME/release-kit/snapshots/<repo>/<timestamp>/`, with every branch `single-trunk` deletes by name and commit and a bundle where the clone holds the commit, name the path in a `snapshot` event, and refuse before any change where it cannot read that state. `single-trunk` MUST delete only the branches that `setup.retired_branches` names, and where none of them exists, it MUST report satisfied with no script run and no snapshot saved.
 
 #### Scenario: A setup fails at the branch-protection step and is rerun from the top
 

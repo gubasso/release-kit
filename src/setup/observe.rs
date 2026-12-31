@@ -759,10 +759,11 @@ fn gitlab_candidate_guard(
 ) -> Result<StepState, RkError> {
     let trunk = ctx.trunk();
     let project = ctx.repo.replace('/', "%2F");
+    let encoded = candidate.replace('/', "%2F");
     match api_get(
         ctx,
         run,
-        &format!("projects/{project}/repository/branches/{candidate}"),
+        &format!("projects/{project}/repository/branches/{encoded}"),
     )? {
         Api::Missing => return Ok(StepState::ok(format!("{candidate} is already gone"))),
         Api::Failed(err) => return Ok(StepState::unknown(err)),
@@ -771,7 +772,7 @@ fn gitlab_candidate_guard(
     match api_get(
         ctx,
         run,
-        &format!("projects/{project}/repository/compare?from={trunk}&to={candidate}"),
+        &format!("projects/{project}/repository/compare?from={trunk}&to={encoded}"),
     )? {
         Api::Ok(body) => {
             let ahead = body["commits"]
@@ -2896,7 +2897,10 @@ fn gitlab(ctx: &Ctx, step: &str, run: &mut Runner) -> Result<StepState, RkError>
                 match api_get(
                     ctx,
                     run,
-                    &format!("projects/{project}/repository/branches/{candidate}"),
+                    &format!(
+                        "projects/{project}/repository/branches/{}",
+                        candidate.replace('/', "%2F")
+                    ),
                 )? {
                     Api::Missing => {}
                     Api::Ok(_) => {

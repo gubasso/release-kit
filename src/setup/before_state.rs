@@ -68,7 +68,8 @@ pub fn reads(ctx: &Ctx, step: &str) -> Vec<String> {
                     vec![format!("repos/{repo}/rulesets")]
                 }
                 "ci-permissions" => vec![format!("repos/{repo}/actions/permissions/workflow")],
-                "single-trunk" => candidates(ctx)
+                "single-trunk" => ctx
+                    .retired_candidates()
                     .iter()
                     .map(|branch| format!("repos/{repo}/git/ref/heads/{branch}"))
                     .collect(),
@@ -112,9 +113,15 @@ pub fn reads(ctx: &Ctx, step: &str) -> Vec<String> {
                 // The listing holds the recorded pattern and the stale
                 // one that a widening removes.
                 "protect-tags" => vec![format!("projects/{project}/protected_tags")],
-                "single-trunk" => candidates(ctx)
+                "single-trunk" => ctx
+                    .retired_candidates()
                     .iter()
-                    .map(|branch| format!("projects/{project}/repository/branches/{branch}"))
+                    .map(|branch| {
+                        format!(
+                            "projects/{project}/repository/branches/{}",
+                            branch.replace('/', "%2F")
+                        )
+                    })
                     .collect(),
                 _ => Vec::new(),
             }
@@ -157,16 +164,6 @@ fn cannot_read(step: &str, path: &str, reason: &str) -> RkError {
     )
 }
 
-/// The long-lived branches `single-trunk` may delete: every retired name
-/// but the trunk itself.
-fn candidates(ctx: &Ctx) -> Vec<String> {
-    ctx.retired_branches()
-        .iter()
-        .filter(|branch| branch.as_str() != ctx.trunk())
-        .cloned()
-        .collect()
-}
-
 /// Read and save the before-state of `step` into `snapshot`, returning
 /// where it went.
 ///
@@ -183,20 +180,22 @@ pub fn save(
 ) -> Result<PathBuf, RkError> {
     let mut answers = serde_json::Map::new();
     let mut branches = Vec::new();
-    for path in reads(ctx, step) {
+    // One read per candidate, in the order of the candidates.
+    let candidates = ctx.retired_candidates();
+    for (index, path) in reads(ctx, step).into_iter().enumerate() {
         let answer = match observe::api_get(ctx, run, &path)? {
             Api::Ok(body) => body,
             Api::Missing => Value::Null,
             Api::Failed(reason) => return Err(cannot_read(step, &path, &reason)),
         };
         if step == "single-trunk"
+            && let Some(name) = candidates.get(index)
             && let Some(commit) = answer
                 .pointer("/object/sha")
                 .or_else(|| answer.pointer("/commit/id"))
                 .and_then(Value::as_str)
         {
-            let name = path.rsplit('/').next().unwrap_or_default().to_owned();
-            branches.push((name, commit.to_owned()));
+            branches.push((name.clone(), commit.to_owned()));
         }
         answers.insert(path, answer);
     }

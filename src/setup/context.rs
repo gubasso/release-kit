@@ -812,6 +812,17 @@ impl Ctx {
         &self.retired_branches
     }
 
+    /// The long-lived branches `single-trunk` may delete: every retired
+    /// name but the trunk itself.
+    #[must_use]
+    pub fn retired_candidates(&self) -> Vec<String> {
+        self.retired_branches
+            .iter()
+            .filter(|branch| **branch != self.trunk)
+            .cloned()
+            .collect()
+    }
+
     /// Whether a full apply runs the release-line protection.
     #[must_use]
     pub const fn release_lines(&self) -> bool {
@@ -1232,6 +1243,12 @@ impl Ctx {
                 bool_word(self.on_gitlab_com()).into(),
             ),
             ("RK_TRUNK_BRANCH".into(), self.trunk.clone().into()),
+            // The branches single-trunk deletes, separated by spaces, which
+            // no branch name holds.
+            (
+                "RK_RETIRED_BRANCHES".into(),
+                self.retired_candidates().join(" ").into(),
+            ),
             ("RK_LINE_PREFIX".into(), self.line_prefix.clone().into()),
             // The head-branch prefix of the release driver's own request,
             // which merge-on-order disarms.

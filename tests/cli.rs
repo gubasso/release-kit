@@ -4556,6 +4556,7 @@ fn every_setup_script_passes_the_static_battery() {
         "RK_GITLAB_COM",
         "RK_FORGE",
         "RK_TRUNK_BRANCH",
+        "RK_RETIRED_BRANCHES",
         "RK_REQUIRED_CHECK",
         "RK_BOT_APP_ID",
         "RK_BOT_PRIVATE_KEY_FILE",
@@ -5098,11 +5099,10 @@ fn scan_for_tokens(path: &Path, deny: &[String], offenders: &mut Vec<String>) {
 
 /// The embedded sources carry no trace of the retired branch model: no
 /// second long-lived branch as a word, no back-merge, and no gate job — the
-/// mechanical half of the cleanup promise. Three exemptions: the
-/// single-trunk scripts, whose candidate list legitimately names the
-/// branches they retire, and the forge subcommand that generates a branch
-/// from an issue and the Nix command that enters a dev shell, whose names
-/// collide with the retired branch's without meaning it. The tokens are
+/// mechanical half of the cleanup promise. Two exemptions: the forge
+/// subcommand that generates a branch from an issue and the Nix command
+/// that enters a dev shell, whose names collide with the retired branch's
+/// without meaning it. The tokens are
 /// assembled at run time so this file cannot trip its own scan.
 #[test]
 fn the_embedded_sources_carry_no_retired_branch_model() {
@@ -5134,13 +5134,11 @@ fn the_embedded_sources_carry_no_retired_branch_model() {
             let Ok(text) = std::fs::read_to_string(&path) else {
                 continue;
             };
-            let exempt =
-                path.ends_with("github/single-trunk") || path.ends_with("gitlab/single-trunk");
             for (idx, line) in text.lines().enumerate() {
                 let linked =
                     line.contains(issue_subcommand.as_str()) || line.contains(nix_shell.as_str());
                 let stale = substrings.iter().any(|token| line.contains(token.as_str()))
-                    || (!exempt && !linked && word_hit(line));
+                    || (!linked && word_hit(line));
                 if stale {
                     offenders.push(format!("{}:{}", path.display(), idx + 1));
                 }
@@ -5732,9 +5730,16 @@ api)
   # A long-lived branch beside the trunk stands only where a test seeds
   # it, so a full apply meets a project that carries none.
   "GET "*"/repository/branches/master") echo '{"name":"master"}';;
+  # Its name is one encoded segment of the address, so a raw slash in it
+  # finds nothing.
+  *"/repository/branches/"*/* | "GET "*"/repository/compare?"*"to="*/*) not_found;;
   "GET "*"/repository/branches/"*)
     name="${path##*/repository/branches/}"
-    if [[ -f "$STATE/glbranch_$name" ]]; then echo "{\"name\":\"$name\"}"; else not_found; fi;;
+    if [[ -f "$STATE/glbranch_$name" ]]; then
+      echo "{\"name\":\"${name//%2F//}\",\"commit\":{\"id\":\"$(cat "$STATE/glbranch_$name")\"}}"
+    else not_found; fi;;
+  "GET "*"/repository/compare?"*) echo '{"commits":[]}';;
+  "DELETE "*"/repository/branches/"*) rm -f "$STATE/glbranch_${path##*/repository/branches/}";;
   "GET "*"/protected_branches/master")
     if [[ -f "$STATE/protected_master" ]]; then
       push="$(cat "$STATE/push_level" 2>/dev/null || echo 0)"
@@ -9183,6 +9188,176 @@ fn single_trunk_refuses_a_non_ancestor() {
         fixture.state("branch_develop").is_file(),
         "no other candidate may fall to a refused run"
     );
+}
+
+/// Apply `single-trunk` on `forge` with `retired` as the configured
+/// branches and `standing` as the branches beside the trunk, and return the
+/// fixture with the run's output.
+fn apply_single_trunk(forge: &str, retired: &str, standing: &[&str]) -> (ForgeFixture, String) {
+    let fixture = ForgeFixture::new();
+    fixture.seed("default_branch", "master");
+    fixture.seed("branch_master", "abc123");
+    for branch in ["main", "develop"] {
+        std::fs::remove_file(fixture.state(&format!("branch_{branch}")))
+            .expect("the seeded branch goes");
+    }
+    for branch in standing {
+        let state = trunk_rival(forge, branch);
+        std::fs::create_dir_all(fixture.state(&state).parent().expect("a parent"))
+            .expect("the state dir creates");
+        fixture.seed(&state, "abc123");
+    }
+    let config = fixture.target.path().join(".release-kit");
+    std::fs::create_dir_all(&config).expect("the config dir creates");
+    std::fs::write(
+        config.join("config.toml"),
+        format!(
+            "schema_version = 2\n[git]\ntrunk = \"master\"\n[setup]\nretired_branches = {retired}\n"
+        ),
+    )
+    .expect("the config writes");
+    let out = fixture
+        .rk(&["setup", "step", "single-trunk"])
+        .args(["--repo", "acme/widget", "--forge", forge, "--apply"])
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let text = String::from_utf8_lossy(&out).into_owned();
+    (fixture, text)
+}
+
+/// The mock's state file for a branch beside the trunk, under the name that
+/// the forge's address carries: GitLab encodes a slash, and GitHub does not.
+fn trunk_rival(forge: &str, branch: &str) -> String {
+    if forge == "gitlab" {
+        format!("glbranch_{}", branch.replace('/', "%2F"))
+    } else {
+        format!("branch_{branch}")
+    }
+}
+
+/// The saved before-states of `single-trunk` below the fixture's state root.
+fn single_trunk_snapshots(fixture: &ForgeFixture) -> Vec<String> {
+    let root = fixture.home.path().join("release-kit/snapshots");
+    let mut found = Vec::new();
+    let mut stack = vec![root];
+    while let Some(dir) = stack.pop() {
+        for entry in std::fs::read_dir(&dir).into_iter().flatten() {
+            let path = entry.expect("an entry").path();
+            if path.is_dir() {
+                stack.push(path);
+            } else if path.ends_with("forge/single-trunk.json") {
+                found.push(std::fs::read_to_string(&path).expect("the snapshot reads"));
+            }
+        }
+    }
+    found
+}
+
+/// SATISFIES forge-setup:a-step-is-idempotent
+/// With nothing to delete, the step runs no script, saves no snapshot, and
+/// reports satisfied rather than applied.
+#[test]
+fn single_trunk_with_nothing_to_retire_is_satisfied() {
+    for forge in ["github", "gitlab"] {
+        let (fixture, text) = apply_single_trunk(forge, "[\"main\", \"develop\"]", &[]);
+        assert!(text.contains("satisfied single-trunk"), "{forge}: {text}");
+        assert!(!text.contains("applied single-trunk"), "{forge}: {text}");
+        assert!(
+            !fixture.latest_run().join("scripts").exists(),
+            "{forge}: no script may run"
+        );
+        assert!(
+            !fixture.home.path().join("release-kit/snapshots").exists(),
+            "{forge}: nothing changed, so nothing is saved"
+        );
+    }
+}
+
+/// SATISFIES forge-setup:a-step-is-idempotent
+/// The step deletes the branches the configuration names, each with its
+/// before-state, and leaves every other branch alone.
+#[test]
+fn single_trunk_deletes_exactly_the_configured_branches() {
+    for forge in ["github", "gitlab"] {
+        for (retired, gone, kept) in [("legacy", "legacy", "main"), ("main", "main", "develop")] {
+            let (fixture, text) =
+                apply_single_trunk(forge, &format!("[\"{retired}\"]"), &[gone, kept]);
+            assert!(text.contains("applied single-trunk"), "{forge}: {text}");
+            assert!(
+                !fixture.state(&trunk_rival(forge, gone)).exists(),
+                "{forge}: {gone} must go"
+            );
+            assert!(
+                fixture.state(&trunk_rival(forge, kept)).is_file(),
+                "{forge}: {kept} must stay"
+            );
+            let deletions: Vec<String> = fixture
+                .log()
+                .lines()
+                .filter(|line| line.contains("DELETE"))
+                .map(str::to_owned)
+                .collect();
+            assert!(
+                deletions.len() == 1 && deletions[0].ends_with(gone),
+                "{forge}: {deletions:?}"
+            );
+            let saved = single_trunk_snapshots(&fixture);
+            assert!(
+                saved.len() == 1 && saved[0].contains(gone) && !saved[0].contains(kept),
+                "{forge}: {saved:?}"
+            );
+        }
+    }
+}
+
+/// SATISFIES forge-setup:a-step-is-idempotent
+/// A retired branch with a slash in its name is found, deleted, and saved
+/// under its full name.
+#[test]
+fn single_trunk_retires_a_branch_with_a_slash() {
+    for forge in ["github", "gitlab"] {
+        let (fixture, text) = apply_single_trunk(forge, "[\"feature/old\"]", &["feature/old"]);
+        assert!(text.contains("applied single-trunk"), "{forge}: {text}");
+        assert!(!text.contains("satisfied single-trunk"), "{forge}: {text}");
+        assert!(
+            !fixture.state(&trunk_rival(forge, "feature/old")).exists(),
+            "{forge}: the branch must go"
+        );
+        let saved = single_trunk_snapshots(&fixture);
+        assert_eq!(saved.len(), 1, "{forge}: {saved:?}");
+        let saved: serde_json::Value = serde_json::from_str(&saved[0]).expect("JSON");
+        assert_eq!(
+            saved["branches"],
+            serde_json::json!([{"name": "feature/old", "commit": "abc123"}]),
+            "{forge}: {saved}"
+        );
+    }
+}
+
+/// A retired branch that the scripts would split or expand refuses by its
+/// key and its value when rk reads the configuration, before any forge call.
+#[test]
+fn a_retired_branch_that_is_no_branch_name_refuses() {
+    for name in ["*", "old stuff", "", "fix#1", "a%b", "a&b", "a+b"] {
+        let fixture = ForgeFixture::new();
+        fixture.seed("branch_fix", "abc123");
+        let dir = fixture.target.path().join(".release-kit");
+        std::fs::create_dir_all(&dir).expect("the record directory");
+        std::fs::write(
+            dir.join("config.toml"),
+            format!("schema_version = 2\n[setup]\nretired_branches = [\"main\", \"{name}\"]\n"),
+        )
+        .expect("the config writes");
+        github_step(&fixture, "single-trunk")
+            .failure()
+            .stderr(predicate::str::contains("setup.retired_branches"))
+            .stderr(predicate::str::contains(format!("found \"{name}\"")));
+        assert!(!fixture.log().contains("api "), "{name}: {}", fixture.log());
+        assert!(fixture.state("branch_fix").is_file(), "{name}: fix stays");
+    }
 }
 
 /// A GitLab step runs against the gitlab tree with the same lifecycle.
