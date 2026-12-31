@@ -39,7 +39,7 @@ A variable here is something a project is free to choose. Everything the convent
   - `release-tag-creation` covers every tag with an `x.y.z` version on this Rust target with `refs/tags/**/*[0-9].[0-9]*.[0-9]*`, and `release-branches` covers `release/**/*`, `release-plz-*`, `release-plz-*/**/*`, and `rk-release/**/*`, each with the administrator and the release App as the bypass
 - Bot secrets: `RELEASE_BOT_APP_ID`, `RELEASE_BOT_APP_PRIVATE_KEY`, in the environment `release`
   - fixed by the landed `release-plz.yml`, whose App-token jobs name the environment
-  - this repository lands its own files with its pinned release, so its `release-plz.yml` names the environment only from the next own landing on. Until then the repository copies of both secrets stay, and `rk setup check` names the refs that still run the old workflow
+  - the `release-plz.yml` on the trunk names the environment. Where `rk setup check` still names repository copies of both secrets, `rk setup --apply` removes them
 - Publish workflow: `release-plz.yml`
   - fixed by the snippet that lands it
 - Artifact workflow: `release.yml`

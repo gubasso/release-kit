@@ -1,6 +1,6 @@
 {
   "schema_version": 12,
-  "rk_version": "0.12.7",
+  "rk_version": "0.12.8",
   "origin": "adopt",
   "landed_at": "2026-08-30T00:14:29Z",
   "profile": {
@@ -69,7 +69,7 @@
     {
       "destination": ".agents/skills/rk-release/references/plan-gate.md",
       "kind": "rendered",
-      "sha256": "2627b4271fa80a9994ab36c1c37523b039461a8f8325775dcc60efa3542040a3"
+      "sha256": "f5f459f91a3265ba00aadf3e310a1e73c217b2f5abddd34e60486d8e185087e2"
     },
     {
       "destination": ".agents/skills/rk-release/references/pre-flight-gate.md",
@@ -79,7 +79,7 @@
     {
       "destination": ".agents/skills/rk-release/references/recover.md",
       "kind": "rendered",
-      "sha256": "1c43327d783410a591853282353eb24a5de9dd299e57b8f89d73cdc3635c49c8"
+      "sha256": "e6e713e868b1afc4a559b7868b8c7f2e0ce60e9067ace5e6c9f9445304c64b63"
     },
     {
       "destination": ".agents/skills/rk-release/references/release.md",
@@ -94,7 +94,7 @@
     {
       "destination": ".agents/skills/rk-setup/references/adopt.md",
       "kind": "rendered",
-      "sha256": "53f1653a0d0fc7f818e08cd89ab1db58428a0e9ef8d32201f3503262a2aea5a6"
+      "sha256": "41dbb4f998625b9228c2e547d4ab3a7da2dd0671f2a77011ef918e3aab308b24"
     },
     {
       "destination": ".agents/skills/rk-setup/references/configure.md",
@@ -104,12 +104,12 @@
     {
       "destination": ".agents/skills/rk-setup/references/forge-settings.md",
       "kind": "rendered",
-      "sha256": "376b4454cb9dc266b05bf440dbe339544776b62393efe3b3fc17685218669d12"
+      "sha256": "cb2e936017846d93e643d9db517d4b02eb3dfb03e42ca3631b72e00665a1ea32"
     },
     {
       "destination": ".agents/skills/rk-setup/references/land.md",
       "kind": "rendered",
-      "sha256": "8b76915ac1a0a091c2cb5fb0a16b0725ee1588f93aa8c6297d0a4c778a07e05c"
+      "sha256": "00d05ee8d34710c40748337e43647ec3efb1955dd31811ec49ba621515193d77"
     },
     {
       "destination": ".agents/skills/rk-setup/references/landing.md",
@@ -124,7 +124,7 @@
     {
       "destination": ".agents/skills/rk-setup/references/plan-gate.md",
       "kind": "rendered",
-      "sha256": "2627b4271fa80a9994ab36c1c37523b039461a8f8325775dcc60efa3542040a3"
+      "sha256": "f5f459f91a3265ba00aadf3e310a1e73c217b2f5abddd34e60486d8e185087e2"
     },
     {
       "destination": ".agents/skills/rk-setup/references/pre-flight-gate.md",
@@ -139,7 +139,7 @@
     {
       "destination": ".agents/skills/rk-setup/references/publish.md",
       "kind": "rendered",
-      "sha256": "020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d"
+      "sha256": "c0f3c6f5ce033fd8287e906979cbfa29878a3de34be7ed942ce34e87707ce596"
     },
     {
       "destination": ".agents/skills/rk-setup/references/repair.md",
@@ -164,7 +164,7 @@
     {
       "destination": ".claude/skills/rk-release/references/plan-gate.md",
       "kind": "rendered",
-      "sha256": "2627b4271fa80a9994ab36c1c37523b039461a8f8325775dcc60efa3542040a3"
+      "sha256": "f5f459f91a3265ba00aadf3e310a1e73c217b2f5abddd34e60486d8e185087e2"
     },
     {
       "destination": ".claude/skills/rk-release/references/pre-flight-gate.md",
@@ -174,7 +174,7 @@
     {
       "destination": ".claude/skills/rk-release/references/recover.md",
       "kind": "rendered",
-      "sha256": "1c43327d783410a591853282353eb24a5de9dd299e57b8f89d73cdc3635c49c8"
+      "sha256": "e6e713e868b1afc4a559b7868b8c7f2e0ce60e9067ace5e6c9f9445304c64b63"
     },
     {
       "destination": ".claude/skills/rk-release/references/release.md",
@@ -189,7 +189,7 @@
     {
       "destination": ".claude/skills/rk-setup/references/adopt.md",
       "kind": "rendered",
-      "sha256": "53f1653a0d0fc7f818e08cd89ab1db58428a0e9ef8d32201f3503262a2aea5a6"
+      "sha256": "41dbb4f998625b9228c2e547d4ab3a7da2dd0671f2a77011ef918e3aab308b24"
     },
     {
       "destination": ".claude/skills/rk-setup/references/configure.md",
@@ -199,12 +199,12 @@
     {
       "destination": ".claude/skills/rk-setup/references/forge-settings.md",
       "kind": "rendered",
-      "sha256": "376b4454cb9dc266b05bf440dbe339544776b62393efe3b3fc17685218669d12"
+      "sha256": "cb2e936017846d93e643d9db517d4b02eb3dfb03e42ca3631b72e00665a1ea32"
     },
     {
       "destination": ".claude/skills/rk-setup/references/land.md",
       "kind": "rendered",
-      "sha256": "8b76915ac1a0a091c2cb5fb0a16b0725ee1588f93aa8c6297d0a4c778a07e05c"
+      "sha256": "00d05ee8d34710c40748337e43647ec3efb1955dd31811ec49ba621515193d77"
     },
     {
       "destination": ".claude/skills/rk-setup/references/landing.md",
@@ -219,7 +219,7 @@
     {
       "destination": ".claude/skills/rk-setup/references/plan-gate.md",
       "kind": "rendered",
-      "sha256": "2627b4271fa80a9994ab36c1c37523b039461a8f8325775dcc60efa3542040a3"
+      "sha256": "f5f459f91a3265ba00aadf3e310a1e73c217b2f5abddd34e60486d8e185087e2"
     },
     {
       "destination": ".claude/skills/rk-setup/references/pre-flight-gate.md",
@@ -234,7 +234,7 @@
     {
       "destination": ".claude/skills/rk-setup/references/publish.md",
       "kind": "rendered",
-      "sha256": "020a5f6aa2a51a358954c819b2882006de2b05e14fd3cf837a06e57d6178ae7d"
+      "sha256": "c0f3c6f5ce033fd8287e906979cbfa29878a3de34be7ed942ce34e87707ce596"
     },
     {
       "destination": ".claude/skills/rk-setup/references/repair.md",
@@ -269,13 +269,13 @@
     {
       "destination": ".pre-commit-config.yaml",
       "kind": "rendered",
-      "sha256": "f14707dc7f89a5ad76a7d9d6f596852206d250500884e475976ffaa5b548229a",
+      "sha256": "6657c3fe202e07737c4668341741ffe45f6b1f9de49a627f050a0212439d3b5f",
       "placement": "region"
     },
     {
       "destination": "AGENTS.md",
       "kind": "rendered",
-      "sha256": "58ebe8663999e7dca037beb594860b7b133befe52c4fe1bb7c7db68f73d988d4",
+      "sha256": "7f8570fdb92ff82d3c247044e10793c79504fd1894a4312e88e19164b693ddbd",
       "placement": "region"
     },
     {

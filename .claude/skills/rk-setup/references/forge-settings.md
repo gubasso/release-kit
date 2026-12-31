@@ -5,14 +5,15 @@ Configure the settings of the forge that hosts the repository, GitHub or GitLab,
 ## Pre-flight
 
 1. Run `rk setup status --target . --json`. It reads offline, with no credential: the setup proof and each step's state.
-2. Run `rk setup --target . --json` for the preview of every step.
-3. Read a gap per step, in five words:
+2. On a target with no record, ask the workflow guards question of the `land` task first, and write a no where that task says. The answer decides whether `merge-cleanup` and `branch-reminder` apply, and `merge-cleanup` changes a setting of the forge.
+3. Run `rk setup --target . --json` for the preview of every step.
+4. Read a gap per step, in five words:
    - a current failure, from a check that could observe it: a step to run;
    - `unknown`, from a credential this runtime lacks: no step, and no question;
    - `unreadable` on `install-bot` or `bot-secrets`, a bot key that this process cannot read: no key step, and no question. Run every other step. Quote the requirement and the remedy from the JSON detail in the report. Where no key stands at the default path, the remedy is `rk setup import-key <file>`, which the operator runs;
    - a compatible last proof: it still holds;
    - no proof, or a stale or invalid one: check again where the credentials exist.
-4. List in the plan only the steps that are not `satisfied`, in the runbook's order.
+5. List in the plan only the steps that are not `satisfied`, in the runbook's order.
 
 ## Execution
 
