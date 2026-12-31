@@ -8,9 +8,9 @@ One committed file states the version, and the tag mirrors it. The bot bumps tha
 
 Under semantic versioning before 1.0.0, the minor position is the breaking position: `0.y` to `0.(y+1)` is a breaking release, and `0.y.z` to `0.y.(z+1)` is not. Intent capture and the bot's bump rules follow that mapping until the project commits to 1.0.0.
 
-## The first publish is manual
+## The first publish is manual where the registry asks for it
 
-Trusted publishing attaches to a package that already exists in the registry, so the first version is published by hand with a token scoped to publishing new versions of exactly this package, on the shortest expiry offered, and revoked as soon as the automated path is proven. On crates.io, that version is the placeholder 0.0.1, so that automation publishes and tags the first real one.
+On crates.io, trusted publishing attaches to a package that already exists in the registry, so the first version is published by hand with a token scoped to publishing new versions of exactly this package, on the shortest expiry offered, and revoked as soon as the automated path is proven. That version is the placeholder 0.0.1, so that automation publishes and tags the first real one. PyPI takes a trusted publisher before the first upload, so on python automation publishes the first version too.
 
 ## The publish workflow is named once
 

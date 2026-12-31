@@ -657,7 +657,9 @@ On rust, the upload is a placeholder, version 0.0.1. It holds a manifest and one
 2. Register the trusted publisher in step 6.
 3. Merge the first release request in step 7d. A request that is open already stays open, and the workflow updates it.
 
-A rust or python project whose `profile.release.registry` is `none` skips steps 5, 6, and 8. Like bash, it publishes to no registry, and step 7 proves its first release. A python project whose name PyPI does not hold yet also skips step 5. Step 6 registers a pending trusted publisher, and the first engine release uploads with no token.
+A rust or python project whose `profile.release.registry` is `none` skips steps 5, 6, and 8. Like bash, it publishes to no registry, and step 7 proves its first release.
+
+A python project never takes step 5. PyPI takes a trusted publisher before the first upload, so step 6 comes first and the release workflow uploads every version with no token. A version uploaded by hand can stay with no tag, because the build refuses a rebuild whose bytes differ from the files that PyPI serves. A python project on a self-managed GitLab also skips steps 6 and 8, because PyPI accepts no publisher there. It uploads each release by hand, in step 7d.
 
 ### 5a. Gate the version
 
@@ -670,19 +672,6 @@ cargo metadata --no-deps --format-version 1 -q | jq -r '.packages[0].version'
 awk '/^## \[[0-9]/ { print; exit }' CHANGELOG.md
 # check: prints nothing, or a version other than that one; no such file is fine
 # it prints that version: remove its section on the trunk, because release-plz opens no request for a version that the changelog already heads
-```
-
-On python:
-
-```bash
-git fetch origin
-git status --porcelain
-# check: empty
-git rev-parse HEAD origin/master
-# check: two identical SHAs; HEAD is what the publish packages
-# they differ: the trunk takes no direct push, so land the commits through the project's own change path and rerun
-uv version --short
-# check: note it; 5c asserts against it
 ```
 
 ### 5b. Mint the bootstrap token
@@ -730,19 +719,9 @@ cd -
 # check: back in the repository
 ```
 
-On python:
+On bash and python, and for a rust project whose `profile.release.registry` is `none`:
 
-```bash
-uv build
-uv publish                                   # reads the token from UV_PUBLISH_TOKEN
-curl -fsS -o /dev/null -w '%{http_code}\n' "https://pypi.org/pypi/<package>/<version>/json"
-# check: prints 200 for the version 5a reported
-# already published: the registry refuses a version it already serves; go to step 6
-```
-
-On bash, and for a rust or python project whose `profile.release.registry` is `none`:
-
-There is no registry. The automated path in step 7 proves the first release, and nothing is published by hand.
+Nothing is published by hand in this step. The automated path in step 7 proves the first release.
 
 ## 6. Register the trusted publisher
 
@@ -753,7 +732,11 @@ Skip this step for a project that publishes to no registry. This step is manual,
 - the filename of the publish workflow
 - the environment, where the binding names one
 
-The filename must be the one that stays true. Then revoke the bootstrap token at the registry, as the binding says. The package then has exactly one publishing path.
+The filename must be the one that stays true.
+
+On python, the form depends on the name. Where PyPI does not hold it yet, register a pending publisher. Where PyPI holds it, open the project under Your projects, click Manage, then Publishing, and add the publisher there. That form asks for no upload first.
+
+On rust, then revoke the bootstrap token of 5b at the registry, as the binding says. On python, no step minted a token, so revoke only an API token of the project that is older than this setup, if one exists. The package then has exactly one publishing path.
 
 ## 7. Prove the automated path
 
@@ -803,7 +786,7 @@ On github:
 ```bash
 gh pr list --repo <repo> --state open --json number,title,headRefName
 # check: a release request from the bot is open, from release-plz-<suffix> on rust or rk-release/master on bash and python
-# check: it proposes the version of Cargo.toml after the placeholder of step 5, and the next version otherwise
+# check: it proposes the version of Cargo.toml after the placeholder of step 5, the version of pyproject.toml on python with no release tag, and the next version otherwise
 # none open: no feat, fix, perf, or breaking commit changed a packed file; land one through 7a and rerun
 # none open on rust: CHANGELOG.md already heads the version of Cargo.toml; take the route of 5a
 # the real first version went up by hand on rust: it never gets a tag, and the next version gets the first one
@@ -816,6 +799,14 @@ glab mr list
 # check: a release request from the bot is open, as on github, with the same version and the same routes where none is
 ```
 
+On python with a registry, before the first release request merges:
+
+```bash
+curl -sS -o /dev/null -w '%{http_code}\n' "https://pypi.org/pypi/<package>/$(uv version --short)/json"
+# check: prints 404; the release workflow publishes this version and tags it
+# 200: PyPI already serves this version; raise it on the trunk through the project's own change path, and rerun
+```
+
 ### 7d. Cut one release end to end
 
 ```bash
@@ -823,6 +814,16 @@ rk guide release
 ```
 
 The chapter names its passing verify step as the proof that the next step depends on.
+
+On python on a self-managed GitLab, the pipeline creates the tag and the release page and uploads nothing to PyPI. After each release, upload the sdist and the wheel of that page. Do not build them again, because the backend decides whether a rebuild gives the same bytes. The upload is permanent and public. Mint a PyPI API token for it, scoped to the project once PyPI holds the name:
+
+```bash
+curl -fsSL -O "<package file url>"
+# check: run it once per file; the sdist and the wheel of the release page are in this folder
+( printf 'PyPI token: '; read -rs UV_PUBLISH_TOKEN && echo && export UV_PUBLISH_TOKEN && uv publish <sdist> <wheel> )
+curl -sS -o /dev/null -w '%{http_code}\n' "https://pypi.org/pypi/<package>/<version>/json"
+# check: prints 200; then delete the token at PyPI
+```
 
 ### 7e. Refresh the setup proof
 
@@ -849,7 +850,7 @@ An upgrade or a new answer that moves the setup contract takes one pass, in this
 
 ## 8. Require trusted publishing
 
-Skip this step for a project that publishes to no registry. This step is manual, in the registry web UI, which has no API. Do it once per package. Do it only after step 7 proved one OIDC release. The binding names the switch and what it rejects from here on. It also names the recovery escape, which starts when you turn the switch off.
+Skip this step for a project that publishes to no registry, and on python, whose binding names no such switch. This step is manual, in the registry web UI, which has no API. Do it once per package. Do it only after step 7 proved one OIDC release. The binding names the switch and what it rejects from here on. It also names the recovery escape, which starts when you turn the switch off.
 
 ## Rotate the bot key
 

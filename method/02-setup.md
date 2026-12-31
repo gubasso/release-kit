@@ -168,7 +168,9 @@ A commit scope is preferred there and not required, because no changelog reads i
 
 ## 5. Publish the first version by hand
 
-Trusted publishing attaches to an existing package, so the first version goes up with a token. On crates.io, that version is a placeholder, 0.0.1, with no code of the project. The release workflow then publishes the first real version and tags it, as [the Rust binding](../bindings/rust.md#the-first-version) says. It makes no tag for a version that crates.io already serves, so a real version uploaded by hand keeps no tag and no binaries. Scope the token to publishing new versions of exactly this package. Give it the shortest expiry. Create it for this step.
+On crates.io, trusted publishing attaches to an existing package, so the first version goes up with a token. That version is a placeholder, 0.0.1, with no code of the project. The release workflow then publishes the first real version and tags it, as [the Rust binding](../bindings/rust.md#the-first-version) says. It makes no tag for a version that crates.io already serves, so a real version uploaded by hand keeps no tag and no binaries. Scope the token to publishing new versions of exactly this package. Give it the shortest expiry. Create it for this step.
+
+PyPI takes a trusted publisher for a name that it does not hold yet, and for an existing project. So a python project skips this step, and the release workflow publishes its first version too. A build whose bytes differ from the files that PyPI serves is refused. So a version uploaded by hand can stay with no tag.
 
 ## 6. Register the trusted publisher
 
@@ -179,7 +181,9 @@ Register these with the registry:
 - The publish workflow's filename.
 - The environment that the publishing job runs in, where the binding names one.
 
-Then revoke the bootstrap token, so that the package has exactly one publishing path.
+Then revoke the bootstrap token, where step 5 made one, so that the package has exactly one publishing path.
+
+PyPI accepts no publisher from a self-managed GitLab. A python project there skips this step and step 8. Its pipeline makes the tag and the release page, and a person uploads the files of that page.
 
 ## 7. Prove the automated path
 
@@ -187,4 +191,4 @@ Prove the protected path first. Take one real change to the trunk through the pa
 
 ## 8. Require trusted publishing
 
-Turn on the registry's enforcement, now that one OIDC release proved the path. From here, the registry rejects every token publish. The hand-publish escape in [recovery](./04-recovery.md) starts by turning this off.
+Where the binding names such a switch, turn on the registry's enforcement, now that one OIDC release proved the path. From here, the registry rejects every token publish. The hand-publish escape in [recovery](./04-recovery.md) starts by turning this off.
