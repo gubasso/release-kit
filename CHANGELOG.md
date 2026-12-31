@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.8](https://github.com/gubasso/release-kit/compare/v0.12.7...v0.12.8) - 2026-12-31
+
+### Added
+
+- *(landing)* let a project fold its corrections
+- *(landing)* take the workflow guards by default
+
+### Fixed
+
+- *(setup)* upload a placeholder first on crates.io
+- *(adopt)* name the workflow guards flag in the refusal
+- *(branches)* prune merged branches with no upstream
+
 ## [0.12.7](https://github.com/gubasso/release-kit/compare/v0.12.6...v0.12.7) - 2026-12-27
 
 ### Fixed
