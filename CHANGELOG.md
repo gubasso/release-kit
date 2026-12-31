@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.9](https://github.com/gubasso/release-kit/compare/v0.12.8...v0.12.9) - 2026-12-31
+
+### Fixed
+
+- *(setup)* publish no python version by hand
+- *(setup)* name only what rk needs in the guides
+- *(setup)* retire only the configured branches
+
 ## [0.12.8](https://github.com/gubasso/release-kit/compare/v0.12.7...v0.12.8) - 2026-12-31
 
 ### Added
